@@ -38,5 +38,6 @@ function stats() {
     dmg: 1.5 ** u('sting') * (1 + 0.12 * mu('dmg')) * m * (q === 'war' ? 2 : 1),
     cd: 1.7 * 0.78 ** u('rapid'),
     gold: 0.08 * 2 ** u('gold'),
+    wide: 1.4 ** u('wide'),
   };
 }

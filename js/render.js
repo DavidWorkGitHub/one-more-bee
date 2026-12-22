@@ -120,7 +120,7 @@ function draw(now) {
   }
   for (const p of G.tr) {
     g.globalAlpha = p.l * 0.4;
-    ell(g, p.x, p.y, (G.rad + 14) * p.l, (G.rad + 14) * p.l, '#ffd23a');
+    ell(g, p.x, p.y, (G.rad + 14) * G.s.wide * p.l, (G.rad + 14) * G.s.wide * p.l, '#ffd23a');
   }
   g.globalAlpha = 1;
   if (G.reach) {

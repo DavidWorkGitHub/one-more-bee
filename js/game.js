@@ -215,7 +215,7 @@ function dash() {
     G.dx = dx / d;
     G.dy = dy / d;
   }
-  G.dash = 0.24;
+  G.dash = 0.24 * 1.35 ** u('long');
   G.cd = G.s.cd;
   G.hit.clear();
   sfx.dash();
@@ -277,7 +277,14 @@ function step(dt) {
   for (const f of G.fl) {
     f.age += dt;
     if (Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) {
-      const n = Math.min(f.a, (4 + R.bees * 0.9) * (G.fr > 0 ? 3 : 1) * dt * 1.12 ** (R.day - 1));
+      const n = Math.min(
+        f.a,
+        (4 + R.bees * 0.9) *
+          (G.fr > 0 ? 3 : 1) *
+          (G.t < 10 ? 1 + 0.6 * u('last') : 1) *
+          dt *
+          1.12 ** (R.day - 1),
+      );
       f.a -= n;
       const got = n * s.yield;
       if (Math.random() < dt * 26 && G.mo.length < 90)
@@ -287,6 +294,11 @@ function step(dt) {
       if (f.a <= 0.01) {
         sfx.gather(f.k);
         say(f.x, f.y, '+' + fmt(f.max * s.yield));
+        if (f.k === 'gold' && u('feast')) {
+          R.bees += 2 * u('feast');
+          sfx.hatch();
+          say(f.x, f.y - 26, `+${2 * u('feast')} bees`, '#fff');
+        }
         if (f.k === 'bell') {
           R.bees += 2;
           say(f.x, f.y - 26, '+2 bees', '#c4f4ff');
@@ -323,13 +335,13 @@ function step(dt) {
     moveEnemy(w, dx, dy, d, wx() === 'heat' ? dt * 1.15 : dt);
     w.f = dx < 0;
     if (G.dash > 0) {
-      if (d < rad + 24 && !G.hit.has(w)) {
+      if (d < (rad + 24) * s.wide && !G.hit.has(w)) {
         G.hit.add(w);
         w.st = 'hover';
         w.t = 1.7;
         w.kx = (-dx / d) * 420;
         w.ky = (-dy / d) * 420;
-        w.cd = 0.9;
+        w.cd = 0.9 + 1.5 * u('stun');
         burst(w.x, w.y);
         if (w.arm) {
           w.arm = false;
@@ -350,6 +362,7 @@ function step(dt) {
     }
     if (w.hp <= 0) {
       R.kills++;
+      if (u('chain')) G.cd = 0;
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
       if (u('bounty')) {
@@ -396,7 +409,7 @@ function step(dt) {
     b.x = Math.max(40, Math.min(WW - 40, b.x));
     b.y = Math.max(90, Math.min(WH - 40, b.y));
     if (G.dash > 0) {
-      if (d < rad + 48 && !G.hit.has(b)) {
+      if (d < rad + 24 + 24 * s.wide && !G.hit.has(b)) {
         G.hit.add(b);
         b.hp -= hurt;
         burst(b.x, b.y, 1.8);

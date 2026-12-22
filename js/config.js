@@ -52,9 +52,15 @@ const UPS = {
   guard: ['shield', 'swarm', 'Royal guard', 'The first 3 bees you lose each day survive'],
   interest: ['hive', 'swarm', 'Honey stores', 'Your pollen stash grows 20% after each day'],
   bounty: ['wasp', 'fight', 'Wasp bounty', 'Each wasp you beat drops pollen'],
+  wide: ['shield', 'fight', 'Wide charge', 'Dash hits enemies 40% further away'],
+  long: ['wing', 'fly', 'Long dash', 'Dash travels 35% further'],
+  stun: ['wasp', 'fight', 'Dizzying sting', 'Enemies you hit stay stunned 1.5 seconds longer'],
+  chain: ['sting', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
+  feast: ['gold', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
+  last: ['sun', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
   mighty: ['queen', 'fight', 'Few but mighty', 'Lose half your bees, but pollen and dash damage double'],
 };
-const ONCE = ['mighty', 'frenzy'];
+const ONCE = ['mighty', 'frenzy', 'chain'];
 const META = {
   start: ['bee', 'Bigger brood', 'Start with +2 bees', 4, 5],
   dmg: ['sting', 'Warrior blood', '+12% dash damage', 4, 5],
