@@ -343,8 +343,8 @@ function weaverDraw(x, f) {
 }
 const weaverS = [-3, 3].map((f) =>
   mk(336, (x) => {
-    x.scale(2.5, 2.5);
-    x.translate(22, 20);
+    x.scale(2.6, 2.6);
+    x.translate(5, 18);
     weaverDraw(x, f);
   }),
 );

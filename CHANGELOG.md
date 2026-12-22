@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+- Fixed the Weaver's front leg being cut off.
+
 ## 1.5
 
 **New**
@@ -25,7 +29,6 @@
 - "Not a scratch" ignored bees saved by Royal guard, and shells cracked by Guard bees didn't count for "Shell shock".
 - Flowers could grow under the Dash button on phones.
 - Honey trails moved when the window was resized.
-- Misty days and very large swarms ran slowly.
 
 ## 1.4
 
