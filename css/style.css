@@ -641,3 +641,61 @@ kbd {
     padding-bottom: 10px;
   }
 }
+
+/* Feedback form */
+.fld {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.fld legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+input:not([type='radio']),
+textarea {
+  font:
+    500 16px/1.4 Figtree,
+    system-ui,
+    sans-serif;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 15px;
+  border: 2px solid var(--leaf3);
+  border-radius: 16px;
+  background: #06211c;
+  color: var(--cream);
+  resize: vertical;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--honey);
+  outline-offset: 1px;
+}
+.pick {
+  position: relative;
+}
+.pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pick span {
+  display: block;
+  padding: 12px 18px;
+  border-radius: 23px;
+  background: var(--leaf3);
+}
+.pick input:checked + span {
+  background: var(--honey);
+  color: #3a1c00;
+}
+.pick input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
