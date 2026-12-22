@@ -1,13 +1,18 @@
 // Rules: days, flowers, wasps, bosses and what happens when a day ends.
 
-function newRun() {
+function newRun(opt = {}) {
   R = {
+    daily: opt.daily || null,
+    dares: opt.dares || [],
+  };
+  R = {
+    ...R,
     day: 1,
-    bees: BAL.bees + 2 * mu('start'),
+    bees: BAL.bees + 2 * mu('start') - (dare('few') ? 3 : 0),
     stash: 25 * mu('purse'),
     up: {},
-    queen: M.queen,
-    winter: M.winter,
+    queen: opt.queen || M.queen,
+    winter: opt.daily ? 0 : M.winter,
     buys: 0,
     kills: 0,
     total: 0,
@@ -23,14 +28,19 @@ function newRun() {
 const wx = () => (R && R.wx) || 'clear';
 function nextWeather() {
   const k = Object.keys(WX).slice(1);
-  R.wx = bossDay() || Math.random() < 0.35 ? 'clear' : k[Math.floor(rnd(k.length))];
+  R.wx = bossDay() || (!dare('storm') && Math.random() < 0.35) ? 'clear' : k[Math.floor(rnd(k.length))];
 }
 const bossDay = () => R.day === 5 || R.day === DAYS;
 function startDay() {
   keep('day');
   if (built('swarm')) R.bees += Math.max(2, Math.floor(R.bees * 0.15));
   const b = bossDay(),
-    t = (b ? BAL.bossTime : BAL.time) + 8 * u('day') + 5 * (R.extra || 0) + (wx() === 'heat' ? 6 : 0);
+    t =
+      (b ? BAL.bossTime : BAL.time) +
+      8 * u('day') +
+      5 * (R.extra || 0) +
+      (wx() === 'heat' ? 6 : 0) -
+      (dare('short') ? 4 : 0);
   R.extra = 0;
   G = {
     t,
@@ -73,7 +83,7 @@ function startDay() {
     G.s.gold += 0.08;
   }
   if (b) {
-    const hp = (R.day === 5 ? BAL.boss5 : BAL.boss10) * 1.2 ** R.winter;
+    const hp = (R.day === 5 ? BAL.boss5 : BAL.boss10) * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
     G.boss = {
       x: WW / 2,
       y: 90,
@@ -197,6 +207,7 @@ const say = (x, y, t, c = '#ffe36b') => {
   if (G.pa.length < 60) G.pa.push({ x, y, t, c, l: 1 });
 };
 function lose(n, x, y) {
+  if (dare('frail')) n *= 2;
   for (let i = 0; i < n && R.bees > 0; i++) {
     if (G.lost < 3 * u('guard')) {
       G.lost++;
@@ -378,8 +389,11 @@ function step(dt) {
   // wasps
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
-    G.sp = Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) * (wx() === 'mist' ? 1.7 : 1);
-    if (G.ws.length < 2 + R.day) wasp(null, null, enemyKind());
+    G.sp =
+      Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) *
+      (wx() === 'mist' ? 1.7 : 1) *
+      (dare('foes') ? 0.5 : 1);
+    if (G.ws.length < (2 + R.day) * (dare('foes') ? 1.6 : 1)) wasp(null, null, enemyKind());
   }
   for (const w of G.ws) {
     w.cd -= dt;
@@ -470,7 +484,7 @@ function step(dt) {
       b.y += b.vy * (b.q ? 760 : 640) * dt;
       if (b.t <= 0) {
         b.st = 'chase';
-        b.t = b.q ? 1.3 : 1.9;
+        b.t = (b.q ? 1.3 : 1.9) * (dare('boss') ? 0.65 : 1);
       }
     }
     b.x = Math.max(40, Math.min(WW - 40, b.x));
@@ -584,6 +598,7 @@ function endDay(ok, why) {
 function deal() {
   const p = Object.keys(UPS).filter((k) => !(ONCE.includes(k) && u(k)) && !(k === 'mighty' && R.bees < 8)),
     c = [];
-  while (c.length < 3 + mu('card')) c.push(p.splice(Math.floor(rnd(p.length)), 1)[0]);
+  while (c.length < 3 + mu('card') - (dare('slim') ? 1 : 0))
+    c.push(p.splice(Math.floor(rnd(p.length)), 1)[0]);
   R.cards = c;
 }

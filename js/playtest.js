@@ -33,6 +33,7 @@ function parse(text) {
             d: Math.max(0, Math.min(DAYS, Number(r.d) || 0)),
             w: r.w ? 1 : 0,
             y: r.y,
+            c: Number(r.c) || 0,
           })),
         });
     } catch {}
@@ -51,7 +52,7 @@ const bars = (rows, bad) => {
 };
 
 function show() {
-  const P = Object.values(T);
+  const P = Object.values(T).map((p) => ({ ...p, log: p.log.filter((r) => !r.c) }));
   if (!P.length) {
     $('out').innerHTML = '<p>No results yet. Players get their message from "Give feedback" in the game.</p>';
     return;

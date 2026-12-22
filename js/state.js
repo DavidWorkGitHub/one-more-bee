@@ -27,7 +27,7 @@ const keep = (ph) => {
   save();
 };
 const u = (k) => R.up[k] || 0,
-  mu = (k) => M.up[k] || 0;
+  mu = (k) => (R && R.daily ? 0 : M.up[k] || 0);
 const picks = (f) => Object.keys(R.up).reduce((n, k) => n + (UPS[k] && UPS[k][1] === f ? R.up[k] : 0), 0),
   built = (f) => picks(f) >= BUILD_AT;
 function stats() {

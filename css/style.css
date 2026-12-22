@@ -840,3 +840,93 @@ textarea:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Challenge mode */
+h3 {
+  font:
+    400 21px/1.15 Caprasimo,
+    Georgia,
+    serif;
+  margin: 0;
+}
+.chal {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 28px 36px;
+}
+.chal > div {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.daily {
+  background: var(--poppy);
+  color: #fff;
+  border-radius: 28px;
+  padding: 24px;
+}
+.daily .tags span {
+  background: #8e1f16;
+}
+.daily ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+.daily li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 11px;
+  align-items: center;
+}
+.daily li svg {
+  width: 36px;
+  height: 36px;
+}
+.daily .row button:not(.go) {
+  background: #8e1f16;
+  color: #fff;
+}
+.dares {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.dares button {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  font-weight: 500;
+  font-size: 14px;
+  background: var(--leaf2);
+  border-radius: 20px;
+  padding: 11px 16px 11px 12px;
+}
+.dares svg {
+  width: 42px;
+  height: 42px;
+}
+.dares b {
+  display: block;
+  font:
+    400 17px/1.2 Caprasimo,
+    Georgia,
+    serif;
+}
+.dares button[aria-pressed='true'] {
+  background: var(--honey);
+  color: #3a1c00;
+}
+.tags.dare span {
+  background: var(--poppy);
+  color: #fff;
+}
+@media (max-width: 760px) {
+  .chal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -14,6 +14,8 @@ const ACH = {
   shells: ['hive', 'Shell shock', 'Crack 10 beetle shells'],
   court: ['queen', 'Full court', 'Own all three queens'],
   builder: ['hive', 'Master builder', 'Complete a build'],
+  dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
+  daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
 };
 const toasts = [];

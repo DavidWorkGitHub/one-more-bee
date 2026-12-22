@@ -2,30 +2,38 @@
 
 function over(win, why) {
   const done = win ? DAYS : R.day - 1,
-    j = Math.round((done * 2 + R.bosses * 5 + (win ? 10 : 0)) * (1 + 0.25 * R.winter));
+    j = Math.max(
+      1,
+      Math.round(
+        (done * 2 + R.bosses * 5 + (win ? 10 : 0)) * (1 + 0.25 * R.winter + DARE_PAY * R.dares.length),
+      ),
+    );
   M.jelly += j;
   M.best = Math.max(M.best, done);
   let ex = '';
   if (win) {
     M.wins++;
-    if (R.winter === M.winter) {
+    if (!R.daily && R.winter === M.winter) {
       M.winter++;
       ex = `Winter ${M.winter} unlocked: higher targets, tougher wasps and 25% more jelly.`;
     }
   }
+  const extra = dareResult(win, done);
   logRun(win, why);
   M.run = null;
   save();
   mode = 'over';
   if (!win) sfx.over();
   panel(
-    `<h1>${win ? 'The hive survives!' : 'Run over'}</h1><p>${win ? 'You beat the Hornet Queen.' : why + ' on day ' + R.day + '.'} ${ex}</p>${dots(done, win)}
+    `<h1>${win ? 'The hive survives!' : 'Run over'}</h1><p>${win ? 'You beat the Hornet Queen.' : why + ' on day ' + R.day + '.'} ${ex}</p>${extra}${dots(done, win)}
  <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (!win && G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>wasps beaten</div></div>${tags()}
- <div class="row"><button class="go" id="b_hive">Back to the hive</button><button id="b_again">Run again</button><button id="b_fb">Give feedback</button></div>`,
+ <div class="row"><button class="go" id="b_hive">Back to the hive</button><button id="b_again">Run again</button>${R.daily ? '<button id="b_dc">Copy my score</button>' : ''}<button id="b_fb">Give feedback</button></div>`,
     1,
   );
   $('b_hive').onclick = home;
-  $('b_again').onclick = newRun;
+  const { daily, dares: rules } = R;
+  $('b_again').onclick = () => (daily ? startDaily() : newRun({ dares: rules }));
+  if ($('b_dc')) $('b_dc').onclick = (e) => copyDaily(e.currentTarget);
   $('b_fb').onclick = feedback;
 }
 const dots = (done, end) =>
@@ -69,7 +77,7 @@ function draft() {
      .join('') || '<p>You took every card.</p>'
  }</div>
  <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+3 bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
- ${builds()}${tags()}<div class="row sp"><p><b>${bossDay() ? (R.day === DAYS ? 'Final day: the Hornet Queen' : 'Next: a giant hornet. Dash into it to win.') : `Day ${R.day} target: ${fmt(quota())} pollen`}</b>${WX[wx()][1] ? `<br><b>${WX[wx()][0]}.</b> ${WX[wx()][1]}` : ''}</p><button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button></div>`,
+ ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="row sp"><p><b>${bossDay() ? (R.day === DAYS ? 'Final day: the Hornet Queen' : 'Next: a giant hornet. Dash into it to win.') : `Day ${R.day} target: ${fmt(quota())} pollen`}</b>${WX[wx()][1] ? `<br><b>${WX[wx()][0]}.</b> ${WX[wx()][1]}` : ''}</p><button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button></div>`,
     1,
   );
   const buy = (id, c, f) =>
@@ -121,7 +129,7 @@ function home() {
     mx = l >= m[4];
   panel(`<div class="hero"><h1>One More Bee</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.` : 'Survive ten days. Beat the Hornet Queen.'}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}${vol()}</div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_ch">Challenges</button>${vol()}</div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, a finger or the arrow keys. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {
@@ -136,14 +144,14 @@ function home() {
        `<button id="m_${k}" class="${k === sel ? 'sel' : mu(k) ? 'own' : ''}" aria-pressed="${k === sel}">${ic(v[0])}${v[1]}</button>`,
    )
    .join('')}</div>
- <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${badges()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
+ <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${dares()}${badges()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
   $('b_n').onclick = () => {
     note = '';
     newRun();
   };
   if (run)
     $('b_c').onclick = () => {
-      R = clone(run);
+      R = { dares: [], ...clone(run) };
       if (R.phase === 'draft') {
         mode = 'draft';
         note = 'Welcome back.';
@@ -153,6 +161,7 @@ function home() {
     };
   volOn();
   $('b_fb').onclick = feedback;
+  daresOn();
   for (const k in QUEENS)
     $('q_' + k).onclick = () => {
       if (!M.queens.includes(k)) {
@@ -217,7 +226,7 @@ function pause() {
   if (mode !== 'day') return;
   mode = 'pause';
   panel(
-    `<h2>Paused</h2>${dots(R.day - 1)}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again when you continue.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button>${vol()}</div>`,
+    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again when you continue.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button>${vol()}</div>`,
     1,
   );
   levels();

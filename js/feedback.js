@@ -12,6 +12,7 @@ function logRun(win, why) {
       q: R.queen,
       n: R.winter,
       k: R.kills,
+      c: R.dares.length,
     },
   ].slice(-30);
 }

@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '1.3',
+  VERSION = '1.4',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -36,7 +36,12 @@ const BAL = {
 };
 // Day 5 has no target, so later days take back part of that skipped step
 const quota = () =>
-  Math.round(BAL.quota * BAL.quotaGrow ** (R.day - 1 - (R.day > 5 ? 0.35 : 0)) * 1.15 ** R.winter);
+  Math.round(
+    BAL.quota *
+      BAL.quotaGrow ** (R.day - 1 - (R.day > 5 ? 0.35 : 0)) *
+      1.15 ** R.winter *
+      (dare('greed') ? 1.25 : 1),
+  );
 const price = (k) => Math.round(k * 1.3 ** (R.day - 1) * (1 + 0.6 * R.buys));
 const broodSize = () => Math.max(4, Math.floor(R.bees * BAL.brood));
 const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
