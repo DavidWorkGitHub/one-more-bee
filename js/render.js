@@ -145,8 +145,25 @@ function draw(now) {
   const z = G.bs.length > 120 ? 26 : G.bs.length > 40 ? 31 : 37;
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
   for (const w of G.ws) {
-    ell(g, w.x + 4, w.y + 26, 20, 6, 'rgba(5,30,25,.26)');
-    spr(waspS[Math.floor(now / 40 + w.w) % 2], w.x, w.y, 74, w.f);
+    if (w.st === 'aim') {
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgba(200,50,220,.4)';
+      g.lineWidth = 24;
+      g.beginPath();
+      g.moveTo(w.x, w.y);
+      g.lineTo(w.x + w.vx * 288, w.y + w.vy * 288);
+      g.stroke();
+    }
+    const beetle = w.k === 'beetle',
+      set = beetle ? beetleS[w.arm ? 0 : 1] : w.k === 'fly' ? flyS : waspS;
+    ell(g, w.x + 4, w.y + (beetle ? 30 : 28), beetle ? 30 : 20, beetle ? 9 : 6, 'rgba(5,30,25,.26)');
+    spr(
+      set[Math.floor(now / (beetle ? 140 : 40) + w.w) % 2],
+      w.x,
+      w.y,
+      beetle ? 86 : w.k === 'fly' ? 84 : 74,
+      w.f,
+    );
     if (w.hp < w.max) {
       g.fillStyle = '#0b2b26';
       g.fillRect(w.x - 18, w.y - 34, 36, 6);

@@ -453,6 +453,15 @@ const sfx = Object.fromEntries(
       hiss(bus.fx, t, 0.07, 0.32, 'bandpass', 2400, 900, 0.8);
       voice(bus.fx, t, 240, 0.12, 0.3, [['triangle', 1, 1]], { slide: 75 });
     },
+    clank(t) {
+      for (const [f, l] of [
+        [1250, 0.16],
+        [1890, 0.1],
+        [2730, 0.06],
+      ])
+        voice(bus.fx, t, f, 0.22, l, [['triangle', 1, 1]]);
+      hiss(bus.fx, t, 0.05, 0.25, 'highpass', 3000);
+    },
     kill(t) {
       voice(
         bus.fx,

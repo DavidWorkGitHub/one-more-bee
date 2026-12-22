@@ -101,14 +101,76 @@ function flower() {
 const burst = (x, y, s = 1, c = '#fff3cf') => {
   if (G.bu.length < 30) G.bu.push({ x, y, s, c, l: 1, a: rnd(1) });
 };
-function wasp(x, y) {
+// Enemy kinds: wasp chases, beetle is slow but armoured, fly (dragonfly) hovers and then darts in a line
+function enemyKind() {
+  const r = Math.random();
+  if (R.day >= 3 && r < 0.26) return 'beetle';
+  if (R.day >= 6 && r > 0.74) return 'fly';
+  return 'wasp';
+}
+function wasp(x, y, k = 'wasp') {
   const e = Math.floor(rnd(4));
   if (x == null) {
     x = e === 0 ? -20 : e === 1 ? WW + 20 : rnd(WW);
     y = e === 2 ? -20 : e === 3 ? WH + 20 : rnd(WH);
   }
-  const hp = BAL.waspHp * BAL.waspGrow ** (R.day - 1) * 1.1 ** R.winter;
-  G.ws.push({ x, y, hp, max: hp, cd: 0.6, w: rnd(6), kx: 0, ky: 0 });
+  const hp =
+    BAL.waspHp * BAL.waspGrow ** (R.day - 1) * 1.1 ** R.winter * { wasp: 1, beetle: 1.6, fly: 0.7 }[k];
+  G.ws.push({
+    x,
+    y,
+    k,
+    hp,
+    max: hp,
+    cd: 0.6,
+    w: rnd(6),
+    kx: 0,
+    ky: 0,
+    arm: k === 'beetle',
+    st: 'hover',
+    t: 1.4,
+  });
+}
+// Moves one enemy. dx, dy and d point from the enemy to the swarm.
+function moveEnemy(w, dx, dy, d, dt) {
+  w.kx *= 0.92;
+  w.ky *= 0.92;
+  if (w.k === 'fly') {
+    w.t -= dt;
+    let vx = 0,
+      vy = 0;
+    if (w.st === 'hover') {
+      const v = d > 210 ? 125 : d < 150 ? -80 : 0;
+      vx = (dx / d) * v + (-dy / d) * 70;
+      vy = (dy / d) * v + (dx / d) * 70;
+      if (w.t <= 0 && w.cd <= 0 && d < 340) {
+        w.st = 'aim';
+        w.t = 0.6;
+        w.vx = dx / d;
+        w.vy = dy / d;
+      }
+    } else if (w.st === 'aim') {
+      if (w.t <= 0) {
+        w.st = 'dart';
+        w.t = 0.45;
+      }
+    } else {
+      vx = w.vx * 640;
+      vy = w.vy * 640;
+      if (w.t <= 0) {
+        w.st = 'hover';
+        w.t = 1.7;
+      }
+    }
+    w.x = Math.max(-30, Math.min(WW + 30, w.x + (vx + w.kx) * dt));
+    w.y = Math.max(60, Math.min(WH + 30, w.y + (vy + w.ky) * dt));
+    return;
+  }
+  const slow = w.k === 'beetle',
+    v = w.cd > 0 ? (slow ? 12 : 30) : slow ? 50 + R.day * 2.5 : Math.min(170, 92 + R.day * 6),
+    wob = slow ? 6 : 40;
+  w.x += ((dx / d) * v + Math.cos(w.w) * wob + w.kx * (slow ? 0.45 : 1)) * dt;
+  w.y += ((dy / d) * v + Math.sin(w.w * 1.3) * wob + w.ky * (slow ? 0.45 : 1)) * dt;
 }
 const say = (x, y, t, c = '#ffe36b') => {
   if (G.pa.length < 60) G.pa.push({ x, y, t, c, l: 1 });
@@ -228,7 +290,7 @@ function step(dt) {
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
     G.sp = Math.max(2.2, 8.5 - R.day * 0.65 - R.winter * 0.4);
-    if (G.ws.length < 2 + R.day) wasp();
+    if (G.ws.length < 2 + R.day) wasp(null, null, enemyKind());
   }
   const hurt = (3 + R.bees * 0.5) * s.dmg;
   for (const w of G.ws) {
@@ -236,27 +298,31 @@ function step(dt) {
     w.w += dt * 5;
     const dx = G.x - w.x,
       dy = G.y - w.y,
-      d = Math.hypot(dx, dy) || 1,
-      v = w.cd > 0 ? 30 : Math.min(170, 92 + R.day * 6);
-    w.x += ((dx / d) * v + Math.cos(w.w) * 40 + w.kx) * dt;
-    w.y += ((dy / d) * v + Math.sin(w.w * 1.3) * 40 + w.ky) * dt;
-    w.kx *= 0.92;
-    w.ky *= 0.92;
+      d = Math.hypot(dx, dy) || 1;
+    moveEnemy(w, dx, dy, d, dt);
     w.f = dx < 0;
     if (G.dash > 0) {
       if (d < rad + 24 && !G.hit.has(w)) {
         G.hit.add(w);
-        w.hp -= hurt;
+        w.st = 'hover';
+        w.t = 1.7;
         w.kx = (-dx / d) * 420;
         w.ky = (-dy / d) * 420;
         w.cd = 0.9;
-        sfx.hit();
         burst(w.x, w.y);
-        say(w.x, w.y, fmt(hurt), '#fff');
+        if (w.arm) {
+          w.arm = false;
+          sfx.clank();
+          say(w.x, w.y, 'Shell cracked!', '#9ff0dc');
+        } else {
+          w.hp -= hurt;
+          sfx.hit();
+          say(w.x, w.y, fmt(hurt), '#fff');
+        }
       }
     } else if (d < rad * 0.75 + 12 && w.cd <= 0) {
       w.cd = 1.3;
-      lose(1, w.x, w.y);
+      lose(w.k === 'beetle' ? 2 : 1, w.x, w.y);
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
       if (u('thorn')) w.hp -= w.max * 0.5 * u('thorn');

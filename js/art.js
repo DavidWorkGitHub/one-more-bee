@@ -222,6 +222,83 @@ function waspDraw(x, f, big) {
     ell(x, 84, 30, 3.5, 3.5, '#e03a2a');
   }
 }
+function beetleDraw(x, f, armour) {
+  pth(x, `M30 80L${22 + f} 96M50 84L${50 - f} 99M70 80L${78 + f} 95`, 0, '#0a2a30', 5);
+  const shell = pth(
+    x,
+    'M8 72Q8 34 48 32Q84 32 88 70Q70 86 44 86Q16 86 8 72Z',
+    armour
+      ? rad(x, 48, 58, 44, '#b8fff0', '#25a596', '#0a4650')
+      : rad(x, 48, 58, 44, '#ffd9c9', '#e08a86', '#8a3a56'),
+  );
+  x.save();
+  x.clip(shell);
+  if (armour) {
+    x.strokeStyle = '#07343c';
+    x.lineWidth = 2.5;
+    x.beginPath();
+    x.moveTo(4, 62);
+    x.quadraticCurveTo(46, 48, 90, 58);
+    x.stroke();
+    for (const [a, b, r] of [
+      [28, 48, 6],
+      [52, 42, 5],
+      [66, 54, 5.5],
+      [38, 70, 6],
+      [62, 74, 5],
+    ])
+      ell(x, a, b, r, r * 0.8, 'rgba(6,50,60,.65)');
+    ell(x, 40, 40, 20, 5, 'rgba(255,255,255,.55)', -0.15);
+  } else {
+    x.strokeStyle = 'rgba(110,30,60,.5)';
+    x.lineWidth = 2.5;
+    for (const k of [26, 42, 58, 72]) {
+      x.beginPath();
+      x.moveTo(k, 28);
+      x.quadraticCurveTo(k + 7, 58, k, 90);
+      x.stroke();
+    }
+  }
+  x.restore();
+  if (!armour) {
+    pth(x, 'M10 58Q10 30 34 24L42 42L28 48L30 60Z', rad(x, 26, 40, 22, '#b8fff0', '#25a596', '#0a4650'));
+    pth(x, 'M56 30L66 22Q80 28 86 46L70 50L66 38Z', rad(x, 70, 36, 18, '#b8fff0', '#25a596', '#0a4650'));
+  }
+  ell(x, 90, 70, 14, 13, rad(x, 90, 70, 15, '#3d6a78', '#0a2a30'));
+  pth(x, 'M92 60Q106 54 104 34Q116 52 102 68Z', lin(x, 92, 60, 108, 40, '#0a2a30', '#5fd6c4'));
+  pth(x, 'M88 62L103 68L91 73Z', '#ffe27a');
+  ell(x, 95, 68, 2.6, 2.4, '#b3201a');
+}
+function flyDraw(x, f) {
+  wings(x, f - 0.55, 0, 66, 50, 58, 8);
+  wings(x, f - 1.05, 0, 60, 52, 50, 8);
+  for (let i = 0; i < 6; i++) {
+    const X = 8 + i * 9.5;
+    ell(x, X, 60 - i * 0.7, 6.4, 4 + i * 0.4, rad(x, X, 58, 7, '#f3c4ff', '#b03fe0', '#5a1a8a'));
+  }
+  pth(x, 'M60 66L56 80M68 68L68 82M75 66L80 79', 0, '#3a0f5a', 3);
+  ell(x, 68, 56, 13, 11, rad(x, 68, 56, 14, '#f7d0ff', '#a838dc', '#4a1478'));
+  wings(x, f + 0.05, 0, 72, 48, 58, 8);
+  ell(x, 88, 57, 11, 10, rad(x, 88, 57, 12, '#c070f0', '#4a1478'));
+  ell(x, 92, 53, 8, 8.5, rad(x, 92, 53, 9, '#ffb0a0', '#e0301f', '#7a0a10'));
+  ell(x, 95, 50, 2.2, 2.4, '#fff');
+}
+const beetleS = [true, false].map((a) =>
+    [-3, 3].map((f) =>
+      mk(224, (x) => {
+        x.scale(1.85, 1.85);
+        x.translate(2, 6);
+        beetleDraw(x, f, a);
+      }),
+    ),
+  ),
+  flyS = [-0.5, 0.35].map((f) =>
+    mk(224, (x) => {
+      x.scale(1.85, 1.85);
+      x.translate(6, 12);
+      flyDraw(x, f);
+    }),
+  );
 const waspS = [-0.9, 0.1].map((f) =>
     mk(224, (x) => {
       x.translate(8, 20);
