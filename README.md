@@ -4,6 +4,8 @@
 
 <p align="center">Steer a bee swarm, fight wasps and build a new set of upgrades every run.<br>A browser roguelike in plain JavaScript, with every graphic and sound made in code.</p>
 
+<h3 align="center"><a href="https://davidworkgithub.github.io/one-more-bee/">Play it in your browser</a></h3>
+
 <p align="center">
   <img src="https://img.shields.io/badge/JavaScript-no_framework-ffb81f?labelColor=0f3a33" alt="JavaScript, no framework">
   <img src="https://img.shields.io/badge/graphics-Canvas_2D-ffb81f?labelColor=0f3a33" alt="Canvas 2D graphics">
