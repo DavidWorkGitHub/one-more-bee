@@ -73,6 +73,13 @@ function draw(now) {
   }
   g.setTransform(k, 0, 0, k, 0, 0);
   if (G.shake > 0 && !still.matches) g.translate(rnd(4, -4), rnd(4, -4));
+  for (const h of G.hz) {
+    g.globalAlpha = Math.min(0.85, h.l * 0.6);
+    ell(g, h.x, h.y + 3, 33, 20, '#b86400');
+    ell(g, h.x, h.y, 31, 18, '#ffb52a');
+    ell(g, h.x - 9, h.y - 6, 10, 4, '#fff0ae');
+  }
+  g.globalAlpha = 1;
   for (const f of G.fl) {
     const gl = f.k === 'gold',
       p = f.a / f.max,
@@ -144,6 +151,11 @@ function draw(now) {
   ell(g, G.x + 6, G.y + 26, (G.rad || 20) * 1.05, (G.rad || 20) * 0.5, 'rgba(5,35,25,.24)');
   const z = G.bs.length > 120 ? 26 : G.bs.length > 40 ? 31 : 37;
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
+  if (u('orbit') && G.rad)
+    for (const q of guards(G.rad)) {
+      g.drawImage(glow, q.x - 30, q.y - 30, 60, 60);
+      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 44, q.y > G.y);
+    }
   for (const w of G.ws) {
     if (w.st === 'aim') {
       g.lineCap = 'round';
@@ -164,6 +176,7 @@ function draw(now) {
       beetle ? 86 : w.k === 'fly' ? 84 : 74,
       w.f,
     );
+    if (w.pz > 0) toxic(w, t, 20);
     if (w.hp < w.max) {
       g.fillStyle = '#0b2b26';
       g.fillRect(w.x - 18, w.y - 34, 36, 6);
@@ -181,6 +194,7 @@ function draw(now) {
       b.f,
     );
   }
+  if (b && b.pz > 0) toxic(b, t, 48);
   for (const p of G.bu) {
     const o = 1 - p.l,
       r = (12 + o * 38) * p.s;
@@ -232,6 +246,19 @@ function draw(now) {
     );
   }
 }
+// Green bubbles over a poisoned enemy
+function toxic(w, t, r) {
+  for (let i = 0; i < 6; i++) {
+    const p = wrap(t * 1.1 + i / 6, 1),
+      x = w.x + Math.cos(i * 2.4) * r,
+      y = w.y + r * 0.5 - p * r * 2;
+    g.globalAlpha = 1 - p;
+    ell(g, x, y, 4 + (i % 3) * 1.5, 4 + (i % 3) * 1.5, '#3f8f1e');
+    ell(g, x - 1, y - 1, 2.5 + (i % 3), 2.5 + (i % 3), '#b4f35a');
+  }
+  g.globalAlpha = 1;
+}
+
 // Weather drawn over the field
 function weather(t) {
   const k = wx();

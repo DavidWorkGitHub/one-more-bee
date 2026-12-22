@@ -28,14 +28,16 @@ const keep = (ph) => {
 };
 const u = (k) => R.up[k] || 0,
   mu = (k) => M.up[k] || 0;
+const picks = (f) => Object.keys(R.up).reduce((n, k) => n + (UPS[k] && UPS[k][1] === f ? R.up[k] : 0), 0),
+  built = (f) => picks(f) >= BUILD_AT;
 function stats() {
   const q = R.queen,
     m = u('mighty') ? 2 : 1;
   return {
     speed: 225 * (q === 'nurse' ? 0.9 : 1) * 1.15 ** u('wings') * 1.05 ** mu('fly'),
-    yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1),
+    yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1) * (built('pollen') ? 1.3 : 1),
     reach: 1.25 ** u('tongue'),
-    dmg: 1.5 ** u('sting') * (1 + 0.12 * mu('dmg')) * m * (q === 'war' ? 2 : 1),
+    dmg: 1.5 ** u('sting') * (1 + 0.12 * mu('dmg')) * m * (q === 'war' ? 2 : 1) * (built('fight') ? 1.5 : 1),
     cd: 1.7 * 0.78 ** u('rapid'),
     gold: 0.08 * 2 ** u('gold'),
     wide: 1.4 ** u('wide'),

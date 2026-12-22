@@ -13,6 +13,7 @@ const ACH = {
   weather: ['sun', 'Rain or shine', 'Clear a day in rain, wind, mist and heat'],
   shells: ['hive', 'Shell shock', 'Crack 10 beetle shells'],
   court: ['queen', 'Full court', 'Own all three queens'],
+  builder: ['hive', 'Master builder', 'Complete a build'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
 };
 const toasts = [];

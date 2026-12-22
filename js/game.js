@@ -28,6 +28,7 @@ function nextWeather() {
 const bossDay = () => R.day === 5 || R.day === DAYS;
 function startDay() {
   keep('day');
+  if (built('swarm')) R.bees += Math.max(2, Math.floor(R.bees * 0.15));
   const b = bossDay(),
     t = (b ? BAL.bossTime : BAL.time) + 8 * u('day') + 5 * (R.extra || 0) + (wx() === 'heat' ? 6 : 0);
   R.extra = 0;
@@ -56,6 +57,10 @@ function startDay() {
     boss: null,
     s: stats(),
     hit: new Set(),
+    hz: [],
+    ga: 0,
+    ex: built('fly') ? 1 : 0,
+    exT: 0,
     shake: 0,
     intro: 2,
     dx: 0,
@@ -207,7 +212,12 @@ function lose(n, x, y) {
   sfx.lose();
 }
 function dash() {
-  if (mode !== 'day' || G.cd > 0 || G.intro > 0) return;
+  if (mode !== 'day' || G.dash > 0 || G.intro > 0) return;
+  if (G.cd > 0) {
+    if (!G.ex) return;
+    G.ex = 0;
+    G.exT = G.s.cd * 2.5;
+  } else G.cd = G.s.cd;
   let dx = G.tx - G.x,
     dy = G.ty - G.y,
     d = Math.hypot(dx, dy);
@@ -216,10 +226,40 @@ function dash() {
     G.dy = dy / d;
   }
   G.dash = 0.24 * 1.35 ** u('long');
-  G.cd = G.s.cd;
   G.hit.clear();
   sfx.dash();
 }
+// Damage that doesn't come from the dash itself: poison, sticky trail, guard bees and pollen bursts
+function sideDamage(w, hurt, rad, dt, big) {
+  const part = big ? 0.5 : 1;
+  if (w.pz > 0) {
+    w.pz -= dt;
+    w.hp -= w.pd * part * dt;
+  }
+  w.slow = G.hz.some((h) => Math.hypot(h.x - w.x, h.y - w.y) < (big ? 60 : 38));
+  if (w.slow) w.hp -= hurt * 0.55 * u('honey') * part * dt;
+  w.oc = (w.oc || 0) - dt;
+  if (
+    u('orbit') &&
+    w.oc <= 0 &&
+    guards(rad).some((q) => Math.hypot(q.x - w.x, q.y - w.y) < (big ? 58 : 32))
+  ) {
+    w.oc = 0.7;
+    if (w.arm) w.arm = false;
+    else w.hp -= hurt * 0.4;
+    burst(w.x, w.y, 0.8, '#ffb81f');
+    sfx.hit();
+  }
+}
+const guards = (rad) =>
+  [...Array(2 * u('orbit'))].map((_, i, a) => ({
+    x: G.x + Math.cos(G.ga + (i / a.length) * 6.283) * (rad + 36),
+    y: G.y + Math.sin(G.ga + (i / a.length) * 6.283) * (rad + 36),
+  }));
+const poison = (w, hurt) => {
+  w.pz = 4;
+  w.pd = Math.max(w.pd || 0, hurt * 0.3 * u('venom'));
+};
 const keys = {};
 function step(dt) {
   if (G.intro > 0) {
@@ -231,6 +271,9 @@ function step(dt) {
   G.t -= dt;
   G.cd = Math.max(0, G.cd - dt);
   G.fr = Math.max(0, G.fr - dt);
+  G.ga += dt * 2.6;
+  G.hz = G.hz.filter((h) => (h.l -= dt) > 0);
+  if (built('fly') && !G.ex && (G.exT -= dt) <= 0) G.ex = 1;
   G.shake = Math.max(0, G.shake - dt);
   const kx = (keys.r || 0) - (keys.l || 0),
     ky = (keys.d || 0) - (keys.u || 0);
@@ -241,6 +284,8 @@ function step(dt) {
   if (G.dash > 0) {
     G.dash -= dt;
     G.tr.push({ x: G.x, y: G.y, l: 1 });
+    if (u('honey') && !G.hz.some((h) => Math.hypot(h.x - G.x, h.y - G.y) < 20 && h.l > 2.5))
+      G.hz.push({ x: G.x, y: G.y, l: 3 });
     G.x += G.dx * 760 * dt;
     G.y += G.dy * 760 * dt;
     if (G.dash <= 0 && u('frenzy')) G.fr = 2;
@@ -273,6 +318,7 @@ function step(dt) {
     reach = (rad + 16) * s.reach;
   G.rad = rad;
   G.reach = reach;
+  const hurt = (3 + R.bees * 0.5) * s.dmg;
   // flowers
   for (const f of G.fl) {
     f.age += dt;
@@ -294,6 +340,14 @@ function step(dt) {
       if (f.a <= 0.01) {
         sfx.gather(f.k);
         G.didFlower = 1;
+        if (u('bomb')) {
+          burst(f.x, f.y, 2.6, '#ffe14f');
+          for (const w of [...G.ws, ...(G.boss ? [G.boss] : [])])
+            if (Math.hypot(w.x - f.x, w.y - f.y) < 130) {
+              w.hp -= hurt * 0.7 * u('bomb') * (w === G.boss ? 0.5 : 1);
+              burst(w.x, w.y);
+            }
+        }
         if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
         say(f.x, f.y, '+' + fmt(f.max * s.yield));
         if (f.k === 'gold' && u('feast')) {
@@ -327,14 +381,14 @@ function step(dt) {
     G.sp = Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) * (wx() === 'mist' ? 1.7 : 1);
     if (G.ws.length < 2 + R.day) wasp(null, null, enemyKind());
   }
-  const hurt = (3 + R.bees * 0.5) * s.dmg;
   for (const w of G.ws) {
     w.cd -= dt;
     w.w += dt * 5;
     const dx = G.x - w.x,
       dy = G.y - w.y,
       d = Math.hypot(dx, dy) || 1;
-    moveEnemy(w, dx, dy, d, wx() === 'heat' ? dt * 1.15 : dt);
+    sideDamage(w, hurt, rad, dt);
+    moveEnemy(w, dx, dy, d, (wx() === 'heat' ? dt * 1.15 : dt) * (w.slow ? 0.5 : 1));
     w.f = dx < 0;
     if (G.dash > 0) {
       if (d < (rad + 24) * s.wide && !G.hit.has(w)) {
@@ -346,6 +400,7 @@ function step(dt) {
         w.cd = 0.9 + 1.5 * u('stun');
         burst(w.x, w.y);
         G.didHit = 1;
+        if (u('venom')) poison(w, hurt);
         if (w.arm) {
           w.arm = false;
           if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
@@ -367,6 +422,12 @@ function step(dt) {
     if (w.hp <= 0) {
       R.kills++;
       if (u('chain')) G.cd = 0;
+      if (u('plague') && w.pz > 0)
+        for (const o of G.ws)
+          if (o !== w && o.hp > 0 && Math.hypot(o.x - w.x, o.y - w.y) < 190) {
+            poison(o, hurt);
+            burst(o.x, o.y, 0.8, '#8be04e');
+          }
       if ((G.kills = (G.kills || 0) + 1) >= 10) earn('storm');
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
@@ -381,6 +442,7 @@ function step(dt) {
   // boss
   const b = G.boss;
   if (b) {
+    sideDamage(b, hurt, rad, dt, true);
     b.t -= dt;
     b.cd -= dt;
     const dx = G.x - b.x,
@@ -417,6 +479,7 @@ function step(dt) {
       if (d < rad + 24 + 24 * s.wide && !G.hit.has(b)) {
         G.hit.add(b);
         b.hp -= hurt;
+        if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
         say(b.x, b.y - 30, fmt(hurt), '#fff');
         sfx.boss();

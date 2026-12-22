@@ -68,9 +68,22 @@ const UPS = {
   chain: ['sting', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
   feast: ['gold', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
   last: ['sun', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
+  orbit: ['bee', 'swarm', 'Guard bees', '2 guard bees circle the swarm and sting whatever they touch'],
+  honey: ['jarI', 'fly', 'Sticky trail', 'Dash leaves honey that slows and hurts enemies for 3 seconds'],
+  bomb: ['flower', 'pollen', 'Pollen burst', 'Finishing a flower blasts nearby enemies'],
+  venom: ['sting', 'fight', 'Venom', 'Dash hits poison enemies for 4 seconds'],
+  plague: ['wasp', 'fight', 'Contagion', 'Poisoned enemies spread their poison when they die'],
   mighty: ['queen', 'fight', 'Few but mighty', 'Lose half your bees, but pollen and dash damage double'],
 };
-const ONCE = ['mighty', 'frenzy', 'chain'];
+const ONCE = ['mighty', 'frenzy', 'chain', 'plague'];
+// Builds: taking BUILD_AT upgrades of one kind switches on that kind's bonus for the rest of the run
+const BUILD_AT = 5;
+const BUILDS = {
+  swarm: ['Swarm', '15% more bees each morning'],
+  fly: ['Speed', 'A second dash charge'],
+  pollen: ['Harvest', '+30% pollen'],
+  fight: ['Sting', '+50% damage'],
+};
 const META = {
   start: ['bee', 'Bigger brood', 'Start with +2 bees', 4, 5],
   dmg: ['sting', 'Warrior blood', '+12% dash damage', 4, 5],
