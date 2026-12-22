@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Playtest results</title>
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/playtest.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Playtest results</h1>
+      <p>
+        Paste the feedback messages your players send you. You can paste several at once. Everything stays in
+        this browser.
+      </p>
+    </header>
+    <main>
+      <section>
+        <label for="box">Feedback messages</label
+        ><textarea id="box" rows="5" placeholder="Paste here"></textarea>
+        <div class="row">
+          <button id="add" class="go">Add results</button><button id="demo">Show an example</button
+          ><span id="msg" role="status"></span>
+        </div>
+      </section>
+      <div id="out"></div>
+    </main>
+    <script src="js/playtest.js"></script>
+  </body>
+</html>

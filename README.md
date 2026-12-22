@@ -51,6 +51,10 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## Playtesting
+
+Players can press **Give feedback** in the game to copy a message with their answers and run results. Paste those messages into [`playtest.html`](https://davidworkgithub.github.io/one-more-bee/playtest.html) to see where runs end, how hard the game feels and how each version compares. Nothing is uploaded: results stay in your browser, and you can download them as a CSV.
+
 ## How it works
 
 | File | What it does |
@@ -62,7 +66,9 @@ Then open <http://localhost:8000>.
 | [`js/art.js`](js/art.js) | Draws the bees, wasps, flowers, trees, hive and backgrounds |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
+| [`js/feedback.js`](js/feedback.js) | Run log and feedback form |
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
+| [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |
 
 - **Graphics:** sprites and backgrounds are painted once to off-screen canvases, so each frame mostly copies finished images.
 - **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
