@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4
+
+- **Builds:** each upgrade belongs to Swarm, Speed, Harvest or Sting. Five of one kind switches on a bonus for the run.
+- **Five upgrades:** Guard bees, Sticky trail, Pollen burst, Venom and Contagion.
+- **Challenge mode:** 8 optional rules, each paying 20% more royal jelly.
+- **Daily challenge:** one queen and three rules a day, the same for everyone, with a score to share.
+- Challenge runs are left out of the playtest page, so they don't distort the difficulty numbers.
+
+Simulated playtests showed some rule combinations ended runs on day 1, so three rules were softened and two now start on day 3.
+
 ## 1.3
 
 Balance changes from simulated playtests: 15 logged runs, then 240 more, with beginner, average and good players.
