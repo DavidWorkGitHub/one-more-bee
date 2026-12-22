@@ -82,6 +82,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 
 Edit `BAL` at the top of `js/config.js`. For example, `quotaGrow` sets how quickly pollen targets rise, and `boss10` sets the Hornet Queen's health.
 
+When you release a change, update `VERSION` in `js/config.js` and the `?v=` numbers in `index.html` and `playtest.html`. This makes browsers fetch the new files, and lets the playtest page compare versions.
+
 ## Credits
 
 Designed and directed by [David](https://github.com/DavidWorkGitHub), and built with [Claude](https://claude.ai). Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
