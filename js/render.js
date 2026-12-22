@@ -1,0 +1,227 @@
+// Draws each frame.
+
+function paint() {
+  const r = $('stage').getBoundingClientRect();
+  W = r.width || 800;
+  H = r.height || 500;
+  D = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * D;
+  cv.height = H * D;
+  const ow = WW,
+    oh = WH;
+  Z = Math.sqrt((W * H) / 440000);
+  WW = W / Z;
+  WH = H / Z;
+  if (G) {
+    const a = WW / ow,
+      b = WH / oh;
+    for (const e of [...G.fl, ...G.ws, ...G.bs, G, ...(G.boss ? [G.boss] : [])]) {
+      e.x *= a;
+      e.y *= b;
+    }
+    G.tx = G.x;
+    G.ty = G.y;
+  }
+  back = document.createElement('canvas');
+  back.width = cv.width;
+  back.height = cv.height;
+  const c = back.getContext('2d');
+  if (G) {
+    c.scale(D * Z, D * Z);
+    field(c);
+  } else {
+    c.scale(D, D);
+    scene(c);
+  }
+}
+const wrap = (v, m) => ((v % m) + m) % m;
+function ambient(now) {
+  const b = biome().from,
+    t = still.matches ? 0 : now / 1000,
+    n = R.winter > 0 ? 46 : 26;
+  for (let i = 0; i < n; i++) {
+    const w = R.winter > 0,
+      x = wrap(i * 137.5 + t * (w ? 14 : b === 6 ? 26 : 12) + Math.sin(t + i) * 18, WW),
+      y = wrap(i * 91.3 + t * (w ? 38 : b === 6 ? 30 : -9) * (1 + (i % 3) * 0.3), WH);
+    if (w) ell(g, x, y, 2 + (i % 3), 2 + (i % 3), 'rgba(255,255,255,.8)');
+    else if (b === 6) leaf(g, x, y, t * 1.5 + i, 13, 5, '#ffb04a', '#c9361f');
+    else if (b === 9) {
+      const a = 0.45 + 0.45 * Math.sin(t * 2.5 + i * 2);
+      g.globalAlpha = a;
+      g.drawImage(glow, x - 14, y - 14, 28, 28);
+      g.globalAlpha = 1;
+      ell(g, x, y, 1.8, 1.8, '#fffbd0');
+    } else ell(g, x, y, 2, 2, 'rgba(255,250,190,.75)');
+  }
+}
+function draw(now) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.drawImage(back, 0, 0);
+  const k = D * Z,
+    t = still.matches ? 0 : now / 1000;
+  if (!G) {
+    g.setTransform(D, 0, 0, D, 0, 0);
+    const s = Math.min(W, H) * 0.2;
+    for (let i = 0; i < 13; i++) {
+      const a = t * (0.5 + (i % 4) * 0.13) + i * 2.1,
+        r = 0.7 + (i % 5) * 0.42,
+        x = spot.x + Math.cos(a) * s * r * 1.25,
+        y = spot.y + Math.sin(a * 1.3 + i) * s * r * 0.5;
+      spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 26 + (i % 4) * 6, Math.sin(a) > 0);
+    }
+    return;
+  }
+  g.setTransform(k, 0, 0, k, 0, 0);
+  if (G.shake > 0 && !still.matches) g.translate(rnd(4, -4), rnd(4, -4));
+  for (const f of G.fl) {
+    const gl = f.k === 'gold',
+      p = f.a / f.max,
+      z = (gl ? 92 : f.k === 'bell' ? 84 : 74) * (0.62 + 0.38 * p) * Math.min(1, f.age * 3.5 + 0.15),
+      blink = f.life - f.age < 2 && Math.floor(now / 130) % 2;
+    if (blink) continue;
+    if (f.k !== 'std') g.drawImage(glow, f.x - 70, f.y - 70, 140, 140);
+    g.save();
+    g.translate(f.x, f.y);
+    g.rotate(Math.sin(t * 1.4 + f.x) * 0.07 + f.c);
+    g.drawImage(FS[f.k === 'std' ? biome().fl[f.c] : f.k], -z / 2, -z / 2, z, z);
+    g.restore();
+    if (p < 0.99) {
+      g.lineCap = 'round';
+      g.lineWidth = 5;
+      g.strokeStyle = 'rgba(10,45,35,.6)';
+      g.beginPath();
+      g.arc(f.x, f.y, 40, 0, TAU);
+      g.stroke();
+      g.strokeStyle = '#ffd23a';
+      g.beginPath();
+      g.arc(f.x, f.y, 40, -1.57, -1.57 + 6.28 * p);
+      g.stroke();
+    }
+  }
+  const b = G.boss;
+  if (b && b.st === 'aim') {
+    const X = b.x + b.vx * 400,
+      Y = b.y + b.vy * 400;
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(225,40,25,.4)';
+    g.lineWidth = 60;
+    g.beginPath();
+    g.moveTo(b.x, b.y);
+    g.lineTo(X, Y);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,235,190,.85)';
+    g.lineWidth = 3;
+    g.setLineDash([14, 12]);
+    g.beginPath();
+    g.moveTo(b.x, b.y);
+    g.lineTo(X, Y);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  for (const p of G.tr) {
+    g.globalAlpha = p.l * 0.4;
+    ell(g, p.x, p.y, (G.rad + 14) * p.l, (G.rad + 14) * p.l, '#ffd23a');
+  }
+  g.globalAlpha = 1;
+  if (G.reach) {
+    g.fillStyle = G.fr > 0 ? 'rgba(255,215,60,.28)' : 'rgba(255,255,230,.13)';
+    g.beginPath();
+    g.arc(G.x, G.y, G.reach, 0, TAU);
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = 'rgba(255,255,235,.6)';
+    g.stroke();
+    if (G.cd > 0) {
+      g.lineWidth = 5;
+      g.strokeStyle = '#ff5440';
+      g.beginPath();
+      g.arc(G.x, G.y, G.reach, -1.57, -1.57 + 6.28 * (1 - G.cd / G.s.cd));
+      g.stroke();
+    }
+  }
+  for (const m of G.mo)
+    ell(g, m.x, m.y, 1.5 + 2.5 * m.l, 1.5 + 2.5 * m.l, m.c === 'bell' ? '#c4f4ff' : '#ffe14f');
+  ell(g, G.x + 6, G.y + 26, (G.rad || 20) * 1.05, (G.rad || 20) * 0.5, 'rgba(5,35,25,.24)');
+  const z = G.bs.length > 120 ? 26 : G.bs.length > 40 ? 31 : 37;
+  for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
+  for (const w of G.ws) {
+    ell(g, w.x + 4, w.y + 26, 20, 6, 'rgba(5,30,25,.26)');
+    spr(waspS[Math.floor(now / 40 + w.w) % 2], w.x, w.y, 74, w.f);
+    if (w.hp < w.max) {
+      g.fillStyle = '#0b2b26';
+      g.fillRect(w.x - 18, w.y - 34, 36, 6);
+      g.fillStyle = '#ff5440';
+      g.fillRect(w.x - 17, w.y - 33, 34 * Math.max(0, w.hp / w.max), 4);
+    }
+  }
+  if (b) {
+    ell(g, b.x + 8, b.y + 58, 58, 16, 'rgba(5,30,25,.32)');
+    spr(
+      (b.q ? queenS : waspS)[Math.floor(now / 40) % 2],
+      b.x + (b.st === 'aim' && !still.matches ? rnd(3, -3) : 0),
+      b.y - 8,
+      b.q ? 210 : 176,
+      b.f,
+    );
+  }
+  for (const p of G.bu) {
+    const o = 1 - p.l,
+      r = (12 + o * 38) * p.s;
+    g.globalAlpha = p.l;
+    g.strokeStyle = p.c;
+    g.lineWidth = 6 * p.l + 1;
+    g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785 + p.a;
+      g.beginPath();
+      g.moveTo(p.x + Math.cos(a) * r * 0.6, p.y + Math.sin(a) * r * 0.6);
+      g.lineTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  ambient(now);
+  if (!still.matches && biome().from !== 9)
+    for (let i = 0; i < 3; i++)
+      g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
+  const dusk = Math.max(0, 0.55 - G.t / G.T) * 0.62;
+  if (dusk > 0) {
+    g.fillStyle = biome().from === 9 ? `rgba(255,150,130,${dusk * 0.45})` : `rgba(240,95,40,${dusk * 0.75})`;
+    g.fillRect(-5, -5, WW + 10, WH + 10);
+  }
+  for (const p of G.pa) {
+    g.globalAlpha = Math.min(1, p.l * 2);
+    txt(p.t, p.x, p.y - (1 - p.l) * 38, 19, p.c);
+  }
+  g.globalAlpha = 1;
+  if (G.intro > 0 && mode === 'day') {
+    const y = WH * 0.34;
+    g.fillStyle = 'rgba(15,58,51,.93)';
+    g.fillRect(0, y - 62, WW, 116);
+    txt(`Day ${R.day}: ${biome().name}`, WW / 2, y - 8, Math.min(40, WW / 15), '#fff3cf');
+    txt(
+      b ? 'Dash through the hornet. Dodge its red path.' : `Gather ${fmt(G.quota)} pollen before sunset`,
+      WW / 2,
+      y + 30,
+      Math.min(21, WW / 24),
+      '#ffc94a',
+    );
+  }
+}
+function spr(s, x, y, z, f) {
+  g.save();
+  g.translate(x, y);
+  if (f) g.scale(-1, 1);
+  g.drawImage(s, -z / 2, -z / 2, z, z);
+  g.restore();
+}
+function txt(t, x, y, z, c) {
+  g.font = z + 'px Caprasimo,Georgia,serif';
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.lineWidth = z / 4.5;
+  g.strokeStyle = '#0b2b26';
+  g.strokeText(t, x, y);
+  g.fillStyle = c;
+  g.fillText(t, x, y);
+}

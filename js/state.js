@@ -1,0 +1,42 @@
+// Saved progress (M), the current run (R) and the current day (G).
+
+let M = {
+    jelly: 0,
+    up: {},
+    queens: ['honey'],
+    queen: 'honey',
+    best: 0,
+    wins: 0,
+    runs: 0,
+    winter: 0,
+    mute: false,
+    run: null,
+  },
+  R = null,
+  G = null,
+  mode = 'home',
+  note = '';
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(M));
+  } catch {}
+}
+const keep = (ph) => {
+  R.phase = ph;
+  M.run = clone(R);
+  save();
+};
+const u = (k) => R.up[k] || 0,
+  mu = (k) => M.up[k] || 0;
+function stats() {
+  const q = R.queen,
+    m = u('mighty') ? 2 : 1;
+  return {
+    speed: 225 * (q === 'nurse' ? 0.9 : 1) * 1.15 ** u('wings') * 1.05 ** mu('fly'),
+    yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1),
+    reach: 1.25 ** u('tongue'),
+    dmg: 1.5 ** u('sting') * (1 + 0.12 * mu('dmg')) * m * (q === 'war' ? 2 : 1),
+    cd: 1.7 * 0.78 ** u('rapid'),
+    gold: 0.08 * 2 ** u('gold'),
+  };
+}

@@ -1,0 +1,414 @@
+// Rules: days, flowers, wasps, bosses and what happens when a day ends.
+
+function newRun() {
+  R = {
+    day: 1,
+    bees: BAL.bees + 2 * mu('start'),
+    stash: 25 * mu('purse'),
+    up: {},
+    queen: M.queen,
+    winter: M.winter,
+    buys: 0,
+    kills: 0,
+    total: 0,
+    life: mu('life'),
+    bosses: 0,
+    cards: null,
+    picked: false,
+  };
+  if (R.queen === 'nurse') R.up.nursery = 1;
+  M.runs++;
+  startDay();
+}
+const bossDay = () => R.day === 5 || R.day === DAYS;
+function startDay() {
+  keep('day');
+  const b = bossDay(),
+    t = (b ? BAL.bossTime : BAL.time) + 5 * u('day') + 5 * (R.extra || 0);
+  R.extra = 0;
+  G = {
+    t,
+    T: t,
+    tr: [],
+    mo: [],
+    bu: [],
+    quota: b ? 0 : quota(),
+    got: 0,
+    fl: [],
+    ws: [],
+    bs: [],
+    pa: [],
+    x: WW / 2,
+    y: WH * 0.6,
+    tx: WW / 2,
+    ty: WH * 0.6,
+    dash: 0,
+    cd: 0,
+    fr: 0,
+    lost: 0,
+    hatch: 0,
+    sp: 2,
+    boss: null,
+    s: stats(),
+    hit: new Set(),
+    shake: 0,
+    intro: 2,
+    dx: 0,
+    dy: -1,
+  };
+  if (b) {
+    const hp = (R.day === 5 ? BAL.boss5 : BAL.boss10) * 1.2 ** R.winter;
+    G.boss = {
+      x: WW / 2,
+      y: 90,
+      hp,
+      max: hp,
+      st: 'chase',
+      t: 2,
+      vx: 0,
+      vy: 0,
+      cd: 0,
+      sp: 5,
+      q: R.day === DAYS,
+    };
+  }
+  mode = 'day';
+  paint();
+  for (let i = 0; i < 7; i++) flower();
+  panel('');
+  hud();
+}
+function flower() {
+  const m = 34,
+    h = 74;
+  let x,
+    y,
+    n = 0;
+  do {
+    x = rnd(WW - m, m);
+    y = rnd(WH - m, h + 20);
+  } while (
+    n++ < 20 &&
+    (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) ||
+      (pond && Math.hypot(pond.x - x, (pond.y - y) * 1.25) < pond.r))
+  );
+  const r = Math.random(),
+    k = r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 && !G.boss ? 'bell' : 'std',
+    a = BAL.flower * BAL.flowerGrow ** (R.day - 1) * (k === 'gold' ? 4 : 1) * 1.25 ** u('bloom');
+  G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
+  if (k === 'bell') wasp();
+}
+const burst = (x, y, s = 1, c = '#fff3cf') => {
+  if (G.bu.length < 30) G.bu.push({ x, y, s, c, l: 1, a: rnd(1) });
+};
+function wasp(x, y) {
+  const e = Math.floor(rnd(4));
+  if (x == null) {
+    x = e === 0 ? -20 : e === 1 ? WW + 20 : rnd(WW);
+    y = e === 2 ? -20 : e === 3 ? WH + 20 : rnd(WH);
+  }
+  const hp = BAL.waspHp * BAL.waspGrow ** (R.day - 1) * 1.1 ** R.winter;
+  G.ws.push({ x, y, hp, max: hp, cd: 0.6, w: rnd(6), kx: 0, ky: 0 });
+}
+const say = (x, y, t, c = '#ffe36b') => {
+  if (G.pa.length < 60) G.pa.push({ x, y, t, c, l: 1 });
+};
+function lose(n, x, y) {
+  for (let i = 0; i < n && R.bees > 0; i++) {
+    if (G.lost < 3 * u('guard')) {
+      G.lost++;
+      say(x, y, 'Guarded!', '#bfe6f7');
+      continue;
+    }
+    G.lost++;
+    R.bees--;
+    burst(x, y, 0.8, '#ff5440');
+    say(x, y, '-1 bee', '#ff8a7a');
+  }
+  G.shake = 0.25;
+  sfx.lose();
+}
+function dash() {
+  if (mode !== 'day' || G.cd > 0 || G.intro > 0) return;
+  let dx = G.tx - G.x,
+    dy = G.ty - G.y,
+    d = Math.hypot(dx, dy);
+  if (d > 8) {
+    G.dx = dx / d;
+    G.dy = dy / d;
+  }
+  G.dash = 0.24;
+  G.cd = G.s.cd;
+  G.hit.clear();
+  sfx.dash();
+}
+const keys = {};
+function step(dt) {
+  if (G.intro > 0) {
+    G.intro -= dt;
+    if (!keys.any && !G.moved) return;
+    G.intro = 0;
+  }
+  const s = G.s;
+  G.t -= dt;
+  G.cd = Math.max(0, G.cd - dt);
+  G.fr = Math.max(0, G.fr - dt);
+  G.shake = Math.max(0, G.shake - dt);
+  const kx = (keys.r || 0) - (keys.l || 0),
+    ky = (keys.d || 0) - (keys.u || 0);
+  if (kx || ky) {
+    G.tx = G.x + kx * 60;
+    G.ty = G.y + ky * 60;
+  }
+  if (G.dash > 0) {
+    G.dash -= dt;
+    G.tr.push({ x: G.x, y: G.y, l: 1 });
+    G.x += G.dx * 760 * dt;
+    G.y += G.dy * 760 * dt;
+    if (G.dash <= 0 && u('frenzy')) G.fr = 2;
+  } else {
+    const dx = G.tx - G.x,
+      dy = G.ty - G.y,
+      d = Math.hypot(dx, dy),
+      v = Math.min(s.speed, d * 9);
+    if (d > 1) {
+      G.x += (dx / d) * v * dt;
+      G.y += (dy / d) * v * dt;
+      if (d > 8) {
+        G.dx = dx / d;
+        G.dy = dy / d;
+      }
+    }
+  }
+  if ((kx || ky) && G.dash <= 0) {
+    G.tx = G.x;
+    G.ty = G.y;
+  }
+  G.x = Math.max(15, Math.min(WW - 15, G.x));
+  G.y = Math.max(80, Math.min(WH - 15, G.y));
+  const rad = 20 + Math.sqrt(R.bees) * 3.4,
+    reach = (rad + 16) * s.reach;
+  G.rad = rad;
+  G.reach = reach;
+  // flowers
+  for (const f of G.fl) {
+    f.age += dt;
+    if (Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) {
+      const n = Math.min(f.a, (4 + R.bees * 0.9) * (G.fr > 0 ? 3 : 1) * dt * 1.12 ** (R.day - 1));
+      f.a -= n;
+      const got = n * s.yield;
+      if (Math.random() < dt * 26 && G.mo.length < 90)
+        G.mo.push({ x: f.x + rnd(16, -16), y: f.y + rnd(16, -16), l: 1, c: f.k });
+      G.got += got;
+      G.hatch += got;
+      if (f.a <= 0.01) {
+        sfx.gather(f.k);
+        say(f.x, f.y, '+' + fmt(f.max * s.yield));
+        if (f.k === 'bell') {
+          R.bees += 2;
+          say(f.x, f.y - 26, '+2 bees', '#c4f4ff');
+        }
+      }
+    }
+  }
+  if (u('nursery')) {
+    const need = 60 / u('nursery');
+    while (G.hatch >= need) {
+      G.hatch -= need;
+      if (R.bees < 400) {
+        R.bees++;
+        sfx.hatch();
+        say(G.x, G.y - 20, '+1 bee', '#fff');
+      }
+    }
+  }
+  G.fl = G.fl.filter((f) => f.a > 0.01 && f.age < f.life);
+  while (G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4))) flower();
+  // wasps
+  G.sp -= dt;
+  if (G.sp <= 0 && !G.boss) {
+    G.sp = Math.max(2.2, 8.5 - R.day * 0.65 - R.winter * 0.4);
+    if (G.ws.length < 2 + R.day) wasp();
+  }
+  const hurt = (3 + R.bees * 0.5) * s.dmg;
+  for (const w of G.ws) {
+    w.cd -= dt;
+    w.w += dt * 5;
+    const dx = G.x - w.x,
+      dy = G.y - w.y,
+      d = Math.hypot(dx, dy) || 1,
+      v = w.cd > 0 ? 30 : Math.min(170, 92 + R.day * 6);
+    w.x += ((dx / d) * v + Math.cos(w.w) * 40 + w.kx) * dt;
+    w.y += ((dy / d) * v + Math.sin(w.w * 1.3) * 40 + w.ky) * dt;
+    w.kx *= 0.92;
+    w.ky *= 0.92;
+    w.f = dx < 0;
+    if (G.dash > 0) {
+      if (d < rad + 24 && !G.hit.has(w)) {
+        G.hit.add(w);
+        w.hp -= hurt;
+        w.kx = (-dx / d) * 420;
+        w.ky = (-dy / d) * 420;
+        w.cd = 0.9;
+        sfx.hit();
+        burst(w.x, w.y);
+        say(w.x, w.y, fmt(hurt), '#fff');
+      }
+    } else if (d < rad * 0.75 + 12 && w.cd <= 0) {
+      w.cd = 1.3;
+      lose(1, w.x, w.y);
+      w.kx = (-dx / d) * 300;
+      w.ky = (-dy / d) * 300;
+      if (u('thorn')) w.hp -= w.max * 0.5 * u('thorn');
+    }
+    if (w.hp <= 0) {
+      R.kills++;
+      sfx.kill();
+      burst(w.x, w.y, 1.5, '#ffb81f');
+      if (u('bounty')) {
+        const p = 9 * u('bounty') * 1.25 ** (R.day - 1);
+        G.got += p;
+        say(w.x, w.y - 16, '+' + fmt(p));
+      }
+    }
+  }
+  G.ws = G.ws.filter((w) => w.hp > 0);
+  // boss
+  const b = G.boss;
+  if (b) {
+    b.t -= dt;
+    b.cd -= dt;
+    const dx = G.x - b.x,
+      dy = G.y - b.y,
+      d = Math.hypot(dx, dy) || 1;
+    b.f = dx < 0;
+    if (b.st === 'chase') {
+      b.x += (dx / d) * 75 * dt;
+      b.y += (dy / d) * 75 * dt;
+      if (b.t <= 0) {
+        b.st = 'aim';
+        b.t = b.q ? 0.65 : 0.85;
+        b.vx = dx / d;
+        b.vy = dy / d;
+        sfx.aim();
+      }
+    } else if (b.st === 'aim') {
+      if (b.t <= 0) {
+        b.st = 'rush';
+        b.t = 0.55;
+        sfx.rush();
+      }
+    } else {
+      b.x += b.vx * (b.q ? 760 : 640) * dt;
+      b.y += b.vy * (b.q ? 760 : 640) * dt;
+      if (b.t <= 0) {
+        b.st = 'chase';
+        b.t = b.q ? 1.3 : 1.9;
+      }
+    }
+    b.x = Math.max(40, Math.min(WW - 40, b.x));
+    b.y = Math.max(90, Math.min(WH - 40, b.y));
+    if (G.dash > 0) {
+      if (d < rad + 48 && !G.hit.has(b)) {
+        G.hit.add(b);
+        b.hp -= hurt;
+        burst(b.x, b.y, 1.8);
+        say(b.x, b.y - 30, fmt(hurt), '#fff');
+        sfx.boss();
+      }
+    } else if (d < rad * 0.7 + 34 && b.cd <= 0) {
+      b.cd = 1;
+      lose(Math.max(1, Math.ceil(R.bees * (b.st === 'rush' ? 0.14 : 0.07))), b.x, b.y);
+    }
+    if (b.q && (b.sp -= dt) <= 0) {
+      b.sp = 6;
+      wasp();
+      wasp();
+    }
+    if (b.hp <= 0) {
+      R.bosses++;
+      return endDay(true);
+    }
+  }
+  // drawn bees trail behind the centre
+  const n = Math.min(260, R.bees);
+  while (G.bs.length < n)
+    G.bs.push({
+      x: G.x,
+      y: G.y,
+      a: rnd(6.3),
+      r: Math.sqrt(Math.random()),
+      k: rnd(13, 6),
+      w: rnd(6.3),
+      v: rnd(3, 1),
+    });
+  G.bs.length = n;
+  for (const e of G.bs) {
+    e.a += dt * e.v;
+    const X = G.x + Math.cos(e.a) * e.r * rad,
+      Y = G.y + Math.sin(e.a) * e.r * rad * 0.85,
+      q = 1 - Math.exp(-e.k * dt);
+    e.f = X < e.x - 0.5 ? true : X > e.x + 0.5 ? false : e.f;
+    e.x += (X - e.x) * q;
+    e.y += (Y - e.y) * q;
+  }
+  G.tr = G.tr.filter((p) => (p.l -= dt * 4) > 0);
+  G.bu = G.bu.filter((p) => (p.l -= dt * 3) > 0);
+  G.mo = G.mo.filter((m) => {
+    m.x += (G.x - m.x) * dt * 5;
+    m.y += (G.y - m.y) * dt * 5;
+    return (m.l -= dt * 1.7) > 0;
+  });
+  G.pa = G.pa.filter((p) => (p.l -= dt * 1.1) > 0);
+  if (!b && !G.rung && G.got >= G.quota) {
+    G.rung = 1;
+    sfx.goal();
+  }
+  const sec = Math.ceil(G.t);
+  if (sec <= 5 && sec !== G.sec) {
+    G.sec = sec;
+    if (sec > 0) sfx.tick();
+  }
+  if (R.bees <= 0) return endDay(false, 'The wasps got every bee');
+  if (G.t <= 0)
+    endDay(
+      !b && G.got >= G.quota,
+      b ? 'You ran out of daylight before beating the boss' : 'You missed the pollen target',
+    );
+}
+function endDay(ok, why) {
+  const got = Math.floor(G.got);
+  if (!ok && R.life > 0) {
+    R.life--;
+    const c = M.run;
+    R = { ...c, life: R.life, bees: Math.max(c.bees, 6) };
+    note = 'Your spare queen saved the run. Try day ' + R.day + ' again.';
+    keep('day');
+    mode = 'over';
+    return retry();
+  }
+  if (!ok) return over(false, why);
+  R.total += got;
+  R.stash += got;
+  if (u('interest')) R.stash = Math.floor(R.stash * 1.2 ** u('interest'));
+  R.bees = Math.max(R.bees, 3);
+  if (R.day === DAYS) sfx.win();
+  else sfx.day();
+  if (R.day === DAYS) return over(true);
+  note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
+  R.day++;
+  R.buys = 0;
+  R.picked = false;
+  deal();
+  mode = 'draft';
+  G = null;
+  keep('draft');
+  paint();
+  draft();
+}
+function deal() {
+  const p = Object.keys(UPS).filter((k) => !(ONCE.includes(k) && u(k)) && !(k === 'mighty' && R.bees < 8)),
+    c = [];
+  while (c.length < 3 + mu('card')) c.push(p.splice(Math.floor(rnd(p.length)), 1)[0]);
+  R.cards = c;
+}

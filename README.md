@@ -1,0 +1,75 @@
+<p align="center"><img src="docs/title.png" alt="One More Bee title screen: a woven straw hive in a flower meadow"></p>
+
+<h1 align="center">One More Bee</h1>
+
+<p align="center">Steer a bee swarm, fight wasps and build a new set of upgrades every run.<br>A browser roguelike in plain JavaScript, with every graphic and sound made in code.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/JavaScript-no_framework-ffb81f?labelColor=0f3a33" alt="JavaScript, no framework">
+  <img src="https://img.shields.io/badge/graphics-Canvas_2D-ffb81f?labelColor=0f3a33" alt="Canvas 2D graphics">
+  <img src="https://img.shields.io/badge/sound-Web_Audio-ffb81f?labelColor=0f3a33" alt="Web Audio sound">
+  <img src="https://img.shields.io/badge/dependencies-0-ffb81f?labelColor=0f3a33" alt="Zero dependencies">
+</p>
+
+<p align="center"><img src="docs/gameplay.gif" alt="A bee swarm gathering pollen and dashing through wasps" width="640"></p>
+
+## How to play
+
+Survive ten days. Gather enough pollen before sunset each day, beat the giant hornet on day 5 and the Hornet Queen on day 10.
+
+| Action | Mouse and keyboard | Touch |
+| --- | --- | --- |
+| Steer the swarm | Move the mouse, arrow keys or WASD | Drag |
+| Dash through wasps | Click or Space | Dash button, or tap with a second finger |
+| Fly home after reaching the target | H | Fly home button |
+| Pause | Esc or P | Pause button |
+
+Reaching the target gives you a choice: fly home safely, or stay out for more pollen and risk the run.
+
+## What's in it
+
+- **16 upgrades** to combine during a run, from sharper stingers to a nursery that hatches bees as you gather
+- **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
+- **4 areas** with their own flowers, scenery and music, and 2 boss fights
+- **Winter levels** that raise the difficulty after each win
+
+| Choose an upgrade | Fight the Hornet Queen |
+| --- | --- |
+| ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+![The swarm in the autumn heath](docs/autumn.png)
+
+## Run it
+
+There is nothing to install or build. Download the repo and open `index.html`, or serve the folder:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## How it works
+
+| File | What it does |
+| --- | --- |
+| [`js/config.js`](js/config.js) | Balance numbers, upgrades, queens, flowers and areas |
+| [`js/state.js`](js/state.js) | Saved progress, the current run and the current day |
+| [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
+| [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
+| [`js/art.js`](js/art.js) | Draws the bees, wasps, flowers, trees, hive and backgrounds |
+| [`js/render.js`](js/render.js) | Draws each frame |
+| [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
+| [`js/main.js`](js/main.js) | Input, the game loop and start-up |
+
+- **Graphics:** sprites and backgrounds are painted once to off-screen canvases, so each frame mostly copies finished images.
+- **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
+- **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
+
+### Change the difficulty
+
+Edit `BAL` at the top of `js/config.js`. For example, `quotaGrow` sets how quickly pollen targets rise, and `boss10` sets the Hornet Queen's health.
+
+## Credits
+
+Designed and directed by [David](https://github.com/DavidWorkGitHub), and built with [Claude](https://claude.ai). Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
