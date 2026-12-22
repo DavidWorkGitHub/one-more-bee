@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '1.2.1',
+  VERSION = '1.3',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -19,33 +19,43 @@ const BAL = {
   bees: 8,
   time: 30,
   bossTime: 50,
-  quota: 55,
-  quotaGrow: 1.65,
+  quota: 80,
+  quotaGrow: 1.83,
   flower: 11,
   flowerGrow: 1.2,
   waspHp: 7,
   waspGrow: 1.4,
-  boss5: 110,
+  boss5: 125,
   boss10: 2200,
+  bite: 0.06, // share of the swarm a boss eats on contact, doubled during a charge
+  spawn: 5.5, // seconds between enemies on day 1
+  spawnFall: 0.45, // how much shorter that gets each day
+  nursery: 60, // pollen per hatched bee on day 1
+  nurseryGrow: 1.35,
+  brood: 0.2,
 };
-const quota = () => Math.round(BAL.quota * BAL.quotaGrow ** (R.day - 1) * 1.15 ** R.winter);
+// Day 5 has no target, so later days take back part of that skipped step
+const quota = () =>
+  Math.round(BAL.quota * BAL.quotaGrow ** (R.day - 1 - (R.day > 5 ? 0.35 : 0)) * 1.15 ** R.winter);
 const price = (k) => Math.round(k * 1.3 ** (R.day - 1) * (1 + 0.6 * R.buys));
+const broodSize = () => Math.max(4, Math.floor(R.bees * BAL.brood));
+const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
 const UPS = {
-  brood: ['bee', 'swarm', 'New brood', () => `+${Math.max(4, Math.floor(R.bees * 0.3))} bees right now`],
+  brood: ['bee', 'swarm', 'New brood', () => `+${broodSize()} bees right now`],
   wings: ['wing', 'fly', 'Quick wings', 'Swarm flies 15% faster'],
   basket: ['jarI', 'pollen', 'Deep baskets', '+35% pollen from flowers'],
   tongue: ['flower', 'pollen', 'Long tongues', 'Gather from 25% further away'],
   sting: ['sting', 'fight', 'Sharp stingers', 'Dash hits 50% harder'],
   rapid: ['wing', 'fly', 'Second wind', 'Dash recharges 22% faster'],
-  day: ['sun', 'fly', 'Longer days', '+5 seconds each day'],
+  day: ['sun', 'fly', 'Longer days', '+8 seconds each day'],
   gold: ['gold', 'pollen', 'Golden season', 'Golden flowers grow twice as often'],
-  bloom: ['flower', 'pollen', 'Full bloom', 'Flowers hold 25% more pollen'],
+  bloom: ['flower', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen'],
   nursery: [
     'hive',
     'swarm',
     'Nursery',
-    () => `Hatch a bee for every ${Math.round(60 / ((R.up.nursery || 0) + 1))} pollen you gather`,
+    () => `Hatch a bee for every ${nurseryCost((R.up.nursery || 0) + 1)} pollen you gather`,
   ],
   thorn: ['wasp', 'fight', 'Bitter bees', 'Wasps are badly hurt when they eat a bee'],
   frenzy: ['jarI', 'pollen', 'Frenzy', 'Gather 3x as fast for 2 seconds after a dash'],

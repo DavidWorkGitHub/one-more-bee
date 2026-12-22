@@ -29,7 +29,7 @@ const bossDay = () => R.day === 5 || R.day === DAYS;
 function startDay() {
   keep('day');
   const b = bossDay(),
-    t = (b ? BAL.bossTime : BAL.time) + 5 * u('day') + 5 * (R.extra || 0) + (wx() === 'heat' ? 6 : 0);
+    t = (b ? BAL.bossTime : BAL.time) + 8 * u('day') + 5 * (R.extra || 0) + (wx() === 'heat' ? 6 : 0);
   R.extra = 0;
   G = {
     t,
@@ -109,7 +109,7 @@ function flower() {
       BAL.flower *
       BAL.flowerGrow ** (R.day - 1) *
       (k === 'gold' ? 4 : 1) *
-      1.25 ** u('bloom') *
+      1.4 ** u('bloom') *
       (wx() === 'rain' ? 1.4 : 1);
   G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
   if (k === 'bell') wasp();
@@ -309,7 +309,7 @@ function step(dt) {
     }
   }
   if (u('nursery')) {
-    const need = 60 / u('nursery');
+    const need = nurseryCost(u('nursery'));
     while (G.hatch >= need) {
       G.hatch -= need;
       if (R.bees < 400) {
@@ -324,7 +324,7 @@ function step(dt) {
   // wasps
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
-    G.sp = Math.max(2.2, 8.5 - R.day * 0.65 - R.winter * 0.4) * (wx() === 'mist' ? 1.7 : 1);
+    G.sp = Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) * (wx() === 'mist' ? 1.7 : 1);
     if (G.ws.length < 2 + R.day) wasp(null, null, enemyKind());
   }
   const hurt = (3 + R.bees * 0.5) * s.dmg;
@@ -371,7 +371,7 @@ function step(dt) {
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
       if (u('bounty')) {
-        const p = 9 * u('bounty') * 1.25 ** (R.day - 1);
+        const p = 12 * u('bounty') * 1.4 ** (R.day - 1);
         G.got += p;
         say(w.x, w.y - 16, '+' + fmt(p));
       }
@@ -423,7 +423,7 @@ function step(dt) {
       }
     } else if (d < rad * 0.7 + 34 && b.cd <= 0) {
       b.cd = 1;
-      lose(Math.max(1, Math.ceil(R.bees * (b.st === 'rush' ? 0.14 : 0.07))), b.x, b.y);
+      lose(Math.max(1, Math.ceil(R.bees * BAL.bite * (b.st === 'rush' ? 2 : 1))), b.x, b.y);
     }
     if (b.q && (b.sp -= dt) <= 0) {
       b.sp = 6;
@@ -503,6 +503,10 @@ function endDay(ok, why) {
   else sfx.day();
   if (R.day === DAYS) return over(true);
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
+  if (R.day === 5) {
+    R.bees += 5;
+    note += ' Five bees joined you after seeing off the hornet.';
+  }
   R.day++;
   nextWeather();
   R.buys = 0;

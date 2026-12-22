@@ -81,7 +81,7 @@ function draft() {
           R.stash -= cd;
           R.buys++;
         } else R.picked = true;
-        if (k === 'brood') R.bees += Math.max(4, Math.floor(R.bees * 0.3));
+        if (k === 'brood') R.bees += broodSize();
         if (k === 'mighty') R.bees = Math.ceil(R.bees / 2);
         R.up[k] = u(k) + 1;
         R.cards[i] = null;
