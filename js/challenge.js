@@ -97,9 +97,9 @@ function dares() {
  <div class="row"><button class="go" id="b_dare" ${on.length ? '' : 'disabled'}>Start challenge</button><span>${on.length ? `${on.length === 1 ? '1 rule' : on.length + ' rules'}, +${Math.round(on.length * DARE_PAY * 100)}% jelly` : 'Pick at least one rule'}</span></div></div></div></section>`;
 }
 function daresOn() {
-  $('b_day').onclick = startDaily;
+  $('b_day').onclick = (e) => begin(e.currentTarget, startDaily);
   if ($('b_dc')) $('b_dc').onclick = (e) => copyDaily(e.currentTarget);
-  $('b_dare').onclick = () => newRun({ dares: [...M.dares] });
+  $('b_dare').onclick = (e) => begin(e.currentTarget, () => newRun({ dares: [...M.dares] }));
   $('b_ch').onclick = () => $('challenge').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   for (const k in DARES)
     $('d_' + k).onclick = () => {

@@ -15,7 +15,7 @@ function paint() {
   if (G) {
     const a = WW / ow,
       b = WH / oh;
-    for (const e of [...G.fl, ...G.ws, ...G.bs, G, ...(G.boss ? [G.boss] : [])]) {
+    for (const e of [...G.fl, ...G.ws, ...G.bs, ...G.hz, G, ...(G.boss ? [G.boss] : [])]) {
       e.x *= a;
       e.y *= b;
     }
@@ -157,6 +157,14 @@ function draw(now) {
       spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 44, q.y > G.y);
     }
   for (const w of G.ws) {
+    if (w.born > 0) {
+      // warning at the edge before an enemy arrives
+      const s = 1 + 0.18 * Math.sin(now / 70);
+      ell(g, w.x, w.y, 21 * s, 21 * s, 'rgba(207,53,39,.35)');
+      ell(g, w.x, w.y, 14 * s, 14 * s, '#cf3527');
+      txt('!', w.x, w.y + 7, 20, '#fff3cf');
+      continue;
+    }
     if (w.st === 'aim') {
       g.lineCap = 'round';
       g.strokeStyle = 'rgba(200,50,220,.4)';
@@ -259,6 +267,16 @@ function toxic(w, t, r) {
   g.globalAlpha = 1;
 }
 
+const fogs = {};
+const fog = (c) =>
+  (fogs[c] ??= mk(512, (x) => {
+    const q = x.createRadialGradient(256, 256, 95, 256, 256, 256);
+    q.addColorStop(0, `rgba(${c},0)`);
+    q.addColorStop(0.55, `rgba(${c},.72)`);
+    q.addColorStop(1, `rgba(${c},.95)`);
+    x.fillStyle = q;
+    x.fillRect(0, 0, 512, 512);
+  }));
 // Weather drawn over the field
 function weather(t) {
   const k = wx();
@@ -305,14 +323,17 @@ function weather(t) {
     }
     g.restore();
   } else if (k === 'mist') {
-    const r = (G.reach || 60) + 95,
-      q = g.createRadialGradient(G.x, G.y, r * 0.65, G.x, G.y, r + 130),
-      c = biome().from === 9 ? '120,150,180' : '226,234,226';
-    q.addColorStop(0, `rgba(${c},0)`);
-    q.addColorStop(0.55, `rgba(${c},.72)`);
-    q.addColorStop(1, `rgba(${c},.95)`);
-    g.fillStyle = q;
-    g.fillRect(-5, -5, WW + 10, WH + 10);
+    const r = (G.reach || 60) + 225,
+      c = biome().from === 9 ? '120,150,180' : '226,234,226',
+      x = G.x - r,
+      y = G.y - r;
+    // a ready-made ring of fog around the swarm, and flat fog everywhere else
+    g.drawImage(fog(c), x, y, r * 2, r * 2);
+    g.fillStyle = `rgba(${c},.95)`;
+    g.fillRect(-5, -5, WW + 10, y + 5);
+    g.fillRect(-5, y + 2 * r, WW + 10, WH);
+    g.fillRect(-5, y, x + 5, 2 * r);
+    g.fillRect(x + 2 * r, y, WW, 2 * r);
   } else if (k === 'heat') {
     g.fillStyle = 'rgba(255,170,40,.17)';
     g.fillRect(-5, -5, WW + 10, WH + 10);

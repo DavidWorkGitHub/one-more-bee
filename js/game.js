@@ -62,6 +62,7 @@ function startDay() {
     cd: 0,
     fr: 0,
     lost: 0,
+    saved: 0,
     hatch: 0,
     sp: 2,
     boss: null,
@@ -112,10 +113,12 @@ function flower() {
     n = 0;
   do {
     x = rnd(WW - m, m);
-    y = rnd(WH - m, h + 20);
+    y = rnd(WH - m, Math.max(h + 20, 96 / Z));
   } while (
     n++ < 20 &&
     (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) ||
+      // keep clear of the Dash button in the corner
+      (x > WW - 140 / Z && y > WH - 145 / Z) ||
       (pond && Math.hypot(pond.x - x, (pond.y - y) * 1.25) < pond.r))
   );
   const r = Math.random(),
@@ -140,11 +143,16 @@ function enemyKind() {
   return 'wasp';
 }
 function wasp(x, y, k = 'wasp') {
-  const e = Math.floor(rnd(4));
-  if (x == null) {
-    x = e === 0 ? -20 : e === 1 ? WW + 20 : rnd(WW);
-    y = e === 2 ? -20 : e === 3 ? WH + 20 : rnd(WH);
-  }
+  let born = 0; // seconds of warning before it can move or bite
+  // come in from an edge, but never right next to the swarm
+  if (x == null)
+    for (let i = 0; i < 12; i++) {
+      const e = Math.floor(rnd(4));
+      x = e === 0 ? 14 : e === 1 ? WW - 14 : rnd(WW);
+      y = e === 2 ? 70 / Z : e === 3 ? WH - 14 : rnd(WH, 70 / Z);
+      born = 0.9;
+      if (Math.hypot(x - G.x, y - G.y) > 190) break;
+    }
   const hp =
     BAL.waspHp * BAL.waspGrow ** (R.day - 1) * 1.1 ** R.winter * { wasp: 1, beetle: 1.6, fly: 0.7 }[k];
   G.ws.push({
@@ -160,6 +168,7 @@ function wasp(x, y, k = 'wasp') {
     arm: k === 'beetle',
     st: 'hover',
     t: 1.4,
+    born,
   });
 }
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
@@ -209,8 +218,8 @@ const say = (x, y, t, c = '#ffe36b') => {
 function lose(n, x, y) {
   if (dare('frail')) n *= 2;
   for (let i = 0; i < n && R.bees > 0; i++) {
-    if (G.lost < 3 * u('guard')) {
-      G.lost++;
+    if (G.saved < 3 * u('guard')) {
+      G.saved++;
       say(x, y, 'Guarded!', '#bfe6f7');
       continue;
     }
@@ -256,11 +265,15 @@ function sideDamage(w, hurt, rad, dt, big) {
     guards(rad).some((q) => Math.hypot(q.x - w.x, q.y - w.y) < (big ? 58 : 32))
   ) {
     w.oc = 0.7;
-    if (w.arm) w.arm = false;
+    if (w.arm) crack(w);
     else w.hp -= hurt * 0.4;
     burst(w.x, w.y, 0.8, '#ffb81f');
     sfx.hit();
   }
+}
+function crack(w) {
+  w.arm = false;
+  if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
 }
 const guards = (rad) =>
   [...Array(2 * u('orbit'))].map((_, i, a) => ({
@@ -396,6 +409,10 @@ function step(dt) {
     if (G.ws.length < (2 + R.day) * (dare('foes') ? 1.6 : 1)) wasp(null, null, enemyKind());
   }
   for (const w of G.ws) {
+    if (w.born > 0) {
+      w.born -= dt;
+      continue;
+    }
     w.cd -= dt;
     w.w += dt * 5;
     const dx = G.x - w.x,
@@ -416,8 +433,7 @@ function step(dt) {
         G.didHit = 1;
         if (u('venom')) poison(w, hurt);
         if (w.arm) {
-          w.arm = false;
-          if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
+          crack(w);
           sfx.clank();
           say(w.x, w.y, 'Shell cracked!', '#9ff0dc');
         } else {
@@ -513,7 +529,7 @@ function step(dt) {
     }
   }
   // drawn bees trail behind the centre
-  const n = Math.min(260, R.bees);
+  const n = Math.min(180, R.bees);
   while (G.bs.length < n)
     G.bs.push({
       x: G.x,

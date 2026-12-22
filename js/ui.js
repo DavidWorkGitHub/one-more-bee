@@ -145,10 +145,7 @@ function home() {
    )
    .join('')}</div>
  <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${dares()}${badges()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
-  $('b_n').onclick = () => {
-    note = '';
-    newRun();
-  };
+  $('b_n').onclick = (e) => begin(e.currentTarget, newRun);
   if (run)
     $('b_c').onclick = () => {
       R = { dares: [], ...clone(run) };
@@ -157,7 +154,11 @@ function home() {
         note = 'Welcome back.';
         paint();
         draft();
-      } else startDay();
+      } else {
+        // starting a day over is not free, or quitting would undo every mistake
+        R.bees = Math.max(3, R.bees - 2);
+        startDay();
+      }
     };
   volOn();
   $('b_fb').onclick = feedback;
@@ -206,6 +207,16 @@ const volOn = () => {
     $('b_mu').setAttribute('aria-pressed', M.music !== false);
     $('b_m').setAttribute('aria-pressed', !M.mute);
   };
+// Asks for a second tap before a new run replaces a saved one
+function begin(btn, go) {
+  if (M.run && M.run.day > 1 && !btn.dataset.sure) {
+    btn.dataset.sure = 1;
+    btn.textContent = `Tap again to drop your day ${M.run.day} run`;
+    return;
+  }
+  note = '';
+  go();
+}
 let shown = '';
 function panel(h, dim) {
   const o = $('ov'),
@@ -215,6 +226,11 @@ function panel(h, dim) {
   o.className = dim ? 'dim' : '';
   o.innerHTML = h ? (dim ? `<div class="pan">${h}</div>` : h) : '';
   o.scrollTop = shown === mode ? t : 0;
+  // a click meant for the field must not land on a card that has just appeared
+  if (h && shown === 'day' && mode !== 'pause') {
+    o.style.pointerEvents = 'none';
+    setTimeout(() => (o.style.pointerEvents = ''), 450);
+  }
   shown = mode;
   if (id && o.contains($(id))) $(id).focus({ preventScroll: true });
   const d = mode === 'day';
@@ -226,7 +242,7 @@ function pause() {
   if (mode !== 'day') return;
   mode = 'pause';
   panel(
-    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again when you continue.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button>${vol()}</div>`,
+    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button>${vol()}</div>`,
     1,
   );
   levels();

@@ -79,12 +79,31 @@ function loop(now) {
   draw(now);
   requestAnimationFrame(loop);
 }
+// Takes only the parts of a save that look right, so a damaged one can't stop the game from opening
+function load(o) {
+  const kind = (x) => (Array.isArray(x) ? 'list' : x === null ? 'null' : typeof x);
+  const want = { ...M, log: [], ach: {}, wx: {}, dares: [], daily: {}, fb: {}, id: '' };
+  for (const k in o) if (!(k in want) || kind(o[k]) === kind(want[k])) M[k] = o[k];
+  M.queens = M.queens.filter((q) => QUEENS[q]);
+  if (!M.queens.length) M.queens = ['honey'];
+  if (!M.queens.includes(M.queen)) M.queen = 'honey';
+  const r = o.run;
+  if (
+    r &&
+    r.up &&
+    r.day >= 1 &&
+    r.bees >= 1 &&
+    QUEENS[r.queen] &&
+    (r.phase !== 'draft' || Array.isArray(r.cards))
+  )
+    M.run = r;
+}
 function start() {
   let o = null;
   try {
     o = JSON.parse(localStorage.getItem(KEY));
   } catch {}
-  if (o && o.up) M = { ...M, ...o };
+  if (o) load(o);
   home();
   wake();
   const ro = new ResizeObserver(paint);
