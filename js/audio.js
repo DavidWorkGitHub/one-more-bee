@@ -575,9 +575,28 @@ const sfx = Object.fromEntries(
   ]),
 );
 // quiet wing buzz that follows how fast the swarm is moving
-let hum = null;
+let hum = null,
+  air = null;
 function buzz() {
   if (!on()) return;
+  if (!air) {
+    const s = ac.createBufferSource(),
+      f = ac.createBiquadFilter(),
+      n = ac.createGain();
+    s.buffer = bus.noise;
+    s.loop = true;
+    f.type = 'bandpass';
+    f.Q.value = 0.5;
+    n.gain.value = 0;
+    s.connect(f).connect(n).connect(bus.fx);
+    s.start();
+    air = { f, n };
+  }
+  // rain patter and wind
+  const w = mode === 'day' ? wx() : '',
+    now = ac.currentTime;
+  air.f.frequency.setTargetAtTime(w === 'wind' ? 420 + 180 * Math.sin(now * 0.9) : 4200, now, 0.2);
+  air.n.gain.setTargetAtTime(w === 'rain' ? 0.045 : w === 'wind' ? 0.07 : 0, now, 0.3);
   if (!hum) {
     const g = ac.createGain(),
       f = ac.createBiquadFilter(),

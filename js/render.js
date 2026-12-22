@@ -201,6 +201,7 @@ function draw(now) {
   if (!still.matches && biome().from !== 9)
     for (let i = 0; i < 3; i++)
       g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
+  weather(t);
   const dusk = Math.max(0, 0.55 - G.t / G.T) * 0.62;
   if (dusk > 0) {
     g.fillStyle = biome().from === 9 ? `rgba(255,150,130,${dusk * 0.45})` : `rgba(240,95,40,${dusk * 0.75})`;
@@ -215,7 +216,13 @@ function draw(now) {
     const y = WH * 0.34;
     g.fillStyle = 'rgba(15,58,51,.93)';
     g.fillRect(0, y - 62, WW, 116);
-    txt(`Day ${R.day}: ${biome().name}`, WW / 2, y - 8, Math.min(40, WW / 15), '#fff3cf');
+    txt(
+      `Day ${R.day}: ${biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
+      WW / 2,
+      y - 8,
+      Math.min(40, WW / 15),
+      '#fff3cf',
+    );
     txt(
       b ? 'Dash through the hornet. Dodge its red path.' : `Gather ${fmt(G.quota)} pollen before sunset`,
       WW / 2,
@@ -223,6 +230,77 @@ function draw(now) {
       Math.min(21, WW / 24),
       '#ffc94a',
     );
+  }
+}
+// Weather drawn over the field
+function weather(t) {
+  const k = wx();
+  if (k === 'rain') {
+    g.fillStyle = 'rgba(30,60,110,.2)';
+    g.fillRect(-5, -5, WW + 10, WH + 10);
+    g.strokeStyle = 'rgba(215,238,255,.55)';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    for (let i = 0; i < 80; i++) {
+      const v = 620 + (i % 5) * 70,
+        x = wrap(i * 97.3 - t * v * 0.22, WW + 40),
+        y = wrap(i * 61.7 + t * v, WH + 40) - 20;
+      g.moveTo(x, y);
+      g.lineTo(x - 5, y + 21);
+    }
+    g.stroke();
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 14; i++) {
+      const p = wrap(t * 1.6 + i * 0.37, 1),
+        n = Math.floor(t * 1.6 + i * 0.37);
+      g.strokeStyle = `rgba(225,243,255,${0.6 * (1 - p)})`;
+      g.beginPath();
+      g.ellipse(wrap(n * 173 + i * 211, WW), wrap(n * 117 + i * 89, WH), 3 + p * 13, 1.5 + p * 6, 0, 0, TAU);
+      g.stroke();
+    }
+  } else if (k === 'wind' && G.wind) {
+    const a = Math.atan2(G.wind[1], G.wind[0]);
+    g.save();
+    g.translate(WW / 2, WH / 2);
+    g.rotate(a);
+    g.lineCap = 'round';
+    const L = WW + WH;
+    for (let i = 0; i < 13; i++) {
+      const x = wrap(i * 263 + t * (330 + (i % 4) * 60), L) - L / 2,
+        y = (((i * 0.618) % 1) - 0.5) * L * 0.8;
+      g.strokeStyle = `rgba(255,255,255,${0.28 + (i % 3) * 0.12})`;
+      g.lineWidth = 2 + (i % 2);
+      g.beginPath();
+      g.moveTo(x - 90, y);
+      g.bezierCurveTo(x - 40, y - 9, x, y + 9, x + 30, y);
+      if (i % 3 === 0) g.arc(x + 30, y - 10, 10, 1.57, -2.2, true);
+      g.stroke();
+    }
+    g.restore();
+  } else if (k === 'mist') {
+    const r = (G.reach || 60) + 95,
+      q = g.createRadialGradient(G.x, G.y, r * 0.65, G.x, G.y, r + 130),
+      c = biome().from === 9 ? '120,150,180' : '226,234,226';
+    q.addColorStop(0, `rgba(${c},0)`);
+    q.addColorStop(0.55, `rgba(${c},.72)`);
+    q.addColorStop(1, `rgba(${c},.95)`);
+    g.fillStyle = q;
+    g.fillRect(-5, -5, WW + 10, WH + 10);
+  } else if (k === 'heat') {
+    g.fillStyle = 'rgba(255,170,40,.17)';
+    g.fillRect(-5, -5, WW + 10, WH + 10);
+    g.save();
+    g.translate(WW, 0);
+    for (let i = 0; i < 6; i++) {
+      const a = 1.65 + i * 0.27 + Math.sin(t * 0.5 + i) * 0.03;
+      g.fillStyle = 'rgba(255,240,170,.13)';
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * 1500, Math.sin(a) * 1500);
+      g.lineTo(Math.cos(a + 0.11) * 1500, Math.sin(a + 0.11) * 1500);
+      g.fill();
+    }
+    g.restore();
   }
 }
 function spr(s, x, y, z, f) {

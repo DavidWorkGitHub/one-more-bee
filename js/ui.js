@@ -60,7 +60,7 @@ function draft() {
      .join('') || '<p>You took every card.</p>'
  }</div>
  <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+3 bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
- ${tags()}<div class="row sp"><p><b>${bossDay() ? (R.day === DAYS ? 'Final day: the Hornet Queen' : 'Next: a giant hornet. Dash into it to win.') : `Day ${R.day} target: ${fmt(quota())} pollen`}</b></p><button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button></div>`,
+ ${tags()}<div class="row sp"><p><b>${bossDay() ? (R.day === DAYS ? 'Final day: the Hornet Queen' : 'Next: a giant hornet. Dash into it to win.') : `Day ${R.day} target: ${fmt(quota())} pollen`}</b>${WX[wx()][1] ? `<br><b>${WX[wx()][0]}.</b> ${WX[wx()][1]}` : ''}</p><button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button></div>`,
     1,
   );
   const buy = (id, c, f) =>

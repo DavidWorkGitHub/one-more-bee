@@ -33,6 +33,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **16 upgrades** to combine during a run, from sharper stingers to a nursery that hatches bees as you gather
 - **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
 - **3 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, and dragonflies that dart in a line
+- **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
 - **4 areas** with their own flowers, scenery and music, and 2 boss fights
 - **Winter levels** that raise the difficulty after each win
 

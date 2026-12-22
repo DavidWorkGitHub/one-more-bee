@@ -68,6 +68,14 @@ const QUEENS = {
   war: ['sting', 'War queen', 'Dash hits twice as hard, but 20% less pollen.', 12, '#ffcf57'],
   nurse: ['hive', 'Nurse queen', 'Starts with Nursery, but flies 10% slower.', 18, '#f06a9b'],
 };
+// Weather gives each day a trade-off. The first entry is the default.
+const WX = {
+  clear: ['Clear skies', ''],
+  rain: ['Rain', 'Flowers hold 40% more pollen, but you fly 12% slower.'],
+  wind: ['Windy', 'Golden flowers are more common, but the wind pushes your swarm.'],
+  mist: ['Mist', 'Fewer enemies appear, but you can only see what is near you.'],
+  heat: ['Heatwave', 'The day is 6 seconds longer, but enemies move 15% faster.'],
+};
 // Flower kinds: petals, length, width, tip colour, base colour, layers, centre light, centre dark, centre size
 const KIND = {
   daisy: [13, 60, 11, '#ffffff', '#cfd3f5', 1, '#ffd84a', '#d98200', 18],

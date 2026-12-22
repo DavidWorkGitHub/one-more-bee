@@ -20,11 +20,16 @@ function newRun() {
   M.runs++;
   startDay();
 }
+const wx = () => (R && R.wx) || 'clear';
+function nextWeather() {
+  const k = Object.keys(WX).slice(1);
+  R.wx = bossDay() || Math.random() < 0.35 ? 'clear' : k[Math.floor(rnd(k.length))];
+}
 const bossDay = () => R.day === 5 || R.day === DAYS;
 function startDay() {
   keep('day');
   const b = bossDay(),
-    t = (b ? BAL.bossTime : BAL.time) + 5 * u('day') + 5 * (R.extra || 0);
+    t = (b ? BAL.bossTime : BAL.time) + 5 * u('day') + 5 * (R.extra || 0) + (wx() === 'heat' ? 6 : 0);
   R.extra = 0;
   G = {
     t,
@@ -56,6 +61,12 @@ function startDay() {
     dx: 0,
     dy: -1,
   };
+  if (wx() === 'rain') G.s.speed *= 0.88;
+  if (wx() === 'wind') {
+    const a = rnd(6.28);
+    G.wind = [Math.cos(a) * 46, Math.sin(a) * 46];
+    G.s.gold += 0.08;
+  }
   if (b) {
     const hp = (R.day === 5 ? BAL.boss5 : BAL.boss10) * 1.2 ** R.winter;
     G.boss = {
@@ -94,7 +105,12 @@ function flower() {
   );
   const r = Math.random(),
     k = r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 && !G.boss ? 'bell' : 'std',
-    a = BAL.flower * BAL.flowerGrow ** (R.day - 1) * (k === 'gold' ? 4 : 1) * 1.25 ** u('bloom');
+    a =
+      BAL.flower *
+      BAL.flowerGrow ** (R.day - 1) *
+      (k === 'gold' ? 4 : 1) *
+      1.25 ** u('bloom') *
+      (wx() === 'rain' ? 1.4 : 1);
   G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
   if (k === 'bell') wasp();
 }
@@ -246,6 +262,11 @@ function step(dt) {
     G.tx = G.x;
     G.ty = G.y;
   }
+  if (G.wind) {
+    const gust = 0.6 + 0.6 * Math.sin(G.t * 0.9);
+    G.x += G.wind[0] * gust * dt;
+    G.y += G.wind[1] * gust * dt;
+  }
   G.x = Math.max(15, Math.min(WW - 15, G.x));
   G.y = Math.max(80, Math.min(WH - 15, G.y));
   const rad = 20 + Math.sqrt(R.bees) * 3.4,
@@ -289,7 +310,7 @@ function step(dt) {
   // wasps
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
-    G.sp = Math.max(2.2, 8.5 - R.day * 0.65 - R.winter * 0.4);
+    G.sp = Math.max(2.2, 8.5 - R.day * 0.65 - R.winter * 0.4) * (wx() === 'mist' ? 1.7 : 1);
     if (G.ws.length < 2 + R.day) wasp(null, null, enemyKind());
   }
   const hurt = (3 + R.bees * 0.5) * s.dmg;
@@ -299,7 +320,7 @@ function step(dt) {
     const dx = G.x - w.x,
       dy = G.y - w.y,
       d = Math.hypot(dx, dy) || 1;
-    moveEnemy(w, dx, dy, d, dt);
+    moveEnemy(w, dx, dy, d, wx() === 'heat' ? dt * 1.15 : dt);
     w.f = dx < 0;
     if (G.dash > 0) {
       if (d < rad + 24 && !G.hit.has(w)) {
@@ -463,6 +484,7 @@ function endDay(ok, why) {
   if (R.day === DAYS) return over(true);
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
   R.day++;
+  nextWeather();
   R.buys = 0;
   R.picked = false;
   deal();
