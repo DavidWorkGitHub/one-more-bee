@@ -126,7 +126,7 @@ function home() {
        `<button id="m_${k}" class="${k === sel ? 'sel' : mu(k) ? 'own' : ''}" aria-pressed="${k === sel}">${ic(v[0])}${v[1]}</button>`,
    )
    .join('')}</div>
- <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section><div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
+ <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${badges()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
   $('b_n').onclick = () => {
     note = '';
     newRun();
@@ -148,6 +148,7 @@ function home() {
       if (!M.queens.includes(k)) {
         M.jelly -= QUEENS[k][3];
         M.queens.push(k);
+        if (M.queens.length === Object.keys(QUEENS).length) earn('court');
       }
       M.queen = k;
       save();
@@ -200,7 +201,7 @@ function panel(h, dim) {
   const d = mode === 'day';
   $('hud').hidden = !d;
   $('dash').hidden = !d;
-  if (!d) $('home').hidden = true;
+  if (!d) $('home').hidden = $('hint').hidden = true;
 }
 function pause() {
   if (mode !== 'day') return;
@@ -231,6 +232,7 @@ $('home').onclick = () => {
 };
 function hud() {
   if (!G) return;
+  hint();
   const b = G.boss,
     p = 1 - Math.max(0, G.t) / G.T;
   $('hbees').textContent = R.bees;

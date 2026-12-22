@@ -293,6 +293,8 @@ function step(dt) {
       G.hatch += got;
       if (f.a <= 0.01) {
         sfx.gather(f.k);
+        G.didFlower = 1;
+        if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
         say(f.x, f.y, '+' + fmt(f.max * s.yield));
         if (f.k === 'gold' && u('feast')) {
           R.bees += 2 * u('feast');
@@ -343,8 +345,10 @@ function step(dt) {
         w.ky = (-dy / d) * 420;
         w.cd = 0.9 + 1.5 * u('stun');
         burst(w.x, w.y);
+        G.didHit = 1;
         if (w.arm) {
           w.arm = false;
+          if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
           sfx.clank();
           say(w.x, w.y, 'Shell cracked!', '#9ff0dc');
         } else {
@@ -363,6 +367,7 @@ function step(dt) {
     if (w.hp <= 0) {
       R.kills++;
       if (u('chain')) G.cd = 0;
+      if ((G.kills = (G.kills || 0) + 1) >= 10) earn('storm');
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
       if (u('bounty')) {
@@ -469,6 +474,7 @@ function step(dt) {
     G.sec = sec;
     if (sec > 0) sfx.tick();
   }
+  if (R.bees >= 100) earn('hundred');
   if (R.bees <= 0) return endDay(false, 'The wasps got every bee');
   if (G.t <= 0)
     endDay(
@@ -488,6 +494,7 @@ function endDay(ok, why) {
     return retry();
   }
   if (!ok) return over(false, why);
+  dayAchievements();
   R.total += got;
   R.stash += got;
   if (u('interest')) R.stash = Math.floor(R.stash * 1.2 ** u('interest'));

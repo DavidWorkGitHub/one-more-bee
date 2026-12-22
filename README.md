@@ -35,13 +35,14 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **3 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, and dragonflies that dart in a line
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
 - **4 areas** with their own flowers, scenery and music, and 2 boss fights
+- **12 achievements** that pay royal jelly
 - **Winter levels** that raise the difficulty after each win
 
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
 
-![The swarm in the autumn heath](docs/autumn.png)
+![The swarm in the autumn heath, chased by a beetle and a dragonfly](docs/autumn.png)
 
 ## Run it
 
@@ -68,6 +69,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/art.js`](js/art.js) | Draws the bees, wasps, flowers, trees, hive and backgrounds |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
+| [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |
 | [`js/feedback.js`](js/feedback.js) | Run log and feedback form |
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
 | [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |

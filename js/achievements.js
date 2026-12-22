@@ -1,0 +1,94 @@
+// Achievements and first-run hints. Each achievement pays royal jelly once.
+
+const ACH_PAY = 3;
+const ACH = {
+  first: ['flower', 'First harvest', 'Clear a day'],
+  hornet: ['wasp', 'Hornet hunter', 'Beat the giant hornet'],
+  crown: ['queen', 'Long live the queen', 'Beat the Hornet Queen'],
+  hundred: ['bee', 'Proper swarm', 'Have 100 bees at once'],
+  clean: ['shield', 'Not a scratch', 'Clear day 3 or later without losing a bee'],
+  storm: ['sting', 'Stinging storm', 'Beat 10 enemies in one day'],
+  greedy: ['jarI', 'Overflowing', 'Gather double the target in one day'],
+  golden: ['gold', 'Gold rush', 'Finish 5 golden flowers in one run'],
+  weather: ['sun', 'Rain or shine', 'Clear a day in rain, wind, mist and heat'],
+  shells: ['hive', 'Shell shock', 'Crack 10 beetle shells'],
+  court: ['queen', 'Full court', 'Own all three queens'],
+  winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
+};
+const toasts = [];
+function earn(k) {
+  M.ach ??= {};
+  if (M.ach[k]) return;
+  M.ach[k] = 1;
+  M.jelly += ACH_PAY;
+  save();
+  sfx.pick();
+  toasts.push(k);
+  if (toasts.length === 1) nextToast();
+}
+// Shows waiting messages one after another
+function nextToast() {
+  const t = $('toast'),
+    a = ACH[toasts[0]];
+  t.hidden = !a;
+  if (!a) return;
+  t.innerHTML = `${ic(a[0])}<span><b>${a[1]}</b>${a[2]}. +${ACH_PAY} royal jelly</span>`;
+  setTimeout(() => {
+    toasts.shift();
+    nextToast();
+  }, 2600);
+}
+// Called when a day is cleared, before the run moves on
+function dayAchievements() {
+  earn('first');
+  if (R.day === 5) earn('hornet');
+  if (R.day === DAYS) {
+    earn('crown');
+    if (R.winter > 0) earn('winter');
+  }
+  if (R.day >= 3 && !G.lost) earn('clean');
+  if (!G.boss && G.got >= G.quota * 2) earn('greedy');
+  if (wx() !== 'clear') {
+    M.wx = { ...M.wx, [wx()]: 1 };
+    if (
+      Object.keys(WX)
+        .slice(1)
+        .every((k) => M.wx[k])
+    )
+      earn('weather');
+  }
+  M.taught = 1;
+}
+function badges() {
+  const n = Object.keys(M.ach || {}).length;
+  return `<section class="wide"><div class="row sp"><h2>Achievements</h2><span>${n} of ${Object.keys(ACH).length}, ${ACH_PAY} jelly each</span></div><div class="badges">${Object.entries(
+    ACH,
+  )
+    .map(
+      ([k, a]) =>
+        `<div class="badge ${M.ach?.[k] ? 'got' : ''}">${ic(a[0])}<p><b>${a[1]}</b>${a[2]}${M.ach?.[k] ? '<span class="sr">, earned</span>' : ''}</p></div>`,
+    )
+    .join('')}</div></section>`;
+}
+
+// One hint at a time, only until the player has cleared their first day
+function hint() {
+  let t = '';
+  const touch = matchMedia('(hover:none)').matches;
+  if (!M.taught && mode === 'day' && G.intro <= 0) {
+    if (!G.didFlower)
+      t = touch
+        ? 'Drag to fly over a flower and gather its pollen'
+        : 'Move over a flower to gather its pollen';
+    else if (G.got >= G.quota)
+      t = touch
+        ? 'Target reached! Tap Fly home, or stay for more pollen'
+        : 'Target reached! Press H to fly home, or stay for more pollen';
+    else if (!G.didHit && G.ws.length)
+      t = touch ? 'A wasp! Steer at it and tap Dash' : 'A wasp! Aim at it, then click or press Space to dash';
+    else t = 'Fill the jar before the sun sets';
+  }
+  const h = $('hint');
+  if (h.textContent !== t) h.textContent = t;
+  h.hidden = !t;
+}
