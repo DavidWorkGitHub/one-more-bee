@@ -909,7 +909,7 @@ function scene(c) {
   // meadow: rows of grass from back to front, with flowers planted in groups and the hive standing among them
   const s = Math.min(W * 0.36, H * 0.28, 290),
     hx = W * (W < 560 ? 0.76 : 0.78),
-    base = gy * 1.13;
+    base = gy * 1.075;
   spot = { x: hx, y: base - s * 0.5 };
   const ks = ['cosmos', 'daisy', 'poppy', 'aster', 'sunflower', 'mallow'],
     bed = [];
@@ -927,6 +927,10 @@ function scene(c) {
         Math.min(92, W * 0.16) * z,
       ]),
     );
+  // keep flowers from hiding the legs of the stand
+  const clear = bed.filter(
+    ([X, , , d]) => ![-0.49, 0.49].some((k) => Math.abs(X - (hx + k * s)) < d * 0.5 + s * 0.09),
+  );
   let y = gy * 1.13,
     r = 0,
     hv = 0;
@@ -949,7 +953,7 @@ function scene(c) {
         A,
         C,
       );
-    for (const [X, Y, k, d] of bed)
+    for (const [X, Y, k, d] of clear)
       if (Y + d * 0.62 >= y && Y + d * 0.62 < y + st * 0.8 + 4) {
         c.strokeStyle = n ? '#1c4a3e' : '#2b7a36';
         c.lineWidth = d * 0.06;
