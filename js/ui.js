@@ -220,9 +220,13 @@ function settingsOn() {
 }
 function openSettings() {
   mode = 'form';
-  panel(`<h2>Settings</h2>${settings()}<div class="row"><button class="go" id="s_ok">Done</button></div>`, 1);
+  panel(
+    `<h2>Settings</h2>${settings()}<div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button></div>`,
+    1,
+  );
   settingsOn();
   $('s_ok').onclick = home;
+  $('s_tut').onclick = tutorial.replay;
 }
 // Asks for a second tap before a new run replaces a saved one
 function begin(btn, go) {

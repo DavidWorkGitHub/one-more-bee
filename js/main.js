@@ -76,9 +76,13 @@ function loop(now) {
   last = now;
   // a tiny freeze on big hits makes them land harder
   if (mode === 'day' && G.stop > 0) G.stop -= dt;
-  else if (mode === 'day') step(dt);
+  else if (mode === 'day' && !tutorial.frozen()) {
+    step(dt);
+    tutorial.hold(dt);
+  }
   if (mode === 'day') hud();
   draw(now);
+  tutorial.update();
   requestAnimationFrame(loop);
 }
 // Takes only the parts of a save that look right, so a damaged one can't stop the game from opening
@@ -106,6 +110,7 @@ function start() {
     o = JSON.parse(localStorage.getItem(KEY));
   } catch {}
   if (o) load(o);
+  tutorial.launch();
   home();
   wake();
   const ro = new ResizeObserver(paint);

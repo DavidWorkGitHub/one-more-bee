@@ -1031,3 +1031,10 @@ h3 {
   min-height: 0;
   accent-color: var(--honey);
 }
+/* On very short screens a pinned route picker would cover the upgrade cards */
+@media (max-height: 480px) {
+  .next {
+    position: static;
+    margin-bottom: 0;
+  }
+}

@@ -78,7 +78,7 @@ function badges() {
 function hint() {
   let t = '';
   const touch = matchMedia('(hover:none)').matches;
-  if (!M.taught && mode === 'day' && G.intro <= 0) {
+  if (!M.taught && !tutorial.active && mode === 'day' && G.intro <= 0) {
     if (!G.didFlower)
       t = touch
         ? 'Drag to fly over a flower and gather its pollen'

@@ -14,6 +14,7 @@ let M = {
     vs: 1,
     vm: 1,
     shake: true,
+    tutorial: '',
     run: null,
   },
   R = null,
