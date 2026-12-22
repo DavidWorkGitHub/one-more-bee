@@ -103,4 +103,4 @@ When you release a change, update `VERSION` in `js/config.js` and the `?v=` numb
 
 ## Credits
 
-Designed and directed by [David](https://github.com/DavidWorkGitHub), and built with [Claude](https://claude.ai). Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
+A game by [David](https://github.com/DavidWorkGitHub). Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
