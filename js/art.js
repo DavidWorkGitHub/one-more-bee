@@ -283,6 +283,71 @@ function flyDraw(x, f) {
   ell(x, 92, 53, 8, 8.5, rad(x, 92, 53, 9, '#ffb0a0', '#e0301f', '#7a0a10'));
   ell(x, 95, 50, 2.2, 2.4, '#fff');
 }
+function weaverDraw(x, f) {
+  // far legs, body, then near legs
+  const leg = (sx, k, y, col) =>
+    pth(
+      x,
+      `M${sx} 62Q${sx + k * 0.55} ${y - 26 + f} ${sx + k} ${y}L${sx + k * 1.22} ${y + 26 - f}`,
+      0,
+      col,
+      5,
+    );
+  for (const [s, k, y] of [
+    [54, -34, 42],
+    [58, -20, 36],
+    [66, 18, 36],
+    [70, 32, 42],
+  ])
+    leg(s, k, y, '#2a1238');
+  const b = pth(
+    x,
+    'M4 56Q6 24 36 24Q62 26 62 56Q60 84 34 84Q8 84 4 56Z',
+    rad(x, 34, 54, 34, '#a06ad0', '#5b2a86', '#220c38'),
+  );
+  x.save();
+  x.clip(b);
+  x.fillStyle = '#ffcf57';
+  for (const [X, Y, r] of [
+    [33, 38, 8],
+    [33, 55, 11],
+    [33, 72, 7],
+  ]) {
+    x.beginPath();
+    x.moveTo(X, Y - r);
+    x.lineTo(X + r * 0.8, Y);
+    x.lineTo(X, Y + r);
+    x.lineTo(X - r * 0.8, Y);
+    x.fill();
+  }
+  ell(x, 22, 36, 12, 6, 'rgba(255,255,255,.3)', -0.6);
+  x.restore();
+  ell(x, 72, 60, 19, 17, rad(x, 72, 60, 20, '#8a55ba', '#4a2070', '#1c0a30'));
+  for (const [X, Y, r] of [
+    [80, 54, 5.5],
+    [87, 57, 4.5],
+    [76, 47, 3],
+    [84, 47, 3],
+  ]) {
+    ell(x, X, Y, r, r, '#ff5440');
+    ell(x, X + r * 0.3, Y - r * 0.3, r * 0.35, r * 0.35, '#fff');
+  }
+  pth(x, 'M82 70Q86 80 81 86Q79 78 76 73ZM89 68Q95 77 91 84Q88 77 84 72Z', '#fff3cf');
+  for (const [s, k, y] of [
+    [52, -42, 58],
+    [58, -24, 52],
+    [70, 22, 52],
+    [76, 34, 56],
+  ])
+    leg(s, k, y, '#5b2a86');
+}
+const weaverS = [-3, 3].map((f) =>
+  mk(336, (x) => {
+    x.scale(2.5, 2.5);
+    x.translate(22, 20);
+    weaverDraw(x, f);
+  }),
+);
 const beetleS = [true, false].map((a) =>
     [-3, 3].map((f) =>
       mk(224, (x) => {

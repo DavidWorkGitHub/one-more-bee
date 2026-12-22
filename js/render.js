@@ -15,7 +15,16 @@ function paint() {
   if (G) {
     const a = WW / ow,
       b = WH / oh;
-    for (const e of [...G.fl, ...G.ws, ...G.bs, ...G.hz, G, ...(G.boss ? [G.boss] : [])]) {
+    for (const e of [
+      ...G.fl,
+      ...G.ws,
+      ...G.bs,
+      ...G.hz,
+      ...G.webs,
+      ...G.sh,
+      G,
+      ...(G.boss ? [G.boss] : []),
+    ]) {
       e.x *= a;
       e.y *= b;
     }
@@ -72,7 +81,7 @@ function draw(now) {
     return;
   }
   g.setTransform(k, 0, 0, k, 0, 0);
-  if (G.shake > 0 && !still.matches) g.translate(rnd(4, -4), rnd(4, -4));
+  if (G.shake > 0 && !still.matches && M.shake !== false) g.translate(rnd(4, -4), rnd(4, -4));
   for (const h of G.hz) {
     g.globalAlpha = Math.min(0.85, h.l * 0.6);
     ell(g, h.x, h.y + 3, 33, 20, '#b86400');
@@ -106,7 +115,27 @@ function draw(now) {
     }
   }
   const b = G.boss;
-  if (b && b.st === 'aim') {
+  for (const w of G.webs) web(w);
+  if (b && b.kind === 'weaver' && b.st !== 'chase') {
+    // where the Weaver will land
+    g.fillStyle = 'rgba(207,53,39,.32)';
+    g.beginPath();
+    g.arc(b.lx, b.ly, 82, 0, TAU);
+    g.fill();
+    g.lineWidth = 4;
+    g.strokeStyle = '#fff3cf';
+    g.beginPath();
+    g.arc(b.lx, b.ly, b.st === 'aim' ? 82 * Math.max(0.05, b.t / 0.9) : 4, 0, TAU);
+    g.stroke();
+  }
+  if (b && b.rage && b.vol < 0.45) {
+    g.lineWidth = 6;
+    g.strokeStyle = `rgba(255,84,64,${1 - b.vol})`;
+    g.beginPath();
+    g.arc(b.x, b.y, 70 + b.vol * 90, 0, TAU);
+    g.stroke();
+  }
+  if (b && b.kind !== 'weaver' && b.st === 'aim') {
     const X = b.x + b.vx * 400,
       Y = b.y + b.vy * 400;
     g.lineCap = 'round';
@@ -193,14 +222,24 @@ function draw(now) {
     }
   }
   if (b) {
-    ell(g, b.x + 8, b.y + 58, 58, 16, 'rgba(5,30,25,.32)');
+    const hop = b.st === 'leap' ? Math.sin((1 - Math.max(0, b.t) / 0.4) * Math.PI) * 90 : 0,
+      weaver = b.kind === 'weaver';
+    ell(g, b.x + 8, b.y + 58, 58 - hop * 0.2, 16, 'rgba(5,30,25,.32)');
     spr(
-      (b.q ? queenS : waspS)[Math.floor(now / 40) % 2],
+      (b.q ? queenS : weaver ? weaverS : waspS)[Math.floor(now / (weaver ? 160 : 40)) % 2],
       b.x + (b.st === 'aim' && !still.matches ? rnd(3, -3) : 0),
-      b.y - 8,
-      b.q ? 210 : 176,
+      b.y - 8 - hop,
+      b.q ? 210 : weaver ? 220 : 176,
       b.f,
     );
+  }
+  for (const s of G.sh) {
+    g.save();
+    g.translate(s.x, s.y);
+    g.rotate(s.a);
+    ell(g, 0, 0, 15, 8, 'rgba(60,5,0,.35)');
+    pth(g, 'M-12 -6Q2 -7 16 0Q2 7 -12 6Z', '#ffcf57', '#cf3527', 2.5);
+    g.restore();
   }
   if (b && b.pz > 0) toxic(b, t, 48);
   for (const p of G.bu) {
@@ -220,7 +259,7 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   ambient(now);
-  if (!still.matches && biome().from !== 9)
+  if (!still.matches && biome().from !== 9 && wx() !== 'mist')
     for (let i = 0; i < 3; i++)
       g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
   weather(t);
@@ -239,14 +278,18 @@ function draw(now) {
     g.fillStyle = 'rgba(15,58,51,.93)';
     g.fillRect(0, y - 62, WW, 116);
     txt(
-      `Day ${R.day}: ${biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
+      `Day ${R.day}: ${b ? bossName(b) : R.route ? ROUTES[R.route][1] : biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
       WW / 2,
       y - 8,
       Math.min(40, WW / 15),
       '#fff3cf',
     );
     txt(
-      b ? 'Dash through the hornet. Dodge its red path.' : `Gather ${fmt(G.quota)} pollen before sunset`,
+      b
+        ? b.kind === 'weaver'
+          ? 'Dash through webs. Get out of the red circle.'
+          : 'Dash through the hornet. Dodge its red path.'
+        : `Gather ${fmt(G.quota)} pollen before sunset`,
       WW / 2,
       y + 30,
       Math.min(21, WW / 24),
@@ -267,6 +310,37 @@ function toxic(w, t, r) {
   g.globalAlpha = 1;
 }
 
+function web(w) {
+  const s = Math.min(1, w.age * 3),
+    fade = Math.min(1, 11 - w.age);
+  g.save();
+  g.translate(w.x, w.y);
+  g.rotate(w.a);
+  g.scale(s, s);
+  g.globalAlpha = Math.max(0, fade);
+  ell(g, 0, 0, 48, 48, 'rgba(255,255,255,.22)');
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.785,
+      n = a + 0.785;
+    g.moveTo(0, 0);
+    g.lineTo(Math.cos(a) * 50, Math.sin(a) * 50);
+    for (const q of [15, 29, 43]) {
+      g.moveTo(Math.cos(a) * q, Math.sin(a) * q);
+      g.quadraticCurveTo(
+        Math.cos(a + 0.39) * q * 0.8,
+        Math.sin(a + 0.39) * q * 0.8,
+        Math.cos(n) * q,
+        Math.sin(n) * q,
+      );
+    }
+  }
+  g.stroke();
+  g.restore();
+  g.globalAlpha = 1;
+}
 const fogs = {};
 const fog = (c) =>
   (fogs[c] ??= mk(512, (x) => {

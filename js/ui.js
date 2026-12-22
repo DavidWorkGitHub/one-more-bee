@@ -60,13 +60,14 @@ const builds = () =>
 
 // ==== Between days ====
 function draft() {
+  if (!R.offer && !bossDay()) offerRoutes(); // saves from before routes existed
   const cd = price(28),
     cr = price(9),
     cb = price(16),
     ct = price(12),
     x = R.extra || 0;
   panel(
-    `${dots(R.day - 1)}<div class="row sp"><div><h2>${R.picked ? 'Spend your pollen, or fly on' : 'Choose a free upgrade'}</h2><p>${note}</p></div><div class="jel" aria-label="${fmt(R.stash)} pollen in your stash">${ic('jarI')}${fmt(R.stash)} pollen</div></div>
+    `${dots(R.day - 1)}<div class="row sp"><div><h2>${R.picked ? 'Spend your pollen, then choose where to fly' : R.free > 1 ? 'Choose 2 free upgrades' : 'Choose a free upgrade'}</h2><p>${note}</p></div><div class="jel" aria-label="${fmt(R.stash)} pollen in your stash">${ic('jarI')}${fmt(R.stash)} pollen</div></div>
  <div class="cards">${
    R.cards
      .map((k, i) => {
@@ -77,7 +78,7 @@ function draft() {
      .join('') || '<p>You took every card.</p>'
  }</div>
  <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+3 bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
- ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="row sp"><p><b>${bossDay() ? (R.day === DAYS ? 'Final day: the Hornet Queen' : 'Next: a giant hornet. Dash into it to win.') : `Day ${R.day} target: ${fmt(quota())} pollen`}</b>${WX[wx()][1] ? `<br><b>${WX[wx()][0]}.</b> ${WX[wx()][1]}` : ''}</p><button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button></div>`,
+ ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="next"><p><b>${R.picked ? '' : 'Pick your upgrade first. '}${R.offer ? `Day ${R.day}: where next?` : R.day === DAYS ? 'Final day: the Hornet Queen' : R.mid === 'weaver' ? 'Next: the Weaver, a giant spider' : 'Next: a giant hornet'}</b></p>${R.offer ? `<div class="routes">${R.offer.map(routeCard).join('')}</div>` : `<button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button>`}</div>`,
     1,
   );
   const buy = (id, c, f) =>
@@ -97,7 +98,10 @@ function draft() {
           if (R.stash < cd) return;
           R.stash -= cd;
           R.buys++;
-        } else R.picked = true;
+        } else {
+          R.free = (R.free || 1) - 1;
+          R.picked = R.free <= 0;
+        }
         if (k === 'brood') R.bees += broodSize();
         if (k === 'mighty') R.bees = Math.ceil(R.bees / 2);
         R.up[k] = u(k) + 1;
@@ -111,7 +115,8 @@ function draft() {
   buy('b_re', cr, deal);
   buy('b_be', cb, () => (R.bees += 3));
   buy('b_ti', ct, () => (R.extra = x + 1));
-  $('b_go').onclick = startDay;
+  if ($('b_go')) $('b_go').onclick = () => flyTo();
+  R.offer?.forEach((_, i) => ($('r' + i).onclick = () => flyTo(i)));
 }
 
 // ==== Hive (home) ====
@@ -129,7 +134,7 @@ function home() {
     mx = l >= m[4];
   panel(`<div class="hero"><h1>One More Bee</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.` : 'Survive ten days. Beat the Hornet Queen.'}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_ch">Challenges</button>${vol()}</div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_ch">Challenges</button><button id="b_set">Settings</button></div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, a finger or the arrow keys. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {
@@ -160,7 +165,7 @@ function home() {
         startDay();
       }
     };
-  volOn();
+  $('b_set').onclick = openSettings;
   $('b_fb').onclick = feedback;
   daresOn();
   for (const k in QUEENS)
@@ -187,26 +192,38 @@ function home() {
     home();
   };
 }
-const vol = () =>
-  `<button id="b_mu" aria-pressed="${M.music !== false}">Music ${M.music === false ? 'off' : 'on'}</button><button id="b_m" aria-pressed="${!M.mute}">Sounds ${M.mute ? 'off' : 'on'}</button>`;
-const volOn = () => {
-    $('b_m').onclick = () => {
-      M.mute = !M.mute;
-      setVol();
-    };
-    $('b_mu').onclick = () => {
-      M.music = M.music === false;
-      setVol();
-    };
-  },
-  setVol = () => {
-    save();
+// Volume sliders and the screen shake switch, shown in Settings and while paused
+const settings = () => `<div class="set">
+ <label>Music<input type="range" id="s_m" min="0" max="100" value="${M.music === false ? 0 : Math.round(M.vm * 100)}"></label>
+ <label>Sounds<input type="range" id="s_s" min="0" max="100" value="${M.mute ? 0 : Math.round(M.vs * 100)}"></label>
+ <label class="chk"><input type="checkbox" id="s_k" ${M.shake === false ? '' : 'checked'}>Screen shake</label></div>`;
+function settingsOn() {
+  $('s_m').oninput = (e) => {
+    M.vm = e.target.value / 100;
+    M.music = M.vm > 0;
     levels();
-    $('b_mu').textContent = 'Music ' + (M.music === false ? 'off' : 'on');
-    $('b_m').textContent = 'Sounds ' + (M.mute ? 'off' : 'on');
-    $('b_mu').setAttribute('aria-pressed', M.music !== false);
-    $('b_m').setAttribute('aria-pressed', !M.mute);
   };
+  $('s_s').oninput = (e) => {
+    M.vs = e.target.value / 100;
+    M.mute = !M.vs;
+    levels();
+  };
+  $('s_s').onchange = () => {
+    save();
+    sfx.gather('std');
+  };
+  $('s_m').onchange = save;
+  $('s_k').onchange = (e) => {
+    M.shake = e.target.checked;
+    save();
+  };
+}
+function openSettings() {
+  mode = 'form';
+  panel(`<h2>Settings</h2>${settings()}<div class="row"><button class="go" id="s_ok">Done</button></div>`, 1);
+  settingsOn();
+  $('s_ok').onclick = home;
+}
 // Asks for a second tap before a new run replaces a saved one
 function begin(btn, go) {
   if (M.run && M.run.day > 1 && !btn.dataset.sure) {
@@ -242,11 +259,11 @@ function pause() {
   if (mode !== 'day') return;
   mode = 'pause';
   panel(
-    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button>${vol()}</div>`,
+    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
     1,
   );
   levels();
-  volOn();
+  settingsOn();
   $('b_p').onclick = () => {
     mode = 'day';
     levels();
@@ -276,7 +293,7 @@ function hud() {
   $('sunpos').style.left = `calc(22px + (100% - 44px)*${p.toFixed(4)})`;
   $('boss').hidden = !b;
   if (b) {
-    $('bname').textContent = b.q ? 'Hornet Queen' : 'Giant hornet';
+    $('bname').textContent = bossName(b);
     $('bbar').style.width = Math.max(0, (b.hp / b.max) * 100) + '%';
   }
   $('home').hidden = !(mode === 'day' && !b && G.got >= G.quota);

@@ -930,3 +930,104 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Choosing the next day */
+.next {
+  position: sticky;
+  bottom: -16px;
+  background: var(--leaf);
+  padding: 12px 0 16px;
+  margin-bottom: -16px;
+  display: grid;
+  gap: 10px;
+  z-index: 1;
+  border-top: 2px solid var(--leaf3);
+}
+.next .go {
+  justify-self: end;
+}
+.routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.route {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 1px 13px;
+  text-align: left;
+  border-radius: 22px;
+  padding: 12px 16px 13px 12px;
+  background: var(--honey);
+  color: #3a1c00;
+  font-weight: 500;
+  font-size: 14px;
+  align-content: start;
+  box-shadow: 0 5px 0 #b26a00;
+}
+.route:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #b26a00;
+}
+.route svg {
+  grid-row: 1/5;
+  width: 52px;
+  height: 52px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+.route b {
+  font:
+    400 18px/1.15 Caprasimo,
+    Georgia,
+    serif;
+}
+.route em {
+  font-style: normal;
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  .route {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 13px 12px;
+    font-size: 13px;
+  }
+  .route svg {
+    display: none;
+  }
+  .next {
+    padding-top: 9px;
+  }
+}
+/* Settings */
+.set {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+.set label {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  font-weight: 700;
+  min-height: 44px;
+}
+.set input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--honey);
+}
+.set .chk {
+  grid-template-columns: 26px minmax(0, 1fr);
+}
+.set .chk input {
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  accent-color: var(--honey);
+}

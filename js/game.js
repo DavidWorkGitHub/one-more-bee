@@ -18,6 +18,7 @@ function newRun(opt = {}) {
     total: 0,
     life: mu('life'),
     bosses: 0,
+    mid: opt.mid || (Math.random() < 0.5 ? 'hornet' : 'weaver'),
     cards: null,
     picked: false,
   };
@@ -26,10 +27,6 @@ function newRun(opt = {}) {
   startDay();
 }
 const wx = () => (R && R.wx) || 'clear';
-function nextWeather() {
-  const k = Object.keys(WX).slice(1);
-  R.wx = bossDay() || (!dare('storm') && Math.random() < 0.35) ? 'clear' : k[Math.floor(rnd(k.length))];
-}
 const bossDay = () => R.day === 5 || R.day === DAYS;
 function startDay() {
   keep('day');
@@ -69,6 +66,8 @@ function startDay() {
     s: stats(),
     hit: new Set(),
     hz: [],
+    webs: [],
+    sh: [],
     ga: 0,
     ex: built('fly') ? 1 : 0,
     exT: 0,
@@ -77,6 +76,7 @@ function startDay() {
     dx: 0,
     dy: -1,
   };
+  if (R.route === 'golden') G.s.gold += 0.17;
   if (wx() === 'rain') G.s.speed *= 0.88;
   if (wx() === 'wind') {
     const a = rnd(6.28);
@@ -97,6 +97,8 @@ function startDay() {
       cd: 0,
       sp: 5,
       q: R.day === DAYS,
+      kind: R.day === DAYS ? 'queen' : R.mid || 'hornet',
+      web: 0.6,
     };
   }
   mode = 'day';
@@ -317,7 +319,7 @@ function step(dt) {
     const dx = G.tx - G.x,
       dy = G.ty - G.y,
       d = Math.hypot(dx, dy),
-      v = Math.min(s.speed, d * 9);
+      v = Math.min(s.speed * (G.stuck ? 0.45 : 1), d * 9);
     if (d > 1) {
       G.x += (dx / d) * v * dt;
       G.y += (dy / d) * v * dt;
@@ -405,8 +407,10 @@ function step(dt) {
     G.sp =
       Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) *
       (wx() === 'mist' ? 1.7 : 1) *
-      (dare('foes') ? 0.5 : 1);
-    if (G.ws.length < (2 + R.day) * (dare('foes') ? 1.6 : 1)) wasp(null, null, enemyKind());
+      (dare('foes') ? 0.5 : 1) *
+      ({ quiet: 2, nest: 0.5 }[R.route] || 1);
+    if (G.ws.length < (2 + R.day) * (dare('foes') || R.route === 'nest' ? 1.6 : 1))
+      wasp(null, null, enemyKind());
   }
   for (const w of G.ws) {
     if (w.born > 0) {
@@ -459,6 +463,7 @@ function step(dt) {
             burst(o.x, o.y, 0.8, '#8be04e');
           }
       if ((G.kills = (G.kills || 0) + 1) >= 10) earn('storm');
+      G.stop = 0.04;
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
       if (u('bounty')) {
@@ -479,30 +484,10 @@ function step(dt) {
       dy = G.y - b.y,
       d = Math.hypot(dx, dy) || 1;
     b.f = dx < 0;
-    if (b.st === 'chase') {
-      b.x += (dx / d) * 75 * dt;
-      b.y += (dy / d) * 75 * dt;
-      if (b.t <= 0) {
-        b.st = 'aim';
-        b.t = b.q ? 0.65 : 0.85;
-        b.vx = dx / d;
-        b.vy = dy / d;
-        sfx.aim();
-      }
-    } else if (b.st === 'aim') {
-      if (b.t <= 0) {
-        b.st = 'rush';
-        b.t = 0.55;
-        sfx.rush();
-      }
-    } else {
-      b.x += b.vx * (b.q ? 760 : 640) * dt;
-      b.y += b.vy * (b.q ? 760 : 640) * dt;
-      if (b.t <= 0) {
-        b.st = 'chase';
-        b.t = (b.q ? 1.3 : 1.9) * (dare('boss') ? 0.65 : 1);
-      }
-    }
+    if (b.kind === 'weaver') moveWeaver(b, dx, dy, d, dt);
+    else moveHornet(b, dx, dy, d, dt);
+    bossHazards(dt, rad);
+    if (R.bees <= 0) return endDay(false, bossName(b) + ' got every bee');
     b.x = Math.max(40, Math.min(WW - 40, b.x));
     b.y = Math.max(90, Math.min(WH - 40, b.y));
     if (G.dash > 0) {
@@ -512,16 +497,12 @@ function step(dt) {
         if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
         say(b.x, b.y - 30, fmt(hurt), '#fff');
+        G.stop = 0.06;
         sfx.boss();
       }
-    } else if (d < rad * 0.7 + 34 && b.cd <= 0) {
+    } else if (b.st !== 'leap' && d < rad * 0.7 + 34 && b.cd <= 0) {
       b.cd = 1;
-      lose(Math.max(1, Math.ceil(R.bees * BAL.bite * (b.st === 'rush' ? 2 : 1))), b.x, b.y);
-    }
-    if (b.q && (b.sp -= dt) <= 0) {
-      b.sp = 6;
-      wasp();
-      wasp();
+      lose(bossBite(b.st === 'rush' ? 2 : 1), b.x, b.y);
     }
     if (b.hp <= 0) {
       R.bosses++;
@@ -598,10 +579,11 @@ function endDay(ok, why) {
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
   if (R.day === 5) {
     R.bees += 5;
-    note += ' Five bees joined you after seeing off the hornet.';
+    note += ' Five bees joined you after the fight.';
   }
+  note += routeReward();
   R.day++;
-  nextWeather();
+  offerRoutes();
   R.buys = 0;
   R.picked = false;
   deal();

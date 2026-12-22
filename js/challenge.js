@@ -34,7 +34,7 @@ function dailyRules(date) {
   next(7);
   const queen = qs[next(qs.length)];
   while (dares.length < 3) dares.push(all.splice(next(all.length), 1)[0]);
-  return { queen, dares };
+  return { queen, dares, mid: next(2) ? 'hornet' : 'weaver' };
 }
 const score = (days) => days * 1000 + R.kills * 20 + R.bees * 5;
 const niceDate = (d) =>

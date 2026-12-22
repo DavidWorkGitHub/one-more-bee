@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '1.4',
+  VERSION = '1.5',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -19,30 +19,34 @@ const BAL = {
   bees: 8,
   time: 30,
   bossTime: 50,
-  quota: 80,
+  quota: 74,
   quotaGrow: 1.83,
   flower: 11,
   flowerGrow: 1.2,
   waspHp: 7,
   waspGrow: 1.4,
   boss5: 125,
-  boss10: 2200,
+  boss10: 3200,
   bite: 0.06, // share of the swarm a boss eats on contact, doubled during a charge
   spawn: 5.5, // seconds between enemies on day 1
   spawnFall: 0.45, // how much shorter that gets each day
   nursery: 60, // pollen per hatched bee on day 1
   nurseryGrow: 1.35,
   brood: 0.2,
+  priceGrow: 1.35, // shop prices each day
+  priceLate: 1.45, // extra growth after day 5, when pollen income takes off
 };
 // Day 5 has no target, so later days take back part of that skipped step
-const quota = () =>
+const quota = (route = R.route) =>
   Math.round(
     BAL.quota *
       BAL.quotaGrow ** (R.day - 1 - (R.day > 5 ? 0.35 : 0)) *
       1.15 ** R.winter *
+      (ROUTE_TARGET[route] || 1) *
       (dare('greed') ? 1.25 : 1),
   );
-const price = (k) => Math.round(k * 1.3 ** (R.day - 1) * (1 + 0.6 * R.buys));
+const price = (k) =>
+  Math.round(k * BAL.priceGrow ** (R.day - 1) * BAL.priceLate ** Math.max(0, R.day - 5) * (1 + 0.6 * R.buys));
 const broodSize = () => Math.max(4, Math.floor(R.bees * BAL.brood));
 const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
@@ -52,32 +56,32 @@ const UPS = {
   basket: ['jarI', 'pollen', 'Deep baskets', '+35% pollen from flowers'],
   tongue: ['flower', 'pollen', 'Long tongues', 'Gather from 25% further away'],
   sting: ['sting', 'fight', 'Sharp stingers', 'Dash hits 50% harder'],
-  rapid: ['wing', 'fly', 'Second wind', 'Dash recharges 22% faster'],
+  rapid: ['bolt', 'fly', 'Second wind', 'Dash recharges 22% faster'],
   day: ['sun', 'fly', 'Longer days', '+8 seconds each day'],
   gold: ['gold', 'pollen', 'Golden season', 'Golden flowers grow twice as often'],
-  bloom: ['flower', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen'],
+  bloom: ['bud', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen'],
   nursery: [
     'hive',
     'swarm',
     'Nursery',
     () => `Hatch a bee for every ${nurseryCost((R.up.nursery || 0) + 1)} pollen you gather`,
   ],
-  thorn: ['wasp', 'fight', 'Bitter bees', 'Wasps are badly hurt when they eat a bee'],
-  frenzy: ['jarI', 'pollen', 'Frenzy', 'Gather 3x as fast for 2 seconds after a dash'],
+  thorn: ['thorn', 'fight', 'Bitter bees', 'Wasps are badly hurt when they eat a bee'],
+  frenzy: ['flame', 'pollen', 'Frenzy', 'Gather 3x as fast for 2 seconds after a dash'],
   guard: ['shield', 'swarm', 'Royal guard', 'The first 3 bees you lose each day survive'],
-  interest: ['hive', 'swarm', 'Honey stores', 'Your pollen stash grows 20% after each day'],
-  bounty: ['wasp', 'fight', 'Wasp bounty', 'Each wasp you beat drops pollen'],
-  wide: ['shield', 'fight', 'Wide charge', 'Dash hits enemies 40% further away'],
-  long: ['wing', 'fly', 'Long dash', 'Dash travels 35% further'],
-  stun: ['wasp', 'fight', 'Dizzying sting', 'Enemies you hit stay stunned 1.5 seconds longer'],
-  chain: ['sting', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
-  feast: ['gold', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
-  last: ['sun', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
-  orbit: ['bee', 'swarm', 'Guard bees', '2 guard bees circle the swarm and sting whatever they touch'],
-  honey: ['jarI', 'fly', 'Sticky trail', 'Dash leaves honey that slows and hurts enemies for 3 seconds'],
-  bomb: ['flower', 'pollen', 'Pollen burst', 'Finishing a flower blasts nearby enemies'],
-  venom: ['sting', 'fight', 'Venom', 'Dash hits poison enemies for 4 seconds'],
-  plague: ['wasp', 'fight', 'Contagion', 'Poisoned enemies spread their poison when they die'],
+  interest: ['pots', 'swarm', 'Honey stores', 'Your pollen stash grows 20% after each day'],
+  bounty: ['target', 'fight', 'Wasp bounty', 'Each wasp you beat drops pollen'],
+  wide: ['ring', 'fight', 'Wide charge', 'Dash hits enemies 40% further away'],
+  long: ['speed', 'fly', 'Long dash', 'Dash travels 35% further'],
+  stun: ['stars', 'fight', 'Dizzying sting', 'Enemies you hit stay stunned 1.5 seconds longer'],
+  chain: ['chain', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
+  feast: ['feast', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
+  last: ['moon', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
+  orbit: ['orbit', 'swarm', 'Guard bees', '2 guard bees circle the swarm and sting whatever they touch'],
+  honey: ['drip', 'fly', 'Sticky trail', 'Dash leaves honey that slows and hurts enemies for 3 seconds'],
+  bomb: ['blast', 'pollen', 'Pollen burst', 'Finishing a flower blasts nearby enemies'],
+  venom: ['venom', 'fight', 'Venom', 'Dash hits poison enemies for 4 seconds'],
+  plague: ['cloud', 'fight', 'Contagion', 'Poisoned enemies spread their poison when they die'],
   mighty: ['queen', 'fight', 'Few but mighty', 'Lose half your bees, but pollen and dash damage double'],
 };
 const ONCE = ['mighty', 'frenzy', 'chain', 'plague'];
@@ -105,10 +109,22 @@ const QUEENS = {
 // Weather gives each day a trade-off. The first entry is the default.
 const WX = {
   clear: ['Clear skies', ''],
-  rain: ['Rain', 'Flowers hold 40% more pollen, but you fly 12% slower.'],
-  wind: ['Windy', 'Golden flowers are more common, but the wind pushes your swarm.'],
-  mist: ['Mist', 'Fewer enemies appear, but you can only see what is near you.'],
-  heat: ['Heatwave', 'The day is 6 seconds longer, but enemies move 15% faster.'],
+  rain: ['Rain', 'Flowers hold 40% more pollen, but you fly 12% slower.', 'fuller flowers, slower flight'],
+  wind: [
+    'Windy',
+    'Golden flowers are more common, but the wind pushes your swarm.',
+    'more gold, strong gusts',
+  ],
+  mist: [
+    'Mist',
+    'Fewer enemies appear, but you can only see what is near you.',
+    'fewer enemies, low visibility',
+  ],
+  heat: [
+    'Heatwave',
+    'The day is 6 seconds longer, but enemies move 15% faster.',
+    'longer day, faster enemies',
+  ],
 };
 // Flower kinds: petals, length, width, tip colour, base colour, layers, centre light, centre dark, centre size
 const KIND = {

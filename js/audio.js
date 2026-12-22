@@ -30,7 +30,11 @@ function audioInit(c) {
   const rv = c.createConvolver();
   rv.buffer = ir;
   rv.connect(G0(0.5, lim));
-  bus = { noise: nz, fx: G0(M.mute ? 0 : 0.9, lim), mus: G0(M.music === false ? 0 : 0.62, lim) };
+  bus = {
+    noise: nz,
+    fx: G0(M.mute ? 0 : 0.9 * M.vs, lim),
+    mus: G0(M.music === false ? 0 : 0.62 * M.vm, lim),
+  };
   bus.fxr = G0(0.3, rv);
   bus.mr = G0(0.4, rv);
   bus.fx.connect(bus.fxr);
@@ -39,8 +43,8 @@ function audioInit(c) {
 function levels() {
   if (!bus) return;
   const t = ac.currentTime;
-  bus.fx.gain.setTargetAtTime(M.mute ? 0 : 0.9, t, 0.05);
-  bus.mus.gain.setTargetAtTime(M.music === false ? 0 : mode === 'pause' ? 0.22 : 0.62, t, 0.15);
+  bus.fx.gain.setTargetAtTime(M.mute ? 0 : 0.9 * M.vs, t, 0.05);
+  bus.mus.gain.setTargetAtTime(M.music === false ? 0 : (mode === 'pause' ? 0.3 : 0.62) * M.vm, t, 0.15);
 }
 // one voice: a list of [wave, frequency multiple, level] shaped by attack and decay
 function voice(to, t, f, d, v, parts, { a = 0.004, lp = 0, slide = 0, vib = 0 } = {}) {
