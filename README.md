@@ -60,6 +60,12 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## Tutorial
+
+New players get a short walkthrough on the real screens. The steps are a plain list in [`js/tutorial-steps.js`](js/tutorial-steps.js). See [docs/TUTORIAL.md](docs/TUTORIAL.md) for how it works, how to add steps and how to test it.
+
+![The tutorial pointing at a flower](docs/tutorial.png)
+
 ## Playtesting
 
 Players can press **Give feedback** in the game to copy a message with their answers and run results. Paste those messages into [`playtest.html`](https://davidworkgithub.github.io/one-more-bee/playtest.html) to see where runs end, how hard the game feels and how each version compares. Nothing is uploaded: results stay in your browser, and you can download them as a CSV.
@@ -80,6 +86,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |
 | [`js/challenge.js`](js/challenge.js) | Challenge rules and the daily challenge |
 | [`js/feedback.js`](js/feedback.js) | Run log and feedback form |
+| [`js/tutorial-steps.js`](js/tutorial-steps.js) | The tutorial's steps, as a list to edit |
+| [`js/tutorial.js`](js/tutorial.js) | Runs the tutorial: spotlight, arrow, skip and replay |
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
 | [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |
 

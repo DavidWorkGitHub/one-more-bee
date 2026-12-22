@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6
+
+- A first-launch tutorial on the real game screens, with skip, and replay from Settings.
+- Tests for it in `tests/tutorial.html`.
+- On very short screens, the route picker no longer covers the upgrade cards.
+
 ## 1.5.1
 
 - Fixed the Weaver's front leg being cut off.

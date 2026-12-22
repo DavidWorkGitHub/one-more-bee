@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tutorial tests</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #0f3a33;
+        color: #fff3cf;
+      }
+      iframe {
+        width: min(900px, 100%);
+        height: 560px;
+        border: 0;
+        display: block;
+        margin: 16px 0;
+      }
+      button {
+        font: inherit;
+        padding: 10px 18px;
+      }
+      li.bad {
+        color: #ffb3a6;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tutorial tests</h1>
+    <p>
+      Plays the real game in the frame below. Keep this tab in view while it runs. Your own save is set aside
+      first and put back at the end.
+    </p>
+    <button id="run">Run tests</button> <b id="sum" role="status"></b>
+    <iframe id="game" title="The game being tested"></iframe>
+    <ol id="out"></ol>
+    <script src="tutorial.test.js"></script>
+  </body>
+</html>
