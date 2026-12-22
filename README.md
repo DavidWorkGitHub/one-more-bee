@@ -17,7 +17,7 @@
 
 ## How to play
 
-Survive ten days. Gather enough pollen before sunset each day, beat the giant hornet on day 5 and the Hornet Queen on day 10.
+Survive ten days. Gather enough pollen before sunset each day, beat a boss on day 5 and the Hornet Queen on day 10.
 
 | Action | Mouse and keyboard | Touch |
 | --- | --- | --- |
@@ -32,9 +32,10 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 
 - **27 upgrades** and 4 builds to combine during a run, from sharper stingers to a nursery that hatches bees as you gather
 - **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
+- **A choice of route each day:** a safe meadow, a wasp nest with a second upgrade, or a harder garden that pays royal jelly
 - **3 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, and dragonflies that dart in a line
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
-- **4 areas** with their own flowers, scenery and music, and 2 boss fights
+- **4 areas** with their own flowers, scenery and music, and 3 bosses: the giant hornet, the web-spinning Weaver and the Hornet Queen
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **15 achievements** that pay royal jelly
 - **Winter levels** that raise the difficulty after each win
@@ -42,6 +43,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+![The Weaver, a giant spider, about to leap](docs/weaver.png)
 
 ![Challenge mode with the daily challenge](docs/challenge.png)
 
@@ -68,6 +71,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/config.js`](js/config.js) | Balance numbers, upgrades, queens, flowers and areas |
 | [`js/state.js`](js/state.js) | Saved progress, the current run and the current day |
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
+| [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
+| [`js/bosses.js`](js/bosses.js) | Boss attacks |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
 | [`js/art.js`](js/art.js) | Draws the bees, wasps, flowers, trees, hive and backgrounds |
 | [`js/render.js`](js/render.js) | Draws each frame |

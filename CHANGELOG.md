@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.5
+
+**New**
+
+- Choose between two routes each day, each with its own rule, reward and weather.
+- The Weaver, a second day 5 boss that lays webs and leaps.
+- The Hornet Queen gets angry at half health and fires rings of stingers.
+- A picture for every upgrade, volume sliders, a screen shake switch, and a short freeze on big hits.
+- On phones, the next-day choice stays on screen.
+
+**Balance**
+
+- Shop prices now climb after day 5. Late pollen used to pile up with nothing worth buying.
+- Slightly lower early targets, and a tougher Hornet Queen.
+
+**Fixed**
+
+- Quitting in the middle of a day undid every mistake for free. It now costs 2 bees.
+- Starting a new run deleted a saved one without asking.
+- A click as the day ended could pick an upgrade by accident.
+- Enemies could appear right next to the swarm. They now arrive from further away, with a warning.
+- Damaged saves could stop the game from opening.
+- "Not a scratch" ignored bees saved by Royal guard, and shells cracked by Guard bees didn't count for "Shell shock".
+- Flowers could grow under the Dash button on phones.
+- Honey trails moved when the window was resized.
+- Misty days and very large swarms ran slowly.
+
 ## 1.4
 
 - **Builds:** each upgrade belongs to Swarm, Speed, Harvest or Sting. Five of one kind switches on a bonus for the run.
