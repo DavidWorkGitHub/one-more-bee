@@ -1,6 +1,7 @@
 // Boss moves: the hornet and Hornet Queen charge, the Weaver lays webs and leaps.
 
-const bossName = (b) => (b.q ? 'Hornet Queen' : b.kind === 'weaver' ? 'The Weaver' : 'Giant hornet');
+const bossName = (b) =>
+  b.q ? 'Vespera, the Hornet Queen' : b.kind === 'weaver' ? 'The Weaver' : 'Giant hornet';
 const haste = () => (dare('boss') ? 0.65 : 1);
 const bossBite = (k) => Math.max(1, Math.ceil(R.bees * BAL.bite * k));
 

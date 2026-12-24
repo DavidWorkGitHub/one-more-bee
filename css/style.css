@@ -1038,3 +1038,76 @@ h3 {
     margin-bottom: 0;
   }
 }
+/* What the queen says */
+.said {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-weight: 500;
+}
+.said svg {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--honey);
+  padding: 4px;
+}
+.said p {
+  line-height: 1.3;
+}
+.said b {
+  display: block;
+  font:
+    400 17px/1.2 Caprasimo,
+    Georgia,
+    serif;
+}
+.hero .said {
+  background: #fff3cf;
+  border-radius: 33px;
+  padding: 6px 24px 6px 6px;
+  max-width: 25em;
+}
+.hero .said p {
+  font-weight: 500;
+  max-width: none;
+}
+.hero > p {
+  max-width: 30em;
+}
+#tapm {
+  background: rgba(255, 243, 207, 0.88);
+  border-radius: 14px;
+  padding: 3px 13px;
+}
+@media (max-width: 520px) {
+  .said {
+    grid-template-columns: 44px minmax(0, 1fr);
+    font-size: 15px;
+  }
+  .said svg {
+    width: 44px;
+    height: 44px;
+  }
+  .pan {
+    gap: 11px;
+    padding-top: 14px;
+  }
+  .pan h2 {
+    font-size: 23px;
+  }
+  .pan .jel {
+    font-size: 19px;
+  }
+  .pan .jel svg {
+    width: 24px;
+    height: 24px;
+  }
+  .pan .cards {
+    gap: 8px;
+  }
+  .card {
+    min-height: 88px;
+  }
+}

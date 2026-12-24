@@ -3,7 +3,7 @@
 const ACH_PAY = 3;
 const ACH = {
   first: ['flower', 'First harvest', 'Clear a day'],
-  hornet: ['wasp', 'Hornet hunter', 'Beat the giant hornet'],
+  hornet: ['wasp', 'Giant slayer', 'Beat the day 5 boss'],
   crown: ['queen', 'Long live the queen', 'Beat the Hornet Queen'],
   hundred: ['bee', 'Proper swarm', 'Have 100 bees at once'],
   clean: ['shield', 'Not a scratch', 'Clear day 3 or later without losing a bee'],
@@ -16,6 +16,7 @@ const ACH = {
   builder: ['hive', 'Master builder', 'Complete a build'],
   dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
   daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
+  far: ['speed', 'Off the map', 'Clear day 15 by flying on after a win'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
 };
 const toasts = [];

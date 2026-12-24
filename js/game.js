@@ -27,7 +27,8 @@ function newRun(opt = {}) {
   startDay();
 }
 const wx = () => (R && R.wx) || 'clear';
-const bossDay = () => R.day === 5 || R.day === DAYS;
+const bossDay = () => R.day % 5 === 0;
+const bossHp = () => (R.day === 5 ? BAL.boss5 : BAL.boss10 * BAL.bossFar ** Math.max(0, (R.day - DAYS) / 5));
 function startDay() {
   keep('day');
   if (built('swarm')) R.bees += Math.max(2, Math.floor(R.bees * 0.15));
@@ -84,7 +85,7 @@ function startDay() {
     G.s.gold += 0.08;
   }
   if (b) {
-    const hp = (R.day === 5 ? BAL.boss5 : BAL.boss10) * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
+    const hp = bossHp() * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
     G.boss = {
       x: WW / 2,
       y: 90,
@@ -96,10 +97,11 @@ function startDay() {
       vy: 0,
       cd: 0,
       sp: 5,
-      q: R.day === DAYS,
-      kind: R.day === DAYS ? 'queen' : R.mid || 'hornet',
+      q: R.day % DAYS === 0,
+      kind: R.day % DAYS === 0 ? 'queen' : R.mid || 'hornet',
       web: 0.6,
     };
+    taunt(G.boss);
   }
   mode = 'day';
   paint();
@@ -128,7 +130,7 @@ function flower() {
     a =
       BAL.flower *
       BAL.flowerGrow ** (R.day - 1) *
-      (k === 'gold' ? 4 : 1) *
+      (k === 'gold' ? 4 * 1.5 ** u('gold') : 1) *
       1.4 ** u('bloom') *
       (wx() === 'rain' ? 1.4 : 1);
   G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
@@ -218,6 +220,7 @@ const say = (x, y, t, c = '#ffe36b') => {
   if (G.pa.length < 60) G.pa.push({ x, y, t, c, l: 1 });
 };
 function lose(n, x, y) {
+  if (G.safe > 0) return;
   if (dare('frail')) n *= 2;
   for (let i = 0; i < n && R.bees > 0; i++) {
     if (G.saved < 3 * u('guard')) {
@@ -298,6 +301,7 @@ function step(dt) {
   G.cd = Math.max(0, G.cd - dt);
   G.fr = Math.max(0, G.fr - dt);
   G.ga += dt * 2.6;
+  G.safe = Math.max(0, (G.safe || 0) - dt);
   G.hz = G.hz.filter((h) => (h.l -= dt) > 0);
   if (built('fly') && !G.ex && (G.exT -= dt) <= 0) G.ex = 1;
   G.shake = Math.max(0, G.shake - dt);
@@ -315,6 +319,7 @@ function step(dt) {
     G.x += G.dx * 760 * dt;
     G.y += G.dy * 760 * dt;
     if (G.dash <= 0 && u('frenzy')) G.fr = 2;
+    if (u('long')) G.safe = u('long');
   } else {
     const dx = G.tx - G.x,
       dy = G.ty - G.y,
@@ -354,6 +359,7 @@ function step(dt) {
         (4 + R.bees * 0.9) *
           (G.fr > 0 ? 3 : 1) *
           (G.t < 10 ? 1 + 0.6 * u('last') : 1) *
+          1.3 ** u('bloom') *
           dt *
           1.12 ** (R.day - 1),
       );
@@ -432,7 +438,7 @@ function step(dt) {
         w.t = 1.7;
         w.kx = (-dx / d) * 420;
         w.ky = (-dy / d) * 420;
-        w.cd = 0.9 + 1.5 * u('stun');
+        w.cd = 0.9 + 2 * u('stun');
         burst(w.x, w.y);
         G.didHit = 1;
         if (u('venom')) poison(w, hurt);
@@ -451,7 +457,7 @@ function step(dt) {
       lose(w.k === 'beetle' ? 2 : 1, w.x, w.y);
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
-      if (u('thorn')) w.hp -= w.max * 0.5 * u('thorn');
+      if (u('thorn')) w.hp -= w.max * 0.8 * u('thorn');
     }
     if (w.hp <= 0) {
       R.kills++;
@@ -573,15 +579,19 @@ function endDay(ok, why) {
   R.stash += got;
   if (u('interest')) R.stash = Math.floor(R.stash * 1.2 ** u('interest'));
   R.bees = Math.max(R.bees, 3);
-  if (R.day === DAYS) sfx.win();
+  const won = R.day === DAYS;
+  if (won) sfx.win();
   else sfx.day();
-  if (R.day === DAYS) return over(true);
+  if (won) return over(true);
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
   if (R.day === 5) {
     R.bees += 5;
     note += ' Five bees joined you after the fight.';
   }
   note += routeReward();
+  nextDay();
+}
+function nextDay() {
   R.day++;
   offerRoutes();
   R.buys = 0;
@@ -593,8 +603,20 @@ function endDay(ok, why) {
   paint();
   draft();
 }
+// After a win the same run can go on with no last day, just to see how far it gets
+function keepFlying() {
+  R.endless = 1;
+  R.before = R.bosses; // bosses already paid for
+  R.free = 1;
+  R.mid = R.mid === 'weaver' ? 'hornet' : 'weaver';
+  note = 'Your win is saved. From here there is no last day.';
+  nextDay();
+}
 function deal() {
-  const p = Object.keys(UPS).filter((k) => !(ONCE.includes(k) && u(k)) && !(k === 'mighty' && R.bees < 8)),
+  const p = Object.keys(UPS).filter(
+      (k) =>
+        !(ONCE.includes(k) && u(k)) && !(k === 'plague' && !u('venom')) && !(k === 'mighty' && R.bees < 8),
+    ),
     c = [];
   while (c.length < 3 + mu('card') - (dare('slim') ? 1 : 0))
     c.push(p.splice(Math.floor(rnd(p.length)), 1)[0]);

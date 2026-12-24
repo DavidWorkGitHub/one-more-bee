@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '1.6',
+  VERSION = '1.7',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -20,13 +20,15 @@ const BAL = {
   time: 30,
   bossTime: 50,
   quota: 74,
-  quotaGrow: 1.83,
+  quotaGrow: 1.88,
   flower: 11,
   flowerGrow: 1.2,
   waspHp: 7,
   waspGrow: 1.4,
   boss5: 125,
-  boss10: 3200,
+  boss10: 4500,
+  farGrow: 1.6, // extra target growth per day after day 10
+  bossFar: 8, // how much tougher bosses get every 5 days after day 10
   bite: 0.06, // share of the swarm a boss eats on contact, doubled during a charge
   spawn: 5.5, // seconds between enemies on day 1
   spawnFall: 0.45, // how much shorter that gets each day
@@ -40,7 +42,8 @@ const BAL = {
 const quota = (route = R.route) =>
   Math.round(
     BAL.quota *
-      BAL.quotaGrow ** (R.day - 1 - (R.day > 5 ? 0.35 : 0)) *
+      BAL.quotaGrow ** (R.day - 1 - (R.day > DAYS ? 1.2 : R.day > 5 ? 0.35 : 0)) *
+      BAL.farGrow ** Math.max(0, R.day - DAYS) *
       1.15 ** R.winter *
       (ROUTE_TARGET[route] || 1) *
       (dare('greed') ? 1.25 : 1),
@@ -52,28 +55,33 @@ const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day -
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
 const UPS = {
   brood: ['bee', 'swarm', 'New brood', () => `+${broodSize()} bees right now`],
-  wings: ['wing', 'fly', 'Quick wings', 'Swarm flies 15% faster'],
+  wings: ['wing', 'fly', 'Quick wings', 'Swarm flies 22% faster'],
   basket: ['jarI', 'pollen', 'Deep baskets', '+35% pollen from flowers'],
   tongue: ['flower', 'pollen', 'Long tongues', 'Gather from 25% further away'],
   sting: ['sting', 'fight', 'Sharp stingers', 'Dash hits 50% harder'],
-  rapid: ['bolt', 'fly', 'Second wind', 'Dash recharges 22% faster'],
+  rapid: ['bolt', 'fly', 'Second wind', 'Dash recharges 32% faster'],
   day: ['sun', 'fly', 'Longer days', '+8 seconds each day'],
-  gold: ['gold', 'pollen', 'Golden season', 'Golden flowers grow twice as often'],
-  bloom: ['bud', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen'],
+  gold: ['gold', 'pollen', 'Golden season', 'Golden flowers grow three times as often and hold 50% more'],
+  bloom: ['bud', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen and empty 30% faster'],
   nursery: [
     'hive',
     'swarm',
     'Nursery',
     () => `Hatch a bee for every ${nurseryCost((R.up.nursery || 0) + 1)} pollen you gather`,
   ],
-  thorn: ['thorn', 'fight', 'Bitter bees', 'Wasps are badly hurt when they eat a bee'],
+  thorn: ['thorn', 'fight', 'Bitter bees', 'Enemies lose most of their health when they eat a bee'],
   frenzy: ['flame', 'pollen', 'Frenzy', 'Gather 3x as fast for 2 seconds after a dash'],
   guard: ['shield', 'swarm', 'Royal guard', 'The first 3 bees you lose each day survive'],
   interest: ['pots', 'swarm', 'Honey stores', 'Your pollen stash grows 20% after each day'],
   bounty: ['target', 'fight', 'Wasp bounty', 'Each wasp you beat drops pollen'],
   wide: ['ring', 'fight', 'Wide charge', 'Dash hits enemies 40% further away'],
-  long: ['speed', 'fly', 'Long dash', 'Dash travels 35% further'],
-  stun: ['stars', 'fight', 'Dizzying sting', 'Enemies you hit stay stunned 1.5 seconds longer'],
+  long: [
+    'speed',
+    'fly',
+    'Long dash',
+    'Dash travels 35% further, and nothing can bite you for a second after it',
+  ],
+  stun: ['stars', 'fight', 'Dizzying sting', 'Dash hits 20% harder and stuns enemies 2 seconds longer'],
   chain: ['chain', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
   feast: ['feast', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
   last: ['moon', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
@@ -102,9 +110,9 @@ const META = {
   life: ['queen', 'Spare queen', 'Survive one failed day each run', 20, 1],
 };
 const QUEENS = {
-  honey: ['queen', 'Honey queen', 'A steady start, good at everything.', 0, '#5fc0d8'],
-  war: ['sting', 'War queen', 'Dash hits twice as hard, but 20% less pollen.', 12, '#ffcf57'],
-  nurse: ['hive', 'Nurse queen', 'Starts with Nursery, but flies 10% slower.', 18, '#f06a9b'],
+  honey: ['face_honey', 'Marigold, honey queen', 'A steady start, good at everything.', 0, '#5fc0d8'],
+  war: ['face_war', 'Thistle, war queen', 'Dash hits twice as hard, but 20% less pollen.', 12, '#ffcf57'],
+  nurse: ['face_nurse', 'Clover, nurse queen', 'Starts with Nursery, but flies 10% slower.', 18, '#f06a9b'],
 };
 // Weather gives each day a trade-off. The first entry is the default.
 const WX = {
@@ -171,4 +179,4 @@ const BIOME = [
     fl: ['moon', 'night', 'aster'],
   },
 ];
-const biome = () => BIOME.filter((b) => b.from <= (R ? R.day : 1)).pop();
+const biome = () => BIOME.filter((b) => b.from <= (R ? ((R.day - 1) % DAYS) + 1 : 1)).pop();

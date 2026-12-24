@@ -39,12 +39,18 @@ function stats() {
   const q = R.queen,
     m = u('mighty') ? 2 : 1;
   return {
-    speed: 225 * (q === 'nurse' ? 0.9 : 1) * 1.15 ** u('wings') * 1.05 ** mu('fly'),
+    speed: 225 * (q === 'nurse' ? 0.9 : 1) * 1.22 ** u('wings') * 1.05 ** mu('fly'),
     yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1) * (built('pollen') ? 1.3 : 1),
     reach: 1.25 ** u('tongue'),
-    dmg: 1.5 ** u('sting') * (1 + 0.12 * mu('dmg')) * m * (q === 'war' ? 2 : 1) * (built('fight') ? 1.5 : 1),
-    cd: 1.7 * 0.78 ** u('rapid'),
-    gold: 0.08 * 2 ** u('gold'),
+    dmg:
+      1.5 ** u('sting') *
+      1.2 ** u('stun') *
+      (1 + 0.12 * mu('dmg')) *
+      m *
+      (q === 'war' ? 2 : 1) *
+      (built('fight') ? 1.5 : 1),
+    cd: 1.7 * 0.68 ** u('rapid'),
+    gold: Math.min(0.45, 0.08 * 3 ** u('gold')),
     wide: 1.4 ** u('wide'),
   };
 }
