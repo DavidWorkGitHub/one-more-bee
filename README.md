@@ -37,7 +37,9 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
 - **4 areas** with their own flowers, scenery and music, and 3 bosses: the giant hornet, the web-spinning Weaver and the Hornet Queen
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
-- **15 achievements** that pay royal jelly
+- **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
+- **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
+- **16 achievements** that pay royal jelly
 - **Winter levels** that raise the difficulty after each win
 
 | Choose an upgrade | Fight the Hornet Queen |
@@ -77,6 +79,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/config.js`](js/config.js) | Balance numbers, upgrades, queens, flowers and areas |
 | [`js/state.js`](js/state.js) | Saved progress, the current run and the current day |
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
+| [`js/story.js`](js/story.js) | The characters and everything they say |
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Boss attacks |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |

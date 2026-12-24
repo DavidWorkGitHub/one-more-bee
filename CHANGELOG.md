@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.7
+
+**New**
+
+- A story. The three queens have names, faces and things to say, and the bosses talk back. All the lines are in `js/story.js`.
+- Keep flying: after a win, the same run can go on past day 10, with targets that climb until it ends.
+- An achievement for clearing day 15.
+
+**Balance**
+
+Each upgrade was measured by giving 90 simulated players one free copy on day 1. Without one, they got to day 9.1 on average. The best, Nursery, took them to 10.6. The weakest made no real difference, so these are stronger now: Quick wings, Second wind, Long dash, Golden season, Full bloom, Dizzying sting and Bitter bees.
+
+- Contagion is only offered once you have Venom, because it does nothing without it.
+- Targets and the Hornet Queen are a little tougher to balance out the stronger upgrades.
+
+**Fixed**
+
+- The achievement for beating the giant hornet also counted the Weaver. It is now called Giant slayer, for either boss.
+- On phones, all three upgrade cards fit above the route picker.
+
 ## 1.6
 
 - A first-launch tutorial on the real game screens, with skip, and replay from Settings.
