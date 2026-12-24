@@ -1,0 +1,252 @@
+// A small low-poly 3D renderer. Models are built from simple shapes, then drawn once to a canvas.
+// x points forward, y is up and z points at the viewer. Colours with an alpha part (#rrggbbaa) are see-through.
+
+const lowpoly = (() => {
+  const LIGHT = [0.3, 0.74, 0.6];
+  const INK = '#23120a';
+  const seen = {};
+  const rgba = (hex) =>
+    (seen[hex] ??= [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16))
+      .concat(hex.length > 7 ? parseInt(hex.slice(7), 16) / 255 : 1));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const each = (v) => (typeof v === 'function' ? v : () => v);
+
+  // Collects the triangles of one model
+  function builder() {
+    const tris = [];
+    let place = (p) => p;
+    const tri = (a, b, c, col, tint = Math.sin(tris.length * 91.7) / 40) =>
+      tris.push({ p: [place(a), place(b), place(c)], col: rgba(col), tint });
+    const quad = (a, b, c, d, col) => {
+      tri(a, b, c, col);
+      tri(a, c, d, col, tris[tris.length - 1].tint);
+    };
+    const m = { tris };
+    // Moves, turns and scales everything drawn inside fn
+    m.at = ({ x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1 }, fn) => {
+      const outer = place,
+        [cx, sx, cy, sy, cz, sz] = [rx, ry, rz].flatMap((a) => [Math.cos(a), Math.sin(a)]);
+      place = ([X, Y, Z]) => {
+        [X, Y, Z] = [X * s, Y * s, Z * s];
+        [Y, Z] = [Y * cx - Z * sx, Y * sx + Z * cx];
+        [X, Z] = [X * cy + Z * sy, -X * sy + Z * cy];
+        [X, Y] = [X * cz - Y * sz, X * sz + Y * cz];
+        return outer([X + x, Y + y, Z + z]);
+      };
+      fn();
+      place = outer;
+    };
+    // A ball whose rings run along x, so they can be striped. shape(t) bends its outline
+    m.ball = (rx, ry, rz, seg, rings, col, shape = (t) => Math.sin(t * Math.PI), turn = 0) => {
+      const c = each(col),
+        at = (i, j) => {
+          const r = shape(i / rings),
+            a = ((j + turn) / seg) * 2 * Math.PI;
+          return [-Math.cos((i / rings) * Math.PI) * rx, Math.cos(a) * r * ry, Math.sin(a) * r * rz];
+        };
+      for (let i = 0; i < rings; i++)
+        for (let j = 0; j < seg; j++) quad(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), c(i, j));
+    };
+    // A tube through some points. One radius per point makes cones, jars and drops
+    m.tube = (pts, rad, seg, col) => {
+      const c = each(col),
+        last = pts.length - 1,
+        rows = pts.map((p, i) => {
+          const d = minus(pts[Math.min(i + 1, last)], pts[Math.max(i - 1, 0)]),
+            l = Math.hypot(...d) || 1,
+            t = d.map((v) => v / l),
+            n = cross(t, Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]),
+            k = Math.hypot(...n),
+            u = n.map((v) => v / k),
+            w = cross(t, u),
+            r = Array.isArray(rad) ? rad[i] : rad;
+          return Array.from({ length: seg }, (_, j) => {
+            const a = (j / seg) * 2 * Math.PI;
+            return p.map((v, q) => v + (u[q] * Math.cos(a) + w[q] * Math.sin(a)) * r);
+          });
+        });
+      for (let i = 0; i < last; i++)
+        for (let j = 0; j < seg; j++) {
+          const k = (j + 1) % seg;
+          quad(rows[i][j], rows[i][k], rows[i + 1][k], rows[i + 1][j], c(i, j));
+        }
+      for (const e of [0, last])
+        for (let j = 1; j + 1 < seg; j++)
+          tri(rows[e][0], rows[e][j], rows[e][j + 1], c(Math.min(e, last - 1), j));
+    };
+    // A closed loop of tube, facing the viewer
+    m.hoop = (rx, ry, r, seg, col, from = 0, to = 1) => {
+      const n = Math.max(3, Math.round(16 * (to - from)));
+      m.tube(
+        Array.from({ length: n + 1 }, (_, i) => {
+          const a = (from + ((to - from) * i) / n) * 2 * Math.PI;
+          return [Math.cos(a) * rx, Math.sin(a) * ry, 0];
+        }),
+        r,
+        seg,
+        col,
+      );
+    };
+    // A thin flat shape lying on its side, from [x, z] points. Used for wings
+    m.plate = (pts, h, col) => {
+      const top = pts.map(([x, z]) => [x, h, z]),
+        low = pts.map(([x, z]) => [x, -h, z]);
+      for (let i = 1; i + 1 < pts.length; i++) {
+        tri(top[0], top[i], top[i + 1], col);
+        tri(low[0], low[i], low[i + 1], col);
+      }
+      pts.forEach((_, i) => {
+        const j = (i + 1) % pts.length;
+        quad(top[i], top[j], low[j], low[i], col);
+      });
+    };
+    // A cut stone facing the viewer, from [x, y] points. flat is how much of the front stays level
+    m.gem = (pts, col, { h = 0.3, thick = 0.12, flat = 0, side = col, mid = [0, 0] } = {}) => {
+      const c = each(col),
+        s = each(side),
+        ring = (z, k) => pts.map(([x, y]) => [mid[0] + (x - mid[0]) * k, mid[1] + (y - mid[1]) * k, z]),
+        rim = ring(thick, 1),
+        back = ring(-thick, 1),
+        top = ring(thick + h, flat);
+      pts.forEach((_, i) => {
+        const j = (i + 1) % pts.length;
+        quad(back[i], back[j], rim[j], rim[i], s(i));
+        if (flat) {
+          quad(rim[i], rim[j], top[j], top[i], c(i));
+          tri(top[i], top[j], [...mid, thick + h], c(-1), 0);
+        } else tri(rim[i], rim[j], [...mid, thick + h], c(i));
+      });
+    };
+    return m;
+  }
+
+  let big, ink;
+  // Draws a model into a square canvas. zoom is the share of the canvas that one unit covers.
+  // up and over move the camera, so a model can be centred
+  function draw(
+    canvas,
+    tris,
+    { yaw = 0, pitch = 0.2, zoom = 0.3, up = 0, over = 0, outline = 0, bright = 1 } = {},
+  ) {
+    const size = canvas.width,
+      S = size * 2, // drawn at twice the size, then shrunk, to smooth the edges
+      depth = new Float32Array(S * S).fill(-1e9),
+      img = new ImageData(S, S),
+      px = img.data,
+      px32 = new Uint32Array(px.buffer),
+      [c, s, C, D] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)],
+      solid = [],
+      glass = [];
+    for (const { p, col, tint } of tris) {
+      const v = p.map(([x, y, z]) => {
+        const X = x * c - z * s - over,
+          far = x * s + z * c,
+          Y = (y - up) * C - far * D,
+          Z = (y - up) * D + far * C,
+          k = (S * zoom * 7) / (7 - Z);
+        return [X, Y, Z, S / 2 + X * k, S / 2 - Y * k];
+      });
+      const n = cross(minus(v[1], v[0]), minus(v[2], v[0])),
+        l = Math.hypot(...n);
+      if (l < 1e-7) continue;
+      const f = n[2] < 0 ? -1 / l : 1 / l,
+        [nx, ny, nz] = n.map((q) => q * f),
+        lit = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]),
+        see = col[3] < 1,
+        k = (see ? 0.86 + 0.16 * lit : 0.57 + 0.55 * lit + 0.12 * ny + tint) * bright,
+        rim = Math.pow(1 - nz, 3) * 26;
+      (see ? glass : solid).push({
+        v,
+        r: Math.min(255, col[0] * k + rim * 0.7),
+        g: Math.min(255, col[1] * k + rim * 0.8),
+        b: Math.min(255, col[2] * (k * 0.93 + 0.07) + rim),
+        a: col[3],
+        z: v[0][2] + v[1][2] + v[2][2],
+      });
+    }
+    glass.sort((a, b) => a.z - b.z);
+    for (const t of solid.concat(glass)) {
+      const [A, B, E] = t.v,
+        area = (B[3] - A[3]) * (E[4] - A[4]) - (B[4] - A[4]) * (E[3] - A[3]);
+      if (Math.abs(area) < 1e-6) continue;
+      const full = (255 << 24) | (t.b << 16) | (t.g << 8) | t.r,
+        y1 = Math.min(S - 1, Math.ceil(Math.max(A[4], B[4], E[4]))),
+        // how each corner's weight changes along a row
+        ux = -(E[4] - B[4]) / area,
+        vx = -(A[4] - E[4]) / area,
+        wx = -ux - vx,
+        dz = ux * A[2] + vx * B[2] + wx * E[2];
+      for (let y = Math.max(0, Math.floor(Math.min(A[4], B[4], E[4]))); y <= y1; y++) {
+        const Y = y + 0.5,
+          u = ((B[3] - 0.5) * (E[4] - Y) - (B[4] - Y) * (E[3] - 0.5)) / area,
+          v = ((E[3] - 0.5) * (A[4] - Y) - (E[4] - Y) * (A[3] - 0.5)) / area;
+        let lo = 0,
+          hi = S - 1;
+        for (const [q, d] of [
+          [u, ux],
+          [v, vx],
+          [1 - u - v, wx],
+        ])
+          if (d > 0) lo = Math.max(lo, Math.ceil(-q / d));
+          else if (d < 0) hi = Math.min(hi, Math.floor(-q / d));
+          else if (q < 0) hi = -1;
+        let z = u * A[2] + v * B[2] + (1 - u - v) * E[2] + dz * lo;
+        for (let x = lo, i = y * S + lo; x <= hi; x++, i++, z += dz) {
+          if (z <= depth[i]) continue;
+          if (t.a === 1) {
+            depth[i] = z;
+            px32[i] = full;
+            continue;
+          }
+          const j = i * 4,
+            under = (px[j + 3] / 255) * (1 - t.a),
+            sum = t.a + under;
+          px[j] = (t.r * t.a + px[j] * under) / sum;
+          px[j + 1] = (t.g * t.a + px[j + 1] * under) / sum;
+          px[j + 2] = (t.b * t.a + px[j + 2] * under) / sum;
+          px[j + 3] = sum * 255;
+        }
+      }
+    }
+    big ??= document.createElement('canvas');
+    big.width = big.height = S;
+    big.getContext('2d').putImageData(img, 0, 0);
+    const g = canvas.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    if (outline) {
+      // a dark edge keeps small sprites readable on busy grass
+      ink ??= document.createElement('canvas');
+      ink.width = ink.height = size;
+      const q = ink.getContext('2d');
+      q.drawImage(big, 0, 0, size, size);
+      q.globalCompositeOperation = 'source-in';
+      q.fillStyle = INK;
+      q.fillRect(0, 0, size, size);
+      for (let i = 0; i < 12; i++)
+        g.drawImage(ink, Math.cos(i * 0.5236) * outline, Math.sin(i * 0.5236) * outline);
+    }
+    g.drawImage(big, 0, 0, size, size);
+  }
+
+  // Draws a model to a new canvas, with an outline that suits its size
+  function bake(size, tris, view = {}) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    draw(canvas, tris, { outline: size / 72, ...view });
+    return canvas;
+  }
+  // Work that can wait: done in short bursts, so the title screen appears at once and never stutters
+  const jobs = [];
+  function run() {
+    const stop = performance.now() + 8;
+    while (jobs.length && performance.now() < stop) jobs.shift()();
+    if (jobs.length) setTimeout(run);
+  }
+  function later(job) {
+    jobs.push(job);
+    if (jobs.length === 1) setTimeout(run);
+  }
+  return { builder, bake, later };
+})();

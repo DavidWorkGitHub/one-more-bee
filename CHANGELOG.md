@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8
+
+**New look**
+
+- Every creature is now a low-poly 3D model. Your bees have big eyes and little red boots, and the enemies are long, sharp and faceted.
+- All 31 icons are redrawn to match, along with the portraits of Marigold, Thistle and Clover.
+- The giant hornet and Vespera have their own models. They used to be larger copies of the wasp.
+- A cracked beetle now opens its shell, so it is easier to see when it can be hurt.
+
+**Under the hood**
+
+- A small 3D renderer in `js/lowpoly.js` builds each model from simple shapes and draws it once. The game still has no dependencies and loads no image files while you play.
+- Enemies and icons are drawn in the background after the title screen appears.
+
+Nothing about the balance has changed.
+
 ## 1.7
 
 **New**

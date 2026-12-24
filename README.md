@@ -83,7 +83,10 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Boss attacks |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
-| [`js/art.js`](js/art.js) | Draws the bees, wasps, flowers, trees, hive and backgrounds |
+| [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
+| [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
+| [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
+| [`js/art.js`](js/art.js) | Draws the flowers, trees, hive and backgrounds, and prepares the creatures |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
 | [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |
@@ -94,7 +97,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
 | [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |
 
-- **Graphics:** sprites and backgrounds are painted once to off-screen canvases, so each frame mostly copies finished images.
+- **Graphics:** the creatures and icons are 3D models built from balls, tubes and plates. A renderer of about 250 lines handles perspective, depth, lighting and see-through wings. Each model is drawn once to an off-screen canvas, so each frame mostly copies finished images.
 - **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
 

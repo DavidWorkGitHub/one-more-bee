@@ -1,4 +1,4 @@
-// Everything drawn in code: bees, wasps, flowers, trees, the hive and both backgrounds.
+// Everything drawn in code: flowers, trees, the hive, both backgrounds and the creatures' sprites.
 
 const cv = $('cv'),
   g = cv.getContext('2d'),
@@ -130,254 +130,27 @@ for (const k in KIND)
     x.scale(1.15, 1.15);
     blossom(x, k);
   });
-const wings = (x, a, b, cx, cy, l, w, f) => {
-  x.save();
-  x.translate(cx, cy);
-  x.rotate(a);
-  x.fillStyle = lin(x, 0, 0, 0, -l, 'rgba(150,215,235,.75)', 'rgba(255,255,255,.95)');
-  x.beginPath();
-  x.ellipse(0, -l * 0.5, w, l * 0.5, 0, 0, TAU);
-  x.fill();
-  x.strokeStyle = 'rgba(60,120,140,.45)';
-  x.lineWidth = 1.2;
-  x.beginPath();
-  x.moveTo(0, 0);
-  x.lineTo(0, -l * 0.85);
-  x.moveTo(0, -l * 0.35);
-  x.lineTo(w * 0.5, -l * 0.7);
-  x.stroke();
-  x.restore();
+// Creatures are low-poly models from models.js, drawn once per wing beat and then copied
+const frames = (size, view, list) =>
+  list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
+const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
+const beeS = frames(120, { yaw: 0.5, zoom: 0.3, up: 0.1, bright: 1.18, outline: 1.2 }, flaps(MODELS.swarm));
+// Enemies are drawn in the background after the page opens, or straight away if one turns up first
+const lazy = (make) => {
+  let made;
+  const get = () => (made ??= make());
+  lowpoly.later(get);
+  return get;
 };
-const beeS = [-0.75, -0.2, 0.3].map((f) =>
-  mk(96, (x) => {
-    wings(x, f - 0.35, 0, 46, 44, 40, 11);
-    const b = pth(
-      x,
-      'M8 58Q14 36 44 37Q66 38 66 57Q66 76 42 77Q16 76 8 58Z',
-      rad(x, 38, 56, 34, '#ffe88a', '#ffb91f', '#d67900'),
-    );
-    x.save();
-    x.clip(b);
-    x.fillStyle = '#43200a';
-    for (const q of [20, 36, 52]) {
-      x.beginPath();
-      x.moveTo(q, 30);
-      x.quadraticCurveTo(q + 10, 56, q, 84);
-      x.lineTo(q + 9, 84);
-      x.quadraticCurveTo(q + 19, 56, q + 9, 30);
-      x.fill();
-    }
-    ell(x, 38, 82, 34, 13, 'rgba(130,50,0,.28)');
-    x.restore();
-    x.strokeStyle = '#ffdf7a';
-    x.lineWidth = 2;
-    for (let i = 0; i < 7; i++) {
-      x.beginPath();
-      x.moveTo(62 + (i % 2) * 3, 42 + i * 5);
-      x.lineTo(57, 40 + i * 5);
-      x.stroke();
-    }
-    ell(x, 72, 56, 13, 13.5, rad(x, 72, 56, 14, '#7a4314', '#3a1a06'));
-    ell(x, 76, 52, 4.8, 5.4, '#fff');
-    ell(x, 77.5, 52.5, 2.6, 3.2, '#1a0800');
-    ell(x, 78, 51, 1, 1, '#fff');
-    ell(x, 70, 61, 3, 2, 'rgba(255,120,110,.75)');
-    pth(x, 'M71 43Q72 32 80 31M77 45Q82 38 88 39', 0, '#3a1a06', 2.4);
-    wings(x, f + 0.2, 0, 54, 44, 42, 12);
-  }),
-);
-function waspDraw(x, f, big) {
-  wings(x, f - 0.7, 0, 52, 46, 52, 10);
-  pth(x, 'M58 66Q54 82 46 88M64 66Q66 80 60 90M70 64Q78 76 76 88', 0, '#1f0c06', 3);
-  const b = pth(
-    x,
-    'M1 78Q14 40 44 46Q58 50 54 60Q40 76 1 78Z',
-    rad(x, 34, 56, 38, '#ffc04a', '#ff7a1a', '#b83a06'),
-  );
-  x.save();
-  x.clip(b);
-  x.fillStyle = '#1f0c06';
-  for (const q of [12, 24, 36, 48]) {
-    x.beginPath();
-    x.moveTo(q, 36);
-    x.quadraticCurveTo(q + 9, 60, q - 2, 84);
-    x.lineTo(q + 4, 84);
-    x.quadraticCurveTo(q + 15, 60, q + 6, 36);
-    x.fill();
-  }
-  x.restore();
-  ell(x, 62, 56, 13, 12, rad(x, 62, 56, 14, '#7a2f10', '#260d05'));
-  pth(x, 'M70 44Q88 34 100 50L103 64Q92 74 74 68Q68 54 70 44Z', rad(x, 86, 54, 20, '#ffb03a', '#e2610f'));
-  pth(x, 'M82 44L99 53L86 59Z', '#1f0c06');
-  ell(x, 91, 53, 3.2, 2.6, '#ff3a24');
-  pth(x, 'M96 66L106 70L100 60M90 69L98 77L97 66', '#1f0c06');
-  pth(x, 'M80 42Q84 26 98 24M88 43Q96 32 108 34', 0, '#1f0c06', 2.6);
-  wings(x, f, 0, 60, 46, 54, 11);
-  if (big) {
-    pth(
-      x,
-      'M68 42L64 16L77 27L84 8L92 26L105 17L100 44Q84 36 68 42Z',
-      lin(x, 64, 8, 100, 44, '#fff0a0', '#e08a00'),
-    );
-    ell(x, 84, 30, 3.5, 3.5, '#e03a2a');
-  }
-}
-function beetleDraw(x, f, armour) {
-  pth(x, `M30 80L${22 + f} 96M50 84L${50 - f} 99M70 80L${78 + f} 95`, 0, '#0a2a30', 5);
-  const shell = pth(
-    x,
-    'M8 72Q8 34 48 32Q84 32 88 70Q70 86 44 86Q16 86 8 72Z',
-    armour
-      ? rad(x, 48, 58, 44, '#b8fff0', '#25a596', '#0a4650')
-      : rad(x, 48, 58, 44, '#ffd9c9', '#e08a86', '#8a3a56'),
-  );
-  x.save();
-  x.clip(shell);
-  if (armour) {
-    x.strokeStyle = '#07343c';
-    x.lineWidth = 2.5;
-    x.beginPath();
-    x.moveTo(4, 62);
-    x.quadraticCurveTo(46, 48, 90, 58);
-    x.stroke();
-    for (const [a, b, r] of [
-      [28, 48, 6],
-      [52, 42, 5],
-      [66, 54, 5.5],
-      [38, 70, 6],
-      [62, 74, 5],
-    ])
-      ell(x, a, b, r, r * 0.8, 'rgba(6,50,60,.65)');
-    ell(x, 40, 40, 20, 5, 'rgba(255,255,255,.55)', -0.15);
-  } else {
-    x.strokeStyle = 'rgba(110,30,60,.5)';
-    x.lineWidth = 2.5;
-    for (const k of [26, 42, 58, 72]) {
-      x.beginPath();
-      x.moveTo(k, 28);
-      x.quadraticCurveTo(k + 7, 58, k, 90);
-      x.stroke();
-    }
-  }
-  x.restore();
-  if (!armour) {
-    pth(x, 'M10 58Q10 30 34 24L42 42L28 48L30 60Z', rad(x, 26, 40, 22, '#b8fff0', '#25a596', '#0a4650'));
-    pth(x, 'M56 30L66 22Q80 28 86 46L70 50L66 38Z', rad(x, 70, 36, 18, '#b8fff0', '#25a596', '#0a4650'));
-  }
-  ell(x, 90, 70, 14, 13, rad(x, 90, 70, 15, '#3d6a78', '#0a2a30'));
-  pth(x, 'M92 60Q106 54 104 34Q116 52 102 68Z', lin(x, 92, 60, 108, 40, '#0a2a30', '#5fd6c4'));
-  pth(x, 'M88 62L103 68L91 73Z', '#ffe27a');
-  ell(x, 95, 68, 2.6, 2.4, '#b3201a');
-}
-function flyDraw(x, f) {
-  wings(x, f - 0.55, 0, 66, 50, 58, 8);
-  wings(x, f - 1.05, 0, 60, 52, 50, 8);
-  for (let i = 0; i < 6; i++) {
-    const X = 8 + i * 9.5;
-    ell(x, X, 60 - i * 0.7, 6.4, 4 + i * 0.4, rad(x, X, 58, 7, '#f3c4ff', '#b03fe0', '#5a1a8a'));
-  }
-  pth(x, 'M60 66L56 80M68 68L68 82M75 66L80 79', 0, '#3a0f5a', 3);
-  ell(x, 68, 56, 13, 11, rad(x, 68, 56, 14, '#f7d0ff', '#a838dc', '#4a1478'));
-  wings(x, f + 0.05, 0, 72, 48, 58, 8);
-  ell(x, 88, 57, 11, 10, rad(x, 88, 57, 12, '#c070f0', '#4a1478'));
-  ell(x, 92, 53, 8, 8.5, rad(x, 92, 53, 9, '#ffb0a0', '#e0301f', '#7a0a10'));
-  ell(x, 95, 50, 2.2, 2.4, '#fff');
-}
-function weaverDraw(x, f) {
-  // far legs, body, then near legs
-  const leg = (sx, k, y, col) =>
-    pth(
-      x,
-      `M${sx} 62Q${sx + k * 0.55} ${y - 26 + f} ${sx + k} ${y}L${sx + k * 1.22} ${y + 26 - f}`,
-      0,
-      col,
-      5,
-    );
-  for (const [s, k, y] of [
-    [54, -34, 42],
-    [58, -20, 36],
-    [66, 18, 36],
-    [70, 32, 42],
-  ])
-    leg(s, k, y, '#2a1238');
-  const b = pth(
-    x,
-    'M4 56Q6 24 36 24Q62 26 62 56Q60 84 34 84Q8 84 4 56Z',
-    rad(x, 34, 54, 34, '#a06ad0', '#5b2a86', '#220c38'),
-  );
-  x.save();
-  x.clip(b);
-  x.fillStyle = '#ffcf57';
-  for (const [X, Y, r] of [
-    [33, 38, 8],
-    [33, 55, 11],
-    [33, 72, 7],
-  ]) {
-    x.beginPath();
-    x.moveTo(X, Y - r);
-    x.lineTo(X + r * 0.8, Y);
-    x.lineTo(X, Y + r);
-    x.lineTo(X - r * 0.8, Y);
-    x.fill();
-  }
-  ell(x, 22, 36, 12, 6, 'rgba(255,255,255,.3)', -0.6);
-  x.restore();
-  ell(x, 72, 60, 19, 17, rad(x, 72, 60, 20, '#8a55ba', '#4a2070', '#1c0a30'));
-  for (const [X, Y, r] of [
-    [80, 54, 5.5],
-    [87, 57, 4.5],
-    [76, 47, 3],
-    [84, 47, 3],
-  ]) {
-    ell(x, X, Y, r, r, '#ff5440');
-    ell(x, X + r * 0.3, Y - r * 0.3, r * 0.35, r * 0.35, '#fff');
-  }
-  pth(x, 'M82 70Q86 80 81 86Q79 78 76 73ZM89 68Q95 77 91 84Q88 77 84 72Z', '#fff3cf');
-  for (const [s, k, y] of [
-    [52, -42, 58],
-    [58, -24, 52],
-    [70, 22, 52],
-    [76, 34, 56],
-  ])
-    leg(s, k, y, '#5b2a86');
-}
-const weaverS = [-3, 3].map((f) =>
-  mk(336, (x) => {
-    x.scale(2.6, 2.6);
-    x.translate(5, 18);
-    weaverDraw(x, f);
-  }),
-);
-const beetleS = [true, false].map((a) =>
-    [-3, 3].map((f) =>
-      mk(224, (x) => {
-        x.scale(1.85, 1.85);
-        x.translate(2, 6);
-        beetleDraw(x, f, a);
-      }),
-    ),
+const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp))),
+  flyS = lazy(() => frames(208, { zoom: 0.27 }, flaps(MODELS.dragonfly))),
+  // two steps each, for the whole shell and the cracked one
+  [beetleS, crackedS] = [false, true].map((cracked) =>
+    lazy(() => frames(208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(cracked, -1), MODELS.beetle(cracked, 1)])),
   ),
-  flyS = [-0.5, 0.35].map((f) =>
-    mk(224, (x) => {
-      x.scale(1.85, 1.85);
-      x.translate(6, 12);
-      flyDraw(x, f);
-    }),
-  );
-const waspS = [-0.9, 0.1].map((f) =>
-    mk(224, (x) => {
-      x.translate(8, 20);
-      x.scale(1.8, 1.8);
-      waspDraw(x, f);
-    }),
-  ),
-  queenS = [-0.9, 0.1].map((f) =>
-    mk(336, (x) => {
-      x.translate(14, 34);
-      x.scale(2.65, 2.65);
-      waspDraw(x, f, 1);
-    }),
-  );
+  hornetS = lazy(() => frames(380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet))),
+  weaverS = lazy(() => frames(400, { zoom: 0.226, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)])),
+  queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)));
 const wet = (x, y) => pond && Math.hypot(pond.x - x, (pond.y - y) * 1.25) < pond.r + 16;
 const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function mush(c, x, y, s, A, B) {

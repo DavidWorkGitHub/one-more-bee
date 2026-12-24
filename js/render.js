@@ -76,7 +76,7 @@ function draw(now) {
         r = 0.7 + (i % 5) * 0.42,
         x = spot.x + Math.cos(a) * s * r * 1.25,
         y = spot.y + Math.sin(a * 1.3 + i) * s * r * 0.5;
-      spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 26 + (i % 4) * 6, Math.sin(a) > 0);
+      spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 32 + (i % 4) * 7, Math.sin(a) > 0);
     }
     return;
   }
@@ -178,12 +178,12 @@ function draw(now) {
   for (const m of G.mo)
     ell(g, m.x, m.y, 1.5 + 2.5 * m.l, 1.5 + 2.5 * m.l, m.c === 'bell' ? '#c4f4ff' : '#ffe14f');
   ell(g, G.x + 6, G.y + 26, (G.rad || 20) * 1.05, (G.rad || 20) * 0.5, 'rgba(5,35,25,.24)');
-  const z = G.bs.length > 120 ? 26 : G.bs.length > 40 ? 31 : 37;
+  const z = G.bs.length > 120 ? 30 : G.bs.length > 40 ? 36 : 43;
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
   if (u('orbit') && G.rad)
     for (const q of guards(G.rad)) {
       g.drawImage(glow, q.x - 30, q.y - 30, 60, 60);
-      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 44, q.y > G.y);
+      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 52, q.y > G.y);
     }
   for (const w of G.ws) {
     if (w.born > 0) {
@@ -204,13 +204,13 @@ function draw(now) {
       g.stroke();
     }
     const beetle = w.k === 'beetle',
-      set = beetle ? beetleS[w.arm ? 0 : 1] : w.k === 'fly' ? flyS : waspS;
+      set = (beetle ? (w.arm ? beetleS : crackedS) : w.k === 'fly' ? flyS : waspS)();
     ell(g, w.x + 4, w.y + (beetle ? 30 : 28), beetle ? 30 : 20, beetle ? 9 : 6, 'rgba(5,30,25,.26)');
     spr(
-      set[Math.floor(now / (beetle ? 140 : 40) + w.w) % 2],
+      set[Math.floor(now / (beetle ? 140 : 40) + w.w) % set.length],
       w.x,
-      w.y,
-      beetle ? 86 : w.k === 'fly' ? 84 : 74,
+      beetle || w.k === 'fly' ? w.y : w.y - 8,
+      beetle ? 98 : w.k === 'fly' ? 104 : 96,
       w.f,
     );
     if (w.pz > 0) toxic(w, t, 20);
@@ -223,13 +223,14 @@ function draw(now) {
   }
   if (b) {
     const hop = b.st === 'leap' ? Math.sin((1 - Math.max(0, b.t) / 0.4) * Math.PI) * 90 : 0,
-      weaver = b.kind === 'weaver';
+      weaver = b.kind === 'weaver',
+      set = (b.q ? queenS : weaver ? weaverS : hornetS)();
     ell(g, b.x + 8, b.y + 58, 58 - hop * 0.2, 16, 'rgba(5,30,25,.32)');
     spr(
-      (b.q ? queenS : weaver ? weaverS : waspS)[Math.floor(now / (weaver ? 160 : 40)) % 2],
+      set[Math.floor(now / (weaver ? 160 : 40)) % set.length],
       b.x + (b.st === 'aim' && !still.matches ? rnd(3, -3) : 0),
-      b.y - 8 - hop,
-      b.q ? 210 : weaver ? 220 : 176,
+      b.y - (weaver ? 8 : 26) - hop,
+      b.q ? 266 : weaver ? 244 : 234,
       b.f,
     );
   }
