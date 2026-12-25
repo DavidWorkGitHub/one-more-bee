@@ -266,7 +266,7 @@ function openGift() {
   if (!giftWaiting()) return;
   const skins = ['trail.lights', 'coat.candy', 'hat.antlers'],
     fresh = skins.filter((id) => !M.own.includes(id)),
-    k = Object.keys(CRATES).find((c) => inside(c).length);
+    k = Object.keys(CRATES).find((c) => inside(c).length && !sealed(c));
   // Everything is saved first, so closing the page can't lose it
   M.gift = CHRISTMAS;
   M.own.push(...fresh);

@@ -68,6 +68,37 @@ const BUGS = {
     model: (flap) => MODELS.vespera(flap),
     view: { zoom: 0.21, up: 0.34 },
   },
+  moth: {
+    name: 'Frost moth',
+    where: 'Frozen north',
+    about: 'Looks for a light to fly around. There is no light up here, so it flies around you.',
+    tip: 'The cold air it leaves behind slows you down. Fly around it, or dash through to blow it away.',
+    col: '#a9d8f5',
+    north: true,
+    model: (flap) => MODELS.moth(flap),
+    view: { zoom: 0.235, up: 0.4 },
+  },
+  roller: {
+    name: 'Snowball beetle',
+    where: 'Frozen north',
+    about: 'Started with a tiny snowball. Got carried away.',
+    tip: 'A blue stripe shows where it will roll. Step aside and dash into the snowball to smash it, then dash again.',
+    col: '#9db4f0',
+    north: true,
+    model: (_, now) => MODELS.roller(Math.floor(now / 3200) % 2 === 0, now / 420),
+    view: { zoom: 0.225, up: 0.12 },
+  },
+  rime: {
+    name: 'Rime',
+    where: 'Day 15 boss',
+    about: 'Has kept the north frozen for a hundred years, and complains about the heating every single day.',
+    tip: 'Leave the circles before the icicles land. When the gale blows, dash through the shards and hit back.',
+    col: '#8fd0f5',
+    boss: true,
+    north: true,
+    model: (flap) => MODELS.rime(flap),
+    view: { zoom: 0.19, up: 0.46 },
+  },
 };
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
@@ -78,7 +109,8 @@ function meet(k, beaten = 0) {
     if (G) (G.news ??= []).push(BUGS[k].name);
   }
   M.bugs[k] += beaten;
-  if (Object.keys(BUGS).every(met)) earn('book');
+  // the ones in the north are extra
+  if (Object.keys(BUGS).every((b) => met(b) || BUGS[b].north)) earn('book');
 }
 // Saves from before the book existed: fill in what the player must have seen already
 function checkBugs() {

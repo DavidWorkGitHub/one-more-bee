@@ -88,9 +88,15 @@ function leaf(c, x, y, a, l, w, A, B) {
 }
 const FS = {};
 for (const k in KIND)
-  loading.add(() => {
-    FS[k] = SCENERY.flower(KIND[k]);
-  });
+  if (BIOME.at(-1).fl.includes(k)) {
+    // the north is a long way off, so its flowers can wait until the game is open
+    let made;
+    Object.defineProperty(FS, k, { get: () => (made ??= SCENERY.flower(KIND[k])) });
+    loading.after(() => FS[k]);
+  } else
+    loading.add(() => {
+      FS[k] = SCENERY.flower(KIND[k]);
+    });
 // Creatures are low-poly models from models.js, drawn once per wing beat and then copied
 const frames = (size, view, list) =>
   list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
@@ -122,6 +128,19 @@ const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp
   ),
   hornetS = lazy(() => frames(380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet))),
   weaverS = lazy(() => frames(400, { zoom: 0.212, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)])),
+  mothS = lazy(() => frames(220, { zoom: 0.25, up: 0.42 }, flaps(MODELS.moth))),
+  // the snowball turns a little in each picture
+  rollerS = lazy(() =>
+    frames(
+      220,
+      { zoom: 0.25, up: 0.14, over: 0.1, pitch: 0.16 },
+      [0, 0.35, 0.7, 1.05].map((a) => MODELS.roller(true, a)),
+    ),
+  ),
+  looseS = lazy(() =>
+    frames(208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]),
+  ),
+  rimeS = lazy(() => frames(420, { zoom: 0.21, up: 0.5 }, flaps(MODELS.rime))),
   queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)));
 
 // ==== Maps ====
@@ -158,15 +177,24 @@ const LOOK = {
     bud: ['#a8e8e0', '#c9b6ff'],
     own: ['crystals', 'mushroom.night'],
   },
+  11: {
+    trees: ['snow:pine.deep', 'snow:pine.green', 'snow:pine.night'],
+    bush: 'snow:bush.deep',
+    rock: 'snow:rock',
+    bud: ['#ffffff', '#9fd4ff'],
+    own: ['snowman', 'igloo', 'ice', 'snow:fence.wood', 'snow:log'],
+  },
 };
 const FRONDS = {
   1: ['#2f8a45', '#0f4a32'],
   4: ['#7f9a34', '#3f5a22'],
   6: ['#a8502a', '#4a1f16'],
   9: ['#1f5f6c', '#0a2040'],
+  11: ['#dcecf5', '#7fa9c6'],
 };
 
-function pondAt(c, x, y, r, n) {
+// n makes it a night pond, and frozen covers it with cracked ice
+function pondAt(c, x, y, r, n, frozen) {
   const { ring, tri, mix, rgb } = SCENERY,
     q = seeded(91),
     edge = ring(16, 1).map(([a, b]) => {
@@ -174,15 +202,19 @@ function pondAt(c, x, y, r, n) {
       return [a * k, b * k * 0.8];
     }),
     at = (k) => edge.map(([a, b]) => [x + a * r * k, y + b * r * k]),
-    water = rgb(n ? '#2f5f9a' : '#4fb8d4'),
-    deep = rgb(n ? '#1b3a72' : '#2f94ba'),
-    light = rgb(n ? '#6fa6d0' : '#a5e6ee'),
+    water = rgb(frozen ? '#b5def0' : n ? '#2f5f9a' : '#4fb8d4'),
+    deep = rgb(frozen ? '#8cc4e2' : n ? '#1b3a72' : '#2f94ba'),
+    light = rgb(frozen ? '#f0fbff' : n ? '#6fa6d0' : '#a5e6ee'),
     [bank, shore, w1, w2] = [at(1.13), at(1.04), at(0.98), at(0.58)];
   edge.forEach((_, i) => {
     const j = (i + 1) % edge.length,
       k = q();
-    tri(c, [[x, y], bank[i], bank[j]], mix(rgb(n ? '#4d6488' : '#d8c690'), [0, 0, 0], k * 0.12));
-    tri(c, [[x, y], shore[i], shore[j]], rgb(n ? '#7f97b8' : '#efe0b0'));
+    tri(
+      c,
+      [[x, y], bank[i], bank[j]],
+      mix(rgb(frozen ? '#c3d9e8' : n ? '#4d6488' : '#d8c690'), [0, 0, 0], k * 0.12),
+    );
+    tri(c, [[x, y], shore[i], shore[j]], rgb(frozen ? '#ffffff' : n ? '#7f97b8' : '#efe0b0'));
   });
   edge.forEach((_, i) => {
     const j = (i + 1) % edge.length;
@@ -190,6 +222,32 @@ function pondAt(c, x, y, r, n) {
     tri(c, [w1[j], w2[j], w2[i]], mix(water, deep, q() * 0.5));
     tri(c, [w2[i], w2[j], [x, y]], mix(deep, water, q() * 0.55));
   });
+  if (frozen) {
+    // cracks, and the marks of somebody's skates
+    c.strokeStyle = 'rgba(255,255,255,.9)';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (const [a, d, b, e] of [
+      [2.6, 0.2, 3.4, 0.8],
+      [3.4, 0.45, 2.9, 0.86],
+      [4.4, 0.1, 4.7, 0.7],
+      [4.62, 0.4, 5.2, 0.72],
+    ]) {
+      c.moveTo(x + Math.cos(a) * r * d, y + Math.sin(a) * r * d * 0.8);
+      c.lineTo(x + Math.cos(b) * r * e, y + Math.sin(b) * r * e * 0.8);
+    }
+    c.stroke();
+    c.strokeStyle = 'rgba(90,140,180,.5)';
+    c.lineWidth = 1.5;
+    for (const q of [0, 5]) {
+      c.beginPath();
+      c.ellipse(x - r * 0.3, y - r * 0.05, r * 0.36 + q, r * 0.2 + q * 0.8, 0.3, 0.4, 5.4);
+      c.stroke();
+    }
+    SCENERY.put(c, 'ice', x - r * 0.86, y - r * 0.42, 24);
+    SCENERY.put(c, 'snow:rock', x - r * 1.02, y + r * 0.34, 20);
+    return;
+  }
   for (const [a, d, s] of [
     [2.7, 0.62, 25],
     [3.6, 0.36, 19],
@@ -223,7 +281,12 @@ function field(c) {
     q = seeded(k * 977 + 3),
     [g0, g1, g2] = b.g.map(rgb),
     hi = rgb(b.hi),
-    way = { 1: ['#dcc584', '#cdb16c'], 6: ['#d39a5c', '#bf8447'], 9: ['#54789f', '#456690'] }[k];
+    way = {
+      1: ['#dcc584', '#cdb16c'],
+      6: ['#d39a5c', '#bf8447'],
+      9: ['#54789f', '#456690'],
+      11: ['#c4d9e8', '#b0cadc'],
+    }[k];
   // a worn path winds across the map, away from the middle where the day starts
   const bend = (x) =>
       WH * (0.24 + 0.62 / (1 + Math.exp((x / WW - 0.42) * 9)) + 0.035 * Math.sin((x / WW) * 14 + k)),
@@ -270,12 +333,12 @@ function field(c) {
     put(c, name, x, y, unit, opt);
     solid.push({ x, y: y - unit * 0.25, r: unit * r + 26 });
   };
-  if (k === 1 || n) {
+  if (k === 1 || n || k === 11) {
     const r = Math.min(150, WW * 0.28),
       x = WW * 0.93,
       y = WH * 0.8;
     solid.push({ x, y, r: r + 26 });
-    pondAt(c, x, y, r, n);
+    pondAt(c, x, y, r, n, k === 11);
   }
 
   // grass in even rows, each one offset from the last
@@ -334,6 +397,12 @@ function field(c) {
         y = 96 + q() * (WH - 96);
       frond(c, x, y, q() * 6, 12 + q() * 5, 4.5, ['#ffb04a', '#e85a2a', '#c9361f'][i % 3], '#7a2a14');
     }
+  } else if (k === 11) {
+    const s = WW < 600 ? 0.8 : 1;
+    place('igloo', WW * 0.1, WH * 0.86, 46 * s, 1.35);
+    place('snowman', WW * 0.06, WH * 0.45, 30 * s, 1.1);
+    place('ice', WW * 0.93, WH * 0.36, 30);
+    place('snow:log', WW * 0.6, WH * 0.95, 30, 1.4);
   } else {
     for (const [name, x, y, u] of [
       ['crystals', 0.07, 0.86, 32],

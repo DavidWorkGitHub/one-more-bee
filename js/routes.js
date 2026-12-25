@@ -10,7 +10,7 @@ const ROUTES = {
 const ROUTE_TARGET = { golden: 1.15, old: 1.15, garden: 1.3 };
 
 function pickWeather() {
-  const k = Object.keys(WX).slice(1);
+  const k = inNorth() ? ['snow', 'wind', 'mist'] : ['rain', 'wind', 'mist', 'heat'];
   return !dare('storm') && Math.random() < 0.4 ? 'clear' : k[Math.floor(rnd(k.length))];
 }
 function offerRoutes() {

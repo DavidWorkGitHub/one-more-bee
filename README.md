@@ -33,17 +33,17 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **27 upgrades** and 4 builds to combine during a run, from sharper stingers to a nursery that hatches bees as you gather
 - **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
 - **A choice of route each day:** a safe meadow, a wasp nest with a second upgrade, or a harder garden that pays royal jelly
-- **3 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, and dragonflies that dart in a line
+- **5 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, dragonflies that dart in a line, and two more that live in the snow
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
-- **4 areas** with their own flowers, scenery and music, and 3 bosses: the giant hornet, the web-spinning Weaver and the Hornet Queen
+- **5 areas** with their own flowers, scenery and music, and 4 bosses: the giant hornet, the web-spinning Weaver, the Hornet Queen and Rime the Frost Moth
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
-- **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
-- **17 achievements** that pay royal jelly
+- **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, see how far you can get
+- **18 achievements** that pay royal jelly
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
-- **5 crates with 85 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
+- **6 crates with 100 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
 - **10 challenge skins,** and 7 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 - **Christmas,** every December: snow, lights, sleigh bells and one free present
@@ -63,6 +63,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 ![The title screen at Christmas, with snow, lights and a present](docs/christmas.png)
 
 ![The bug book, open at the giant hornet](docs/bugbook.png)
+
+![The Frozen north, with a frost moth and a beetle rolling a snowball](docs/north.png)
 
 ![The Weaver, a giant spider, about to leap](docs/weaver.png)
 
@@ -106,7 +108,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/outfits.js`](js/outfits.js) | Hats, glasses, wings, colours and trails, with their prices and rarities |
-| [`js/crate-items.js`](js/crate-items.js) | The five crates, and every skin that comes from a crate or a challenge |
+| [`js/crate-items.js`](js/crate-items.js) | The six crates, and every skin that comes from a crate or a challenge |
 | [`js/crates.js`](js/crates.js) | Finding and opening crates, and the chances |
 | [`js/opening.js`](js/opening.js) | The full-screen opening for crates and presents |
 | [`js/quests.js`](js/quests.js) | The challenge skins and their riddles |

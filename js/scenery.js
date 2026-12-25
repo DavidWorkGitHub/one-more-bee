@@ -333,6 +333,114 @@ const SCENERY = (() => {
         '#ffc021',
       );
   }
+  // ==== The Frozen north ====
+  function snowman(m) {
+    const snow = two('#ffffff', '#e6f1f8');
+    m.at({ y: 0.55 }, () => m.ball(0.68, 0.6, 0.68, 8, 6, snow));
+    m.at({ y: 1.38 }, () => m.ball(0.5, 0.46, 0.5, 8, 6, snow));
+    m.at({ y: 2.02 }, () => {
+      m.ball(0.37, 0.35, 0.37, 8, 6, snow);
+      both((s) => m.at({ x: s * 0.13, y: 0.08, z: 0.33 }, () => m.ball(0.05, 0.06, 0.04, 5, 3, DARK)));
+      m.tube(
+        [
+          [0, 0, 0.33],
+          [0.06, -0.03, 0.78],
+        ],
+        [0.08, 0.005],
+        5,
+        '#f58a2c',
+      );
+    });
+    for (const y of [1.25, 1.5]) m.at({ y, z: 0.47 }, () => m.ball(0.055, 0.055, 0.04, 5, 3, DARK));
+    m.at({ y: 1.74 }, () =>
+      m.lathe(
+        [
+          [-0.08, 0.36],
+          [0, 0.45],
+          [0.1, 0.36],
+        ],
+        9,
+        '#d8352c',
+      ),
+    );
+    m.box([0.12, 1.2, 0.4], [0.32, 1.76, 0.5], '#c92f28');
+    m.at({ y: 2.28, rz: -0.12 }, () => {
+      m.lathe(
+        [
+          [0, 0.46],
+          [0.07, 0.46],
+        ],
+        9,
+        '#3a3162',
+      );
+      m.lathe(
+        [
+          [0.07, 0.29],
+          [0.5, 0.32],
+        ],
+        9,
+        '#4a3f78',
+      );
+    });
+    both((s) =>
+      m.tube(
+        [
+          [s * 0.42, 1.42, 0.05],
+          [s * 0.86, 1.72, 0.12],
+          [s * 1.12, 1.66, 0.16],
+        ],
+        [0.05, 0.04, 0.02],
+        4,
+        BARK,
+      ),
+    );
+  }
+  function igloo(m) {
+    const block = (i, j) => ((i + j) % 2 ? '#e6f1f8' : '#b3cfe2'),
+      R = (y) => Math.sqrt(Math.max(0, 1 - (y / 1.18) ** 2)) * 1.4;
+    for (let i = 0; i < 4; i++)
+      m.at({ ry: i * 0.26 }, () =>
+        m.lathe(
+          [
+            [i * 0.29, R(i * 0.29)],
+            [i * 0.29 + 0.27, R(Math.min(1.17, i * 0.29 + 0.29))],
+          ],
+          12,
+          (_, j) => block(i, j),
+        ),
+      );
+    m.tube(
+      [
+        [0.3, 0.12, 0.9],
+        [0.5, 0.12, 1.8],
+      ],
+      0.58,
+      9,
+      block,
+    );
+    m.at({ x: 0.505, y: 0.14, z: 1.83, ry: 0.2 }, () =>
+      m.gem(ring(9, 0.42), '#4a78a0', { h: 0.01, thick: 0.02 }),
+    );
+  }
+  const ice = (m) => {
+    for (const [x, z, h, r, a, col] of [
+      [0, 0, 1.8, 0.38, 0.06, '#d6f4ff'],
+      [-0.6, 0.12, 1.15, 0.29, 0.42, '#9fdcf7'],
+      [0.55, 0.08, 1.3, 0.3, -0.36, '#b9eaff'],
+      [0.16, 0.52, 0.75, 0.23, -0.14, '#eafaff'],
+    ])
+      m.at({ x, z, rz: a }, () =>
+        m.lathe(
+          [
+            [-0.1, r * 0.75],
+            [h * 0.6, r],
+            [h, 0.02],
+          ],
+          5,
+          col,
+        ),
+      );
+  };
   const ring = (n, r) =>
     Array.from({ length: n }, (_, i) => {
       const a = (i / n) * 2 * Math.PI;
@@ -380,6 +488,10 @@ const SCENERY = (() => {
     reeds: [reeds],
     fence: [(m) => fence(m, '#f4ead2'), { side: { ...VIEW.side, yaw: 0.06, zoom: 0.25, up: 0.9 } }],
     'fence.wood': [(m) => fence(m, WOOD), { field: { ...VIEW.field, yaw: 0.05, pitch: 0.4, zoom: 0.25 } }],
+    snowman: [snowman, { field: { ...VIEW.field, yaw: 0.35, zoom: 0.27, up: 1.2 } }],
+    igloo: [igloo, { field: { ...VIEW.field, yaw: 0.1, zoom: 0.215, up: 0.28 } }],
+    ice: [ice],
+    'tuft.11': [(m) => tuft(m, '#a9cfd6', '#ffffff'), GRASS],
     'tuft.snow': [(m) => tuft(m, '#8fc4b0', '#f4fbff'), GRASS],
     'tuft.1': [(m) => tuft(m, '#7cc64a', '#a4e065'), GRASS],
     'tuft.4': [(m) => tuft(m, '#c9bb3e', '#e8d968'), GRASS],

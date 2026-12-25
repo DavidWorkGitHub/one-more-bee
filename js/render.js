@@ -21,6 +21,8 @@ function paint() {
       ...G.bs,
       ...G.hz,
       ...G.webs,
+      ...G.ice,
+      ...G.fall,
       ...G.sh,
       G,
       ...(G.boss ? [G.boss] : []),
@@ -47,10 +49,10 @@ const wrap = (v, m) => ((v % m) + m) % m;
 function ambient(now) {
   const b = biome().from,
     t = still.matches ? 0 : now / 1000,
-    n = R.winter > 0 ? 46 : 26;
+    w = R.winter > 0 || b === 11,
+    n = b === 11 ? 60 : w ? 46 : 26;
   for (let i = 0; i < n; i++) {
-    const w = R.winter > 0,
-      x = wrap(i * 137.5 + t * (w ? 14 : b === 6 ? 26 : 12) + Math.sin(t + i) * 18, WW),
+    const x = wrap(i * 137.5 + t * (w ? 14 : b === 6 ? 26 : 12) + Math.sin(t + i) * 18, WW),
       y = wrap(i * 91.3 + t * (w ? 38 : b === 6 ? 30 : -9) * (1 + (i % 3) * 0.3), WH);
     if (w) ell(g, x, y, 2 + (i % 3), 2 + (i % 3), 'rgba(255,255,255,.8)');
     else if (b === 6) leaf(g, x, y, t * 1.5 + i, 13, 5, '#ffb04a', '#c9361f');
@@ -118,6 +120,8 @@ function draw(now) {
   drawCombs(now);
   const b = G.boss;
   for (const w of G.webs) web(w);
+  for (const p of G.ice) cold(p, t);
+  for (const f of G.fall) icicle(f);
   if (b && b.kind === 'weaver' && b.st !== 'chase') {
     // where the Weaver will land
     g.fillStyle = 'rgba(207,53,39,.32)';
@@ -197,23 +201,31 @@ function draw(now) {
       txt('!', w.x, w.y + 7, 20, '#fff3cf');
       continue;
     }
+    const ball = w.k === 'roller' && w.arm;
     if (w.st === 'aim') {
       g.lineCap = 'round';
-      g.strokeStyle = 'rgba(200,50,220,.4)';
-      g.lineWidth = 24;
+      g.strokeStyle = ball ? 'rgba(40,110,200,.42)' : 'rgba(200,50,220,.4)';
+      g.lineWidth = ball ? 52 : 24;
       g.beginPath();
       g.moveTo(w.x, w.y);
-      g.lineTo(w.x + w.vx * 288, w.y + w.vy * 288);
+      g.lineTo(w.x + w.vx * (ball ? 560 : 288), w.y + w.vy * (ball ? 560 : 288));
       g.stroke();
     }
-    const beetle = w.k === 'beetle',
-      set = (beetle ? (w.arm ? beetleS : crackedS) : w.k === 'fly' ? flyS : waspS)();
-    ell(g, w.x + 4, w.y + (beetle ? 30 : 28), beetle ? 30 : 20, beetle ? 9 : 6, 'rgba(5,30,25,.26)');
+    const walks = w.k === 'beetle' || w.k === 'roller',
+      [set, size, pace] = {
+        wasp: [waspS, 96, 40],
+        fly: [flyS, 104, 40],
+        beetle: [w.arm ? beetleS : crackedS, 98, 140],
+        moth: [mothS, 112, 62],
+        roller: [ball ? rollerS : looseS, ball ? 124 : 84, 140],
+      }[w.k],
+      list = set();
+    ell(g, w.x + 4, w.y + (walks ? 30 : 28), walks ? 30 : 20, walks ? 9 : 6, 'rgba(5,30,25,.26)');
     spr(
-      set[Math.floor(now / (beetle ? 140 : 40) + w.w) % set.length],
+      list[Math.floor(ball ? (w.roll || 0) * 2 : now / pace + w.w) % list.length],
       w.x,
-      beetle || w.k === 'fly' ? w.y : w.y - 8,
-      beetle ? 98 : w.k === 'fly' ? 104 : 96,
+      w.k === 'wasp' || w.k === 'moth' ? w.y - 8 : w.y,
+      size,
       w.f,
     );
     if (w.pz > 0) toxic(w, t, 20);
@@ -227,13 +239,14 @@ function draw(now) {
   if (b) {
     const hop = b.st === 'leap' ? Math.sin((1 - Math.max(0, b.t) / 0.4) * Math.PI) * 90 : 0,
       weaver = b.kind === 'weaver',
-      set = (b.q ? queenS : weaver ? weaverS : hornetS)();
+      rime = b.kind === 'rime',
+      set = (b.q ? queenS : weaver ? weaverS : rime ? rimeS : hornetS)();
     ell(g, b.x + 8, b.y + 58, 58 - hop * 0.2, 16, 'rgba(5,30,25,.32)');
     spr(
-      set[Math.floor(now / (weaver ? 160 : 40)) % set.length],
+      set[Math.floor(now / (weaver ? 160 : rime ? (b.st === 'gust' ? 45 : 85) : 40)) % set.length],
       b.x + (b.st === 'aim' && !still.matches ? rnd(3, -3) : 0),
       b.y - (weaver ? 8 : 26) - hop,
-      b.q ? 266 : weaver ? 244 : 234,
+      b.q || rime ? 266 : weaver ? 244 : 234,
       b.f,
     );
   }
@@ -241,8 +254,9 @@ function draw(now) {
     g.save();
     g.translate(s.x, s.y);
     g.rotate(s.a);
-    ell(g, 0, 0, 15, 8, 'rgba(60,5,0,.35)');
-    pth(g, 'M-12 -6Q2 -7 16 0Q2 7 -12 6Z', '#ffcf57', '#cf3527', 2.5);
+    ell(g, 0, 0, 15, 8, s.ice ? 'rgba(20,70,120,.3)' : 'rgba(60,5,0,.35)');
+    if (s.ice) pth(g, 'M-13 0L-3 -7L17 0L-3 7Z', '#74c0f2', '#1f5f9a', 3);
+    else pth(g, 'M-12 -6Q2 -7 16 0Q2 7 -12 6Z', '#ffcf57', '#cf3527', 2.5);
     g.restore();
   }
   if (b && b.pz > 0) toxic(b, t, 48);
@@ -290,9 +304,10 @@ function draw(now) {
     );
     txt(
       b
-        ? b.kind === 'weaver'
-          ? 'Dash through webs. Get out of the red circle.'
-          : 'Dash through the hornet. Dodge its red path.'
+        ? {
+            weaver: 'Dash through webs. Get out of the red circle.',
+            rime: 'Move out of the circles. Dash through the ice shards.',
+          }[b.kind] || 'Dash through the hornet. Dodge its red path.'
         : `Gather ${fmt(G.quota)} pollen before sunset`,
       WW / 2,
       y + 30,
@@ -312,6 +327,60 @@ function toxic(w, t, r) {
     ell(g, x - 1, y - 1, 2.5 + (i % 3), 2.5 + (i % 3), '#b4f35a');
   }
   g.globalAlpha = 1;
+}
+
+// A patch of freezing air: a ring of frost ferns over a pale cloud
+function cold(p, t) {
+  const s = Math.min(1, p.age * 3),
+    fade = Math.min(1, (6 - p.age) * 1.2);
+  g.save();
+  g.translate(p.x, p.y);
+  g.scale(s, s);
+  g.globalAlpha = Math.max(0, fade);
+  ell(g, 0, 0, 46, 38, 'rgba(120,180,225,.38)');
+  ell(g, 0, 0, 34, 27, 'rgba(255,255,255,.45)');
+  g.rotate(p.a + t * 0.12);
+  g.strokeStyle = '#4f9bd0';
+  g.lineWidth = 2.4;
+  g.lineCap = 'round';
+  g.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047,
+      [x, y] = [Math.cos(a), Math.sin(a) * 0.85];
+    g.moveTo(x * 6, y * 6);
+    g.lineTo(x * 35, y * 35);
+    for (const k of [17, 26])
+      for (const d of [-0.5, 0.5]) {
+        g.moveTo(x * k, y * k);
+        g.lineTo(x * k + Math.cos(a + d) * 9, y * k + Math.sin(a + d) * 7.6);
+      }
+  }
+  g.stroke();
+  g.restore();
+  g.globalAlpha = 1;
+}
+// The circle closes as the icicle comes down
+function icicle(f) {
+  const p = 1 - Math.max(0, f.t) / f.T;
+  g.fillStyle = 'rgba(40,110,200,.28)';
+  g.beginPath();
+  g.arc(f.x, f.y, 42, 0, TAU);
+  g.fill();
+  g.lineWidth = 4;
+  g.strokeStyle = '#ffffff';
+  g.beginPath();
+  g.arc(f.x, f.y, 4 + 38 * (1 - p), 0, TAU);
+  g.stroke();
+  if (p < 0.55) return;
+  const y = f.y - 420 * (1 - (p - 0.55) / 0.45);
+  pth(
+    g,
+    `M${f.x - 13} ${y - 62}L${f.x + 13} ${y - 62}L${f.x + 3} ${y + 6}L${f.x} ${y + 12}Z`,
+    '#8fd0f5',
+    '#1f5f9a',
+    3,
+  );
+  pth(g, `M${f.x - 7} ${y - 58}L${f.x} ${y - 58}L${f.x} ${y + 2}Z`, '#ffffff');
 }
 
 function web(w) {
@@ -358,7 +427,20 @@ const fog = (c) =>
 // Weather drawn over the field
 function weather(t) {
   const k = wx();
-  if (k === 'rain') {
+  if (k === 'snow') {
+    g.fillStyle = 'rgba(190,215,235,.16)';
+    g.fillRect(-5, -5, WW + 10, WH + 10);
+    g.fillStyle = '#ffffff';
+    for (let i = 0; i < 110; i++) {
+      const v = 95 + (i % 5) * 32,
+        x = wrap(i * 97.3 - t * v * 0.5 + Math.sin(t * 1.3 + i) * 12, WW + 40) - 20,
+        y = wrap(i * 61.7 + t * v, WH + 40) - 20,
+        z = 1.6 + (i % 4) * 0.8;
+      g.globalAlpha = 0.6 + 0.1 * (i % 4);
+      g.fillRect(x - z, y - z, z * 2, z * 2);
+    }
+    g.globalAlpha = 1;
+  } else if (k === 'rain') {
     g.fillStyle = 'rgba(30,60,110,.2)';
     g.fillRect(-5, -5, WW + 10, WH + 10);
     g.strokeStyle = 'rgba(215,238,255,.55)';

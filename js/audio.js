@@ -340,6 +340,22 @@ const SONG = {
     up: 12,
     dr: { k: 'x . . . . . . .', h: '. . . . x . . .', w: '. . . . . . x .' },
   },
+  snow: {
+    bpm: 108,
+    key: 62,
+    sc: MAJ,
+    tune: T_LOW,
+    ch: C_LOW,
+    lead: 'box',
+    lv: 0.2,
+    arp: 'marimba',
+    av: 0.05,
+    ap: '0 2 1 2 3 2 1 2',
+    bp: '0 . . . 4 . . .',
+    pad: 0.045,
+    up: 12,
+    dr: { k: 'x . . . . . x .', j: 'x . x . x . x .' },
+  },
   boss: {
     bpm: 152,
     key: 52,
@@ -370,7 +386,7 @@ const wantSong = () =>
   mode === 'day' || mode === 'pause'
     ? G && G.boss
       ? 'boss'
-      : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night' }[biome().from]
+      : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night', 11: 'snow' }[biome().from]
     : mode === 'home'
       ? CHRISTMAS
         ? 'xmas'
@@ -628,6 +644,24 @@ const sfx = Object.fromEntries(
     hit(t) {
       hiss(bus.fx, t, 0.07, 0.32, 'bandpass', 2400, 900, 0.8);
       voice(bus.fx, t, 240, 0.12, 0.3, [['triangle', 1, 1]], { slide: 75 });
+    },
+    // a snowball or an icicle coming apart
+    smash(t) {
+      hiss(bus.fx, t, 0.22, 0.34, 'bandpass', 3200, 900, 0.7);
+      voice(bus.fx, t, 190, 0.12, 0.26, [['triangle', 1, 1]], { slide: 60 });
+      for (const [d, f] of [
+        [0.02, 2900],
+        [0.07, 3700],
+      ])
+        voice(bus.fx, t + d, f, 0.12, 0.035, [['sine', 1, 1]]);
+    },
+    gale(t) {
+      hiss(bus.fx, t, 1.1, 0.24, 'bandpass', 420, 1300, 1.6, 0.35);
+      hiss(bus.fx, t + 0.1, 1, 0.07, 'highpass', 3000, 6000, 1, 0.4);
+    },
+    shard(t) {
+      voice(bus.fx, t, 1900, 0.1, 0.06, [['triangle', 1, 1]], { slide: 2700 });
+      hiss(bus.fx, t, 0.09, 0.08, 'highpass', 5000, 8000);
     },
     clank(t) {
       for (const [f, l] of [

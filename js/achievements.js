@@ -16,8 +16,9 @@ const ACH = {
   builder: ['hive', 'Master builder', 'Complete a build'],
   dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
   daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
+  rime: ['wing', 'Spring thaw', 'Beat Rime, the Frost Moth'],
   far: ['speed', 'Off the map', 'Clear day 15 by flying on after a win'],
-  book: ['target', 'Bug collector', 'Fill every page of the bug book'],
+  book: ['target', 'Bug collector', 'Meet every creature in the first ten days'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
 };
 const toasts = [];
@@ -51,6 +52,7 @@ function nextToast() {
 function dayAchievements() {
   earn('first');
   if (R.day === 5) earn('hornet');
+  if (G.boss?.kind === 'rime') earn('rime');
   if (R.day === DAYS) {
     earn('crown');
     if (R.winter > 0) earn('winter');
@@ -59,12 +61,7 @@ function dayAchievements() {
   if (!G.boss && G.got >= G.quota * 2) earn('greedy');
   if (wx() !== 'clear') {
     M.wx = { ...M.wx, [wx()]: 1 };
-    if (
-      Object.keys(WX)
-        .slice(1)
-        .every((k) => M.wx[k])
-    )
-      earn('weather');
+    if (['rain', 'wind', 'mist', 'heat'].every((k) => M.wx[k])) earn('weather');
   }
   M.taught = 1;
 }

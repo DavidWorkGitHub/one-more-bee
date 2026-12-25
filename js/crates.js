@@ -3,8 +3,15 @@
 // Fair by design. Honeycombs only come from playing, and can't be bought. The chances are shown. A crate never
 // gives the same thing twice, so every one opened is something new, and the rarest item always turns up in the end.
 
-// Days of a run that drop a crate. Bosses drop a royal crate and its key
+// Days of a run that drop a crate. Bosses drop a royal crate and its key, apart from Rime, who guards the frost ones
 const DROPS = { 2: 'meadow', 4: 'sunshine', 7: 'spooky', 9: 'starlight' };
+const dropToday = () => {
+  const day = ((R.day - 1) % DAYS) + 1;
+  if (inNorth()) return G.boss || day === 2 || day === 4 ? 'frost' : null;
+  return G.boss ? 'royal' : DROPS[day];
+};
+// Some crates stay locked in the shop until the player has been where they come from
+const sealed = (k) => !!CRATES[k].north && !M.north;
 
 const inside = (k) => CRATES[k].items.filter((id) => !M.own.includes(id)); // what is still to find
 const itemOf = (id) => {
@@ -33,8 +40,7 @@ const readyCount = () =>
 // ==== Finding them ====
 // Called when a day is cleared. Returns a line for the note
 function crateDrop() {
-  const day = ((R.day - 1) % DAYS) + 1,
-    k = G.boss ? 'royal' : DROPS[day];
+  const k = dropToday();
   if (!k) return '';
   const c = CRATES[k],
     what = c.name.toLowerCase() + (G.boss ? ' and a key' : '');
@@ -136,16 +142,19 @@ function cratesPage() {
       return `<li class="${got ? 'got' : ''}" style="--t:${OUTFITS.TIERS[x.tier].col}">${secret ? '<b class="huh" aria-hidden="true">?</b>' : `<img src="${thumb(x.slot, x.k)}" alt="" width="56" height="56">`}<span>${secret ? '???' : x.name}</span>${got ? '<small>Yours</small>' : ''}</li>`;
     })
     .join('');
-  const need = !left.length
-    ? ''
-    : ready(picked)
-      ? `<button class="go shine" id="b_open">Open it</button>`
+  const need = ready(picked)
+    ? `<button class="go shine" id="b_open">Open it</button>`
+    : !left.length || sealed(picked)
+      ? ''
       : `${nc ? '' : `<button class="go" id="b_crate" ${M.combs < c.crate ? 'disabled' : ''}>Buy crate, ${c.crate}</button>`}${nk ? '' : `<button class="go" id="b_key" ${M.combs < c.key ? 'disabled' : ''}>Buy key, ${c.key}</button>`}`;
+  const find = sealed(picked)
+    ? 'This one comes from the Frozen north. Win a run, then keep flying to get there. After that you can buy it here too.'
+    : `${c.from} in a run to find ${picked === 'royal' ? 'a crate and a key' : 'a crate'}.`;
   return `<div class="racks"><div class="rack crates">${list}</div>
  <div class="opened" id="stage2"><div class="cratebox"><canvas id="fit" width="400" height="400" style="--f:${c.col}" role="img" aria-label="${c.name}"></canvas></div>
  <div class="facts"><h3>${c.name}</h3><p>${
    left.length
-     ? `You have ${plural(nc, 'crate')} and ${plural(nk, 'key')}. ${c.from} in a run to find ${picked === 'royal' ? 'a crate and a key' : 'a crate'}.`
+     ? `You have ${plural(nc, 'crate')} and ${plural(nk, 'key')}. ${find}`
      : 'You have everything in this one. Any more you find turn into honeycombs.'
  }</p><div class="row">${need}<button id="b_shut">Back to the hive</button></div>
  ${

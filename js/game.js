@@ -27,9 +27,16 @@ function newRun(opt = {}) {
   startDay();
 }
 const wx = () => (R && R.wx) || 'clear';
+const wet = () => wx() === 'rain' || wx() === 'snow';
 const bossDay = () => R.day % 5 === 0;
-const bossHp = () => (R.day === 5 ? BAL.boss5 : BAL.boss10 * BAL.bossFar ** Math.max(0, (R.day - DAYS) / 5));
+// Who is waiting: Vespera on every tenth day, Rime up in the north, and otherwise the one picked for this run
+const bossKind = () => (R.day % DAYS === 0 ? 'queen' : inNorth() ? 'rime' : R.mid || 'hornet');
+const bossHp = () => {
+  if (R.day <= DAYS) return R.day === 5 ? BAL.boss5 : BAL.boss10;
+  return BAL.boss10 * BAL.rime * BAL.bossFar ** ((R.day - DAYS) / 5 - 1);
+};
 function startDay() {
+  if (inNorth()) M.north = 1;
   keep('day');
   if (built('swarm')) R.bees += Math.max(2, Math.floor(R.bees * 0.15));
   const b = bossDay(),
@@ -68,6 +75,8 @@ function startDay() {
     hit: new Set(),
     hz: [],
     webs: [],
+    ice: [], // cold air left behind by frost moths
+    fall: [], // icicles on their way down
     sh: [],
     ga: 0,
     ex: built('fly') ? 1 : 0,
@@ -78,7 +87,7 @@ function startDay() {
     dy: -1,
   };
   if (R.route === 'golden') G.s.gold += 0.17;
-  if (wx() === 'rain') G.s.speed *= 0.88;
+  if (wet()) G.s.speed *= 0.88;
   if (wx() === 'wind') {
     const a = rnd(6.28);
     G.wind = [Math.cos(a) * 46, Math.sin(a) * 46];
@@ -98,7 +107,7 @@ function startDay() {
       cd: 0,
       sp: 5,
       q: R.day % DAYS === 0,
-      kind: R.day % DAYS === 0 ? 'queen' : R.mid || 'hornet',
+      kind: bossKind(),
       web: 0.6,
     };
     taunt(G.boss);
@@ -133,16 +142,18 @@ function flower() {
       BAL.flowerGrow ** (R.day - 1) *
       (k === 'gold' ? 4 * 1.5 ** u('gold') : 1) *
       1.4 ** u('bloom') *
-      (wx() === 'rain' ? 1.4 : 1);
+      (wet() ? 1.4 : 1);
   G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
   if (k === 'bell') wasp();
 }
 const burst = (x, y, s = 1, c = '#fff3cf') => {
   if (G.bu.length < 30) G.bu.push({ x, y, s, c, l: 1, a: rnd(1) });
 };
-// Enemy kinds: wasp chases, beetle is slow but armoured, fly (dragonfly) hovers and then darts in a line
+// Enemy kinds: wasp chases, beetle is slow but armoured, fly (dragonfly) hovers and then darts in a line.
+// In the north, moth flutters about leaving cold air behind, and roller pushes a snowball that has to be smashed first
 function enemyKind() {
   const r = Math.random();
+  if (inNorth()) return r < 0.38 ? 'moth' : r < 0.68 ? 'roller' : 'wasp';
   if (R.day >= 3 && r < 0.26) return 'beetle';
   if (R.day >= 6 && r > 0.74) return 'fly';
   return 'wasp';
@@ -159,7 +170,10 @@ function wasp(x, y, k = 'wasp') {
       if (Math.hypot(x - G.x, y - G.y) > 190) break;
     }
   const hp =
-    BAL.waspHp * BAL.waspGrow ** (R.day - 1) * 1.1 ** R.winter * { wasp: 1, beetle: 1.6, fly: 0.7 }[k];
+    BAL.waspHp *
+    BAL.waspGrow ** (R.day - 1) *
+    1.1 ** R.winter *
+    { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1 }[k];
   G.ws.push({
     x,
     y,
@@ -170,7 +184,7 @@ function wasp(x, y, k = 'wasp') {
     w: rnd(6),
     kx: 0,
     ky: 0,
-    arm: k === 'beetle',
+    arm: k === 'beetle' || k === 'roller',
     st: 'hover',
     t: 1.4,
     born,
@@ -209,6 +223,50 @@ function moveEnemy(w, dx, dy, d, dt) {
     }
     w.x = Math.max(-30, Math.min(WW + 30, w.x + (vx + w.kx) * dt));
     w.y = Math.max(60, Math.min(WH + 30, w.y + (vy + w.ky) * dt));
+    return;
+  }
+  if (w.k === 'moth') {
+    // wanders in wide loops, and chills the air on the way
+    w.t -= dt;
+    if (w.t <= 0 && d < 380 && G.ice.length < 8) {
+      w.t = 2.4;
+      G.ice.push({ x: w.x, y: w.y, age: 0, a: rnd(6) });
+    }
+    const v = w.cd > 0 ? 40 : Math.min(135, 78 + R.day * 3);
+    w.x += ((dx / d) * v + Math.cos(w.w * 0.42) * 125 + w.kx) * dt;
+    w.y += ((dy / d) * v + Math.sin(w.w * 0.63) * 105 + w.ky) * dt;
+    return;
+  }
+  if (w.k === 'roller' && w.arm) {
+    w.t -= dt;
+    let vx = 0,
+      vy = 0;
+    if (w.st === 'hover') {
+      const v = d > 260 ? 70 : d < 170 ? -45 : 0;
+      vx = (dx / d) * v;
+      vy = (dy / d) * v;
+      if (w.t <= 0 && w.cd <= 0 && d < 460) {
+        w.st = 'aim';
+        w.t = 0.85;
+        w.vx = dx / d;
+        w.vy = dy / d;
+      }
+    } else if (w.st === 'aim') {
+      if (w.t <= 0) {
+        w.st = 'roll';
+        w.t = 1.25;
+      }
+    } else {
+      vx = w.vx * 470;
+      vy = w.vy * 470;
+      w.roll = (w.roll || 0) + dt * 9;
+      if (w.t <= 0 || w.x < 24 || w.x > WW - 24 || w.y < 74 || w.y > WH - 24) {
+        w.st = 'hover';
+        w.t = 1.9;
+      }
+    }
+    w.x = Math.max(20, Math.min(WW - 20, w.x + (vx + w.kx * 0.4) * dt));
+    w.y = Math.max(70, Math.min(WH - 20, w.y + (vy + w.ky * 0.4) * dt));
     return;
   }
   const slow = w.k === 'beetle',
@@ -281,6 +339,7 @@ function sideDamage(w, hurt, rad, dt, big) {
 }
 function crack(w) {
   w.arm = false;
+  if (w.k !== 'beetle') return;
   if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
 }
 const guards = (rad) =>
@@ -329,7 +388,7 @@ function step(dt) {
     const dx = G.tx - G.x,
       dy = G.ty - G.y,
       d = Math.hypot(dx, dy),
-      v = Math.min(s.speed * (G.stuck ? 0.45 : 1), d * 9);
+      v = Math.min(s.speed * (G.stuck || G.cold ? 0.45 : 1), d * 9);
     if (d > 1) {
       G.x += (dx / d) * v * dt;
       G.y += (dy / d) * v * dt;
@@ -413,6 +472,18 @@ function step(dt) {
   }
   G.fl = G.fl.filter((f) => f.a > 0.01 && f.age < f.life);
   while (G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4))) flower();
+  // cold air slows the swarm until it dashes through
+  G.cold = false;
+  G.ice = G.ice.filter((p) => {
+    p.age += dt;
+    const near = Math.hypot(p.x - G.x, p.y - G.y) < 40 + rad * 0.35;
+    if (near && G.dash > 0) {
+      burst(p.x, p.y, 1.2, '#d6f1ff');
+      return false;
+    }
+    if (near && p.age > 0.4) G.cold = true;
+    return p.age < 6;
+  });
   // wasps
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
@@ -437,9 +508,10 @@ function step(dt) {
       d = Math.hypot(dx, dy) || 1;
     sideDamage(w, hurt, rad, dt);
     moveEnemy(w, dx, dy, d, (wx() === 'heat' ? dt * 1.15 : dt) * (w.slow ? 0.5 : 1));
-    w.f = dx < 0;
+    w.f = (w.st === 'roll' ? w.vx : dx) < 0;
+    const ball = w.k === 'roller' && w.arm;
     if (G.dash > 0) {
-      if (d < (rad + 24) * s.wide && !G.hit.has(w)) {
+      if (d < (rad + (ball ? 34 : 24)) * s.wide && !G.hit.has(w)) {
         G.hit.add(w);
         w.st = 'hover';
         w.t = 1.7;
@@ -451,17 +523,18 @@ function step(dt) {
         if (u('venom')) poison(w, hurt);
         if (w.arm) {
           crack(w);
-          sfx.clank();
-          say(w.x, w.y, 'Shell cracked!', '#9ff0dc');
+          ball ? sfx.smash() : sfx.clank();
+          if (ball) burst(w.x, w.y, 2, '#ffffff');
+          say(w.x, w.y, ball ? 'Snowball smashed!' : 'Shell cracked!', ball ? '#e6f6ff' : '#9ff0dc');
         } else {
           w.hp -= hurt;
           sfx.hit();
           say(w.x, w.y, fmt(hurt), '#fff');
         }
       }
-    } else if (d < rad * 0.75 + 12 && w.cd <= 0) {
+    } else if (d < rad * 0.75 + (ball ? 26 : 12) && w.cd <= 0) {
       w.cd = 1.3;
-      lose(w.k === 'beetle' ? 2 : 1, w.x, w.y);
+      lose(w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1, w.x, w.y);
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
       if (u('thorn')) w.hp -= w.max * 0.8 * u('thorn');
@@ -500,6 +573,7 @@ function step(dt) {
       d = Math.hypot(dx, dy) || 1;
     b.f = dx < 0;
     if (b.kind === 'weaver') moveWeaver(b, dx, dy, d, dt);
+    else if (b.kind === 'rime') moveRime(b, dx, dy, d, dt);
     else moveHornet(b, dx, dy, d, dt);
     bossHazards(dt, rad);
     if (R.bees <= 0) return endDay(false, bossName(b) + ' got every bee');
@@ -623,8 +697,7 @@ function keepFlying() {
   R.endless = 1;
   R.before = R.bosses; // bosses already paid for
   R.free = 1;
-  R.mid = R.mid === 'weaver' ? 'hornet' : 'weaver';
-  note = 'Your win is saved. From here there is no last day.';
+  note = 'Your win is saved. You fly on, north into the snow. From here there is no last day.';
   nextDay();
 }
 function deal() {

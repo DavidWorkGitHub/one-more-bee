@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.6',
+  VERSION = '2.7',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -36,8 +36,11 @@ const BAL = {
   waspGrow: 1.4,
   boss5: 125,
   boss10: 4500,
-  farGrow: 1.6, // extra target growth per day after day 10
-  bossFar: 8, // how much tougher bosses get every 5 days after day 10
+  north: 1.1, // how the day 11 target compares with day 9. A win earns an easier start in the snow
+  northGrow: 1.5, // target growth per day from there up to day 15
+  farGrow: 3, // and per day after that
+  rime: 1.8, // how much tougher Rime is than the day 10 boss
+  bossFar: 8, // how much tougher bosses get every 5 days after day 15
   bite: 0.06, // share of the swarm a boss eats on contact, doubled during a charge
   spawn: 5.5, // seconds between enemies on day 1
   spawnFall: 0.45, // how much shorter that gets each day
@@ -47,16 +50,17 @@ const BAL = {
   priceGrow: 1.35, // shop prices each day
   priceLate: 1.45, // extra growth after day 5, when pollen income takes off
 };
-// Day 5 has no target, so later days take back part of that skipped step
+// Day 5 has no target, so later days take back part of that skipped step.
+// After a win the target carries on from day 9: gently in the snow, then steeply for as long as anyone lasts
+const target = (day) =>
+  day > DAYS
+    ? target(DAYS - 1) *
+      BAL.north *
+      BAL.northGrow ** Math.min(4, day - DAYS - 1) *
+      BAL.farGrow ** Math.max(0, day - DAYS - 5)
+    : BAL.quota * BAL.quotaGrow ** (day - 1 - (day > 5 ? 0.35 : 0));
 const quota = (route = R.route) =>
-  Math.round(
-    BAL.quota *
-      BAL.quotaGrow ** (R.day - 1 - (R.day > DAYS ? 1.2 : R.day > 5 ? 0.35 : 0)) *
-      BAL.farGrow ** Math.max(0, R.day - DAYS) *
-      1.15 ** R.winter *
-      (ROUTE_TARGET[route] || 1) *
-      (dare('greed') ? 1.25 : 1),
-  );
+  Math.round(target(R.day) * 1.15 ** R.winter * (ROUTE_TARGET[route] || 1) * (dare('greed') ? 1.25 : 1));
 const price = (k) =>
   Math.round(k * BAL.priceGrow ** (R.day - 1) * BAL.priceLate ** Math.max(0, R.day - 5) * (1 + 0.6 * R.buys));
 const broodSize = () => Math.max(4, Math.floor(R.bees * BAL.brood));
@@ -142,6 +146,12 @@ const WX = {
     'The day is 6 seconds longer, but enemies move 15% faster.',
     'longer day, faster enemies',
   ],
+  // only in the Frozen north, where it takes the place of rain and heat
+  snow: [
+    'Snowfall',
+    'Flowers hold 40% more pollen, but you fly 12% slower.',
+    'fuller flowers, slower flight',
+  ],
 };
 // Flower kinds: petals, length, width, tip colour, base colour, layers, centre light, centre dark, centre size
 const KIND = {
@@ -157,6 +167,9 @@ const KIND = {
   night: [9, 58, 16, '#ffb8e6', '#8a3fc0', 2, '#fff6b8', '#e0b13a', 12],
   gold: [14, 66, 14, '#ffd84a', '#f59300', 3, '#ff9a1f', '#a84a00', 17],
   bell: [5, 60, 27, '#8fe8ff', '#1c62d6', 2, '#ffffff', '#9fd0ff', 13],
+  snowdrop: [6, 58, 21, '#ffffff', '#a9dcb4', 1, '#8fd07a', '#4f9a3e', 11],
+  crocus: [6, 62, 20, '#c3a8ff', '#6a3fd0', 2, '#ffb84a', '#e07a10', 10],
+  hellebore: [5, 60, 31, '#ffd9e8', '#c2557f', 1, '#f4f0a0', '#9ab04a', 15],
 };
 const BIOME = [
   {
@@ -187,5 +200,15 @@ const BIOME = [
     hi: '#6fc3c4',
     fl: ['moon', 'night', 'aster'],
   },
+  {
+    from: 11,
+    name: 'Frozen north',
+    g: ['#f7fbfe', '#d9eaf4', '#a9c9de'],
+    hi: '#ffffff',
+    fl: ['crocus', 'hellebore', 'snowdrop'],
+  },
 ];
-const biome = () => BIOME.filter((b) => b.from <= (R ? ((R.day - 1) % DAYS) + 1 : 1)).pop();
+// Days 11 to 15 are up in the snow, and so are 21 to 25, and so on. In between, the usual areas come round again
+const inNorth = () => !!R && R.day > DAYS && (R.day - 1) % DAYS < 5;
+const biome = () =>
+  inNorth() ? BIOME.at(-1) : BIOME.filter((b) => b.from <= (R ? ((R.day - 1) % DAYS) + 1 : 1)).pop();

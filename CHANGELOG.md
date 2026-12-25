@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7
+
+**The Frozen north**
+
+- Win a run and keep flying, and days 11 to 15 now take you north into the snow. It has its own map, flowers, weather and music.
+- Two new enemies. Frost moths leave cold air behind that slows you down until you dash through it. Snowball beetles roll a giant snowball at you, which takes one dash to smash.
+- A new boss on day 15: Rime, the Frost Moth, with falling icicles and an icy gale.
+- A new Frost crate with 15 skins. Find one by clearing day 12 or 14, or by beating Rime, who also has the key. Once you have been north, you can buy them in the shop too.
+- Three new pages in the bug book, a new achievement, and new things for the queens to say.
+- Pollen targets on days 11 to 15 are much lower than before, so a win earns you a proper trip through the snow. It gets steep again from day 16. The first ten days have not changed.
+
 ## 2.6
 
 **Share picture**

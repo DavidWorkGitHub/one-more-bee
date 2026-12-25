@@ -3,6 +3,7 @@
 //   hi      on the title screen          few / many  after a day with a small or huge swarm
 //   calm    after an ordinary day        before5 / after5 / before10  around the bosses
 //   win / lose / far                     when a run ends, and when flying past day 10
+//   north / before15 / after15           up in the snow, and around the boss there
 
 const PREMISE = 'The hornets want this meadow. Keep your hive alive for ten days.';
 const CAST = {
@@ -27,7 +28,13 @@ const CAST = {
     before10: 'Vespera used to be my neighbour. Be careful with her.',
     win: "It's over. Let the meadow sleep. You've earned it.",
     lose: 'Come home. We try again when the sun is up.',
-    far: 'Nobody from our hive has flown this far. What do you see?',
+    far: 'Nobody from our hive has flown this far. Is that... snow?',
+    north: [
+      'My wings are stiff with frost. I would not miss this for anything.',
+      'Huddle up, little ones. Warm in the middle, take turns.',
+    ],
+    before15: 'Something pale is asleep up here. Let it sleep, if it lets us.',
+    after15: 'Can you feel that? The snow is starting to drip.',
   },
   war: {
     name: 'Thistle',
@@ -50,7 +57,10 @@ const CAST = {
     before10: 'Vespera took my old hive. Tomorrow I take it back.',
     win: 'Go and tell the other hornets what happened here.',
     lose: 'Again. And this time, stay angry.',
-    far: 'Off the edge of the map, and still nobody can stop us.',
+    far: 'Off the edge of the map. It is cold here. Good. Cold keeps you sharp.',
+    north: ['The cold is just one more thing to sting.', 'I dodged a snowball today. Then I threw one back.'],
+    before15: 'A moth. A big, cold, rude moth. Mine.',
+    after15: 'So much for eternal winter. It lasted five days.',
   },
   nurse: {
     name: 'Clover',
@@ -73,12 +83,20 @@ const CAST = {
     before10: "Vespera was somebody's baby once. Dash her anyway.",
     win: 'All home, all safe. That was the only prize I wanted.',
     lose: 'Oh, my loves. Come here. Tomorrow will be kinder.',
-    far: 'You did pack a snack for this, yes?',
+    far: 'Snow! Everybody put on your scarves. I TOLD you they would help.',
+    north: ['Whose mitten is this? It has four thumbs.', 'Soup for everyone. No, you may not land in it.'],
+    before15: 'Big moth tomorrow. Mittens on, all six of them.',
+    after15: "I kept one snowball. It's in the pantry. Don't tell the others.",
   },
 };
 const TAUNTS = {
   hornet: ['Mmm. Bees.', 'You brought me lunch!'],
   weaver: ['Do sit down. You seem stuck.', 'Mind the threads, dear.'],
+  rime: [
+    'Shut the door! You are letting the warm in.',
+    'Hush. The snow is sleeping.',
+    'What noisy little coals you are.',
+  ],
   queen: ['This meadow is mine!', 'Another little queen?', 'You should have stayed asleep.'],
 };
 
@@ -87,9 +105,11 @@ const oneOf = (list, n) => list[n % list.length];
 function eveningLine() {
   const c = CAST[R.queen];
   if (R.day % DAYS === 0) return c.before10;
-  if (R.day % 5 === 0) return c.before5;
+  if (R.day % 5 === 0) return inNorth() ? c.before15 : c.before5;
   if (R.day === 6) return c.after5;
   if (R.day === DAYS + 1) return c.far;
+  if (R.day > DAYS && R.day % DAYS === 6) return c.after15;
+  if (inNorth() && R.day % 2) return oneOf(c.north, R.kills);
   if (R.bees < 8) return c.few;
   if (R.bees > 70 && R.day % 2) return c.many;
   return oneOf(c.calm, R.day + R.kills);

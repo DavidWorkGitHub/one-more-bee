@@ -477,6 +477,160 @@ const MODELS = (() => {
     return m.tris;
   }
 
+  // ==== The Frozen north ====
+  // A feathery feeler on each side
+  function plumes(m, R, col, long = 1) {
+    both((s) => {
+      const at = (t) => [R * (0.25 + 0.6 * t * t), R * (0.8 + 1.05 * t * long), s * R * (0.3 + 0.55 * t)];
+      m.tube([at(0), at(0.5), at(1)], [R * 0.07, R * 0.06, 0.01], 4, col);
+      for (const t of [0.35, 0.55, 0.75, 0.92]) {
+        const [x, y, z] = at(t),
+          l = R * 0.34 * (1.15 - t * 0.5);
+        for (const d of [-1, 1])
+          m.tube(
+            [
+              [x, y, z],
+              [x + d * l, y + l * 0.5, z + s * l * 0.2],
+            ],
+            [R * 0.055, 0.004],
+            3,
+            col,
+          );
+      }
+    });
+  }
+  const mothWing = (a, b, c, size) => ({
+    shape: 'round',
+    front: (i) => [a, b, c][i % 3],
+    back: (i) => [c, a, b][i % 3],
+    size,
+  });
+  const moth = (flap) =>
+    flyer(
+      {
+        a: '#b4d6ef',
+        b: '#5b8fc0',
+        head: '#d8ebf8',
+        wing: mothWing('#cfeafaee', '#6fb4e2ee', '#a3d3f2ee', 1.2),
+      },
+      flap,
+      {
+        brow: '#5a86ad',
+        fat: 1.3,
+        stripes: 5,
+        head: 0.48,
+        boot: '#5cb4f0',
+        fur: '#ffffff',
+        feelers: false,
+        wears: (m, R) => {
+          plumes(m, R, '#7fb0d6');
+          cheeks(m, R, '#a9dcff');
+        },
+      },
+    ).tris;
+  // A small beetle behind a big snowball. Without the ball it is just a cross little beetle in a hat
+  function roller(ball, step = 0) {
+    const m = lowpoly.builder(),
+      R = 0.4;
+    m.at({ x: ball ? -0.95 : -0.1, s: ball ? 0.8 : 1 }, () => {
+      m.at({ x: -0.3, y: 0.04 }, () =>
+        m.ball(0.8, 0.54, 0.62, 8, 5, (i, j) => (j % 2 ? '#5a74cc' : '#435bb0'), undefined, 0.5),
+      );
+      legs(m, '#22305e', '#ff8a5c', 1.15, step);
+      m.at({ x: 0.66, y: 0.14 }, () => {
+        m.ball(R, R * 0.95, R, 7, 6, '#7d95e0');
+        bigEyes(m, R, '#22305e');
+        scowl(m, R, '#1a2448');
+        // a bobble hat
+        m.at({ x: -R * 0.12, y: R * 0.62, rz: 0.16 }, () => {
+          m.lathe(
+            [
+              [-0.04, R * 0.98],
+              [0.1, R * 1.02],
+            ],
+            8,
+            '#ffffff',
+          );
+          m.lathe(
+            [
+              [0.08, R * 0.9],
+              [0.26, R * 0.62],
+              [0.38, 0.03],
+            ],
+            8,
+            (_, j) => (j % 2 ? '#e2553d' : '#c94330'),
+          );
+          m.at({ y: 0.42 }, () => m.ball(0.1, 0.1, 0.1, 6, 4, '#ffffff'));
+        });
+      });
+      if (ball)
+        both((s) =>
+          m.tube(
+            [
+              [0.4, -0.05, s * 0.3],
+              [0.85, 0.12, s * 0.42],
+              [1.12, 0.2, s * 0.36],
+            ],
+            [0.075, 0.065, 0.06],
+            5,
+            '#22305e',
+          ),
+        );
+    });
+    if (ball)
+      m.at({ x: 0.78, y: 0.14, rz: -step }, () =>
+        m.ball(0.92, 0.92, 0.92, 9, 7, (i, j) => ['#ffffff', '#e3f0f8', '#c9e0ee'][(i * 2 + j) % 3]),
+      );
+    return m.tris;
+  }
+  const rime = (flap) =>
+    flyer(
+      {
+        a: '#cfeaf8',
+        b: '#3f6ea6',
+        head: '#e9f6fd',
+        wing: mothWing('#eefaffee', '#5aa6dcee', '#a5daf5ee', 1.28),
+      },
+      flap,
+      {
+        brow: '#2a4a78',
+        fat: 1.35,
+        head: 0.54,
+        wing: 1.95,
+        boot: '#8fd4f5',
+        fur: '#ffffff',
+        feelers: false,
+        wears: (m, R) => {
+          plumes(m, R, '#5f93c4', 1.15);
+          crown(m, R * 1.05, 0.72, '#bfeaff', '#5cb4f0', 7);
+          cheeks(m, R, '#8fd0f5');
+          // a thick fur collar
+          for (let i = 0; i < 9; i++) {
+            const a = (i / 9) * 2 * Math.PI;
+            m.at({ x: -R * 0.85, y: Math.cos(a) * R * 0.82 - R * 0.25, z: Math.sin(a) * R * 0.95 }, () =>
+              m.ball(R * 0.38, R * 0.36, R * 0.36, 6, 4, i % 2 ? '#ffffff' : '#e3f1fa'),
+            );
+          }
+          // and an icicle beard
+          for (const [z, l] of [
+            [-0.3, 0.5],
+            [-0.1, 0.8],
+            [0.12, 0.66],
+            [0.32, 0.42],
+          ])
+            m.tube(
+              [
+                [R * 0.82, -R * 0.55, z * R],
+                [R * 0.86, -R * (0.55 + l), z * R],
+              ],
+              [R * 0.13, 0.004],
+              4,
+              '#c9f0ff',
+            );
+        },
+      },
+    ).tris;
+
   return {
     parts: { both, bigEyes, feelers, mouth, cheeks, crown, DARK },
     bee,
@@ -488,5 +642,8 @@ const MODELS = (() => {
     beetle,
     dragonfly,
     weaver,
+    moth,
+    roller,
+    rime,
   };
 })();

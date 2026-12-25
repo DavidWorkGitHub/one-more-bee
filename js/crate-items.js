@@ -71,6 +71,20 @@ const CRATES = {
       hat.tiara=Tiara=epic hat.horns=Dragon horns=epic wings.angel=Angel wings=epic
       trail.fireworks=Fireworks=epic coat.gold=Solid gold=legendary hat.diamond=Diamond crown=mythic`,
   },
+  frost: {
+    name: 'Frost crate',
+    col: '#8ecdf0',
+    trim: '#f4fbff',
+    crate: 15,
+    key: 22,
+    from: 'Clear day 12 or 14, or beat Rime on day 15,',
+    north: true, // nobody can buy one before they have been to the Frozen north
+    items: `hat.muffs=Earmuffs=common hat.bobble=Bobble hat=common face.goggles=Ski goggles=common
+      coat.glacier=Glacier=common trail.snowballs=Snowballs=common trail.skates=Ice skates=common
+      hat.trapper=Trapper hat=rare hat.penguin=Penguin=rare coat.tux=Penguin suit=rare
+      wings.flake=Snowy wings=rare hat.snowman=Little snowman=epic wings.icicle=Icicle wings=epic
+      coat.jumper=Knitted jumper=epic hat.igloo=Igloo=legendary hat.campfire=Campfire=mythic`,
+  },
 };
 // Challenge skins. js/quests.js says how each one is won
 const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare trail.honey=Honey drops=rare
@@ -120,6 +134,217 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
   }
   const dome = (m, rows, col, seg = 9) => m.lathe(rows, seg, col);
   Object.assign(HATS, {
+    muffs(m) {
+      m.at({ y: -0.98, ry: FRONT }, () => m.hoop(1.1, 1.1, 0.09, 5, '#e2553d', 0, 0.5));
+      both((s) =>
+        m.at({ y: -0.95, z: s * 1.12 }, () => {
+          m.ball(0.42, 0.42, 0.26, 8, 5, sides('#ffffff', '#e8f1f8'));
+        }),
+      );
+    },
+    bobble(m) {
+      dome(
+        m,
+        [
+          [-0.34, 1.0],
+          [-0.28, 1.12],
+          [-0.02, 1.1],
+          [0.04, 0.98],
+        ],
+        sides('#ffffff', '#dcebf5'),
+        10,
+      );
+      dome(
+        m,
+        [
+          [0, 0.98],
+          [0.3, 0.88],
+          [0.56, 0.6],
+          [0.72, 0.05],
+        ],
+        (i, j) => (i === 1 ? (j % 2 ? '#ffffff' : '#2f6fb8') : j % 2 ? '#3f86d0' : '#2f6fb8'),
+        10,
+      );
+      m.at({ y: 0.88 }, () => m.ball(0.3, 0.3, 0.3, 8, 5, sides('#ffffff', '#dcebf5')));
+    },
+    trapper(m) {
+      dome(
+        m,
+        [
+          [-0.2, 0.99],
+          [0.24, 0.92],
+          [0.5, 0.62],
+          [0.62, 0.05],
+        ],
+        sides('#8a5a36', '#744826'),
+      );
+      m.tube(
+        [
+          [0.86, -0.28, -0.62],
+          [1.06, 0, 0],
+          [0.86, -0.28, 0.62],
+        ],
+        [0.2, 0.3, 0.2],
+        6,
+        sides('#f3e6cf', '#dfcba8'),
+      );
+      both((s) =>
+        m.tube(
+          [
+            [0, -0.2, s * 0.98],
+            [-0.02, -0.72, s * 1.16],
+            [0.02, -1.24, s * 1.12],
+          ],
+          [0.36, 0.38, 0.16],
+          6,
+          sides('#f3e6cf', '#dfcba8'),
+        ),
+      );
+    },
+    penguin(m) {
+      m.at({ y: 0.62 }, () => {
+        m.ball(0.5, 0.66, 0.5, 8, 6, sides('#2f3550', '#262b43'));
+        m.at({ x: 0.13, y: -0.08 }, () => m.ball(0.42, 0.5, 0.4, 8, 6, '#ffffff'));
+        both((s) => {
+          m.at({ x: 0.4, y: 0.32, z: s * 0.2 }, () => {
+            m.ball(0.12, 0.13, 0.12, 6, 4, '#ffffff');
+            m.at({ x: 0.09 }, () => m.ball(0.05, 0.07, 0.06, 5, 3, '#17100f'));
+          });
+          m.at({ y: 0, z: s * 0.52, rx: s * 0.5 }, () =>
+            m.ball(0.2, 0.42, 0.08, 6, 4, sides('#2f3550', '#262b43')),
+          );
+          m.at({ x: 0.3, y: -0.64, z: s * 0.22 }, () => m.ball(0.24, 0.08, 0.15, 6, 3, '#ff9a2b'));
+        });
+        m.tube(
+          [
+            [0.44, 0.17, 0],
+            [0.78, 0.1, 0],
+          ],
+          [0.12, 0.006],
+          5,
+          '#ff9a2b',
+        );
+      });
+    },
+    snowman(m) {
+      const snow = sides('#ffffff', '#e4f0f8');
+      m.at({ y: 0.38 }, () => m.ball(0.56, 0.46, 0.56, 8, 6, snow));
+      m.at({ y: 1.02 }, () => {
+        m.ball(0.38, 0.35, 0.38, 8, 6, snow);
+        both((s) => m.at({ x: 0.33, y: 0.08, z: s * 0.14 }, () => m.ball(0.05, 0.07, 0.06, 5, 3, '#24191c')));
+        m.tube(
+          [
+            [0.33, -0.02, 0],
+            [0.78, -0.05, 0],
+          ],
+          [0.085, 0.005],
+          5,
+          '#f58a2c',
+        );
+      });
+      dome(
+        m,
+        [
+          [0.68, 0.4],
+          [0.78, 0.44],
+          [0.86, 0.36],
+        ],
+        '#2f8a4a',
+      );
+      for (const y of [0.3, 0.52]) m.at({ x: 0.52, y }, () => m.ball(0.06, 0.06, 0.06, 5, 3, '#24191c'));
+      m.at({ y: 1.32, rz: 0.14 }, () => {
+        brim(m, 0.44, '#3a3162', 0, 0.07);
+        dome(
+          m,
+          [
+            [0.05, 0.27],
+            [0.44, 0.3],
+          ],
+          '#4a3f78',
+          8,
+        );
+      });
+      both((s) =>
+        m.tube(
+          [
+            [0, 0.5, s * 0.48],
+            [0.08, 0.78, s * 0.86],
+          ],
+          [0.05, 0.03],
+          4,
+          '#7a4a2a',
+        ),
+      );
+    },
+    igloo(m) {
+      const block = (i, j) => ((i + j) % 2 ? '#ffffff' : '#cfe4f0'),
+        R = (y) => Math.sqrt(Math.max(0, 1 - (y / 1.02) ** 2)) * 1.12;
+      for (let i = 0; i < 4; i++)
+        m.at({ y: -0.14, ry: i * 0.28 }, () =>
+          dome(
+            m,
+            [
+              [i * 0.25, R(i * 0.25)],
+              [i * 0.25 + 0.235, R(Math.min(1.01, i * 0.25 + 0.25))],
+            ],
+            (_, j) => block(i, j),
+            11,
+          ),
+        );
+      m.tube(
+        [
+          [0.7, 0.05, 0],
+          [1.36, 0.05, 0],
+        ],
+        0.46,
+        9,
+        block,
+      );
+      m.at({ x: 1.37, y: 0.07, ry: FRONT }, () =>
+        m.gem(SCENERY.ring(9, 0.33), '#ffce5a', { h: 0.01, thick: 0.02 }),
+      );
+    },
+    campfire(m) {
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * 2 * Math.PI;
+        m.at({ x: Math.cos(a) * 0.74, y: 0.02, z: Math.sin(a) * 0.74, ry: a }, () =>
+          m.ball(0.22, 0.17, 0.2, 5, 4, sides('#9aa6b4', '#7d8a9a')),
+        );
+      }
+      for (let i = 0; i < 4; i++)
+        m.at({ y: 0.14, ry: i * 0.785 + 0.3, rz: 0.16 }, () =>
+          m.tube(
+            [
+              [-0.6, 0, 0],
+              [0.6, 0, 0],
+            ],
+            0.1,
+            5,
+            sides('#8a5530', '#6b3d1e'),
+          ),
+        );
+      for (const [x, z, h, r2, col] of [
+        [0, 0, 1.5, 0.4, '#ff6a2c'],
+        [0.22, 0.2, 1.05, 0.27, '#ff8a2b'],
+        [-0.24, 0.12, 1.12, 0.27, '#f0552b'],
+        [0.05, -0.26, 1.0, 0.26, '#ff8a2b'],
+        [0.12, 0.3, 0.72, 0.19, '#ffd23a'],
+        [0.3, -0.06, 0.8, 0.2, '#ffd23a'],
+      ])
+        m.at({ x, z, rz: -x * 0.4 }, () =>
+          dome(
+            m,
+            [
+              [0.12, r2 * 0.6],
+              [h * 0.36, r2],
+              [h * 0.7, r2 * 0.5],
+              [h, 0.01],
+            ],
+            col,
+            6,
+          ),
+        );
+    },
     daisy(m) {
       m.tube(
         [
@@ -891,6 +1116,37 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     bridge(m, frame);
   };
   Object.assign(FACES, {
+    goggles(m) {
+      m.at({ x: 1.1, y: 0.26, ry: FRONT }, () =>
+        m.gem(
+          [
+            [-1.02, 0.34],
+            [-0.6, 0.48],
+            [0.6, 0.48],
+            [1.02, 0.34],
+            [1.02, -0.16],
+            [0.5, -0.38],
+            [0, -0.2],
+            [-0.5, -0.38],
+            [-1.02, -0.16],
+          ],
+          (i) => ['#ff9a2b', '#ffb84a', '#ff7a3c', '#ffd06a'][(i + 9) % 4],
+          { h: 0.05, thick: 0.1, flat: 0.86, side: '#ffffff' },
+        ),
+      );
+      both((s) =>
+        m.tube(
+          [
+            [1.05, 0.28, s * 1.0],
+            [0.1, 0.34, s * 1.06],
+            [-0.7, 0.36, s * 0.78],
+          ],
+          0.11,
+          4,
+          '#2f6fb8',
+        ),
+      );
+    },
     round: (m) => rims(m, '#7a4314'),
     sun: (m) =>
       shades(
@@ -1049,6 +1305,13 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     (i) =>
       cols[i % cols.length];
   Object.assign(WINGS, {
+    flake: { shape: 'feather', front: cycle('#ffffffee', '#d9eefaee'), back: '#bfe3f7e0', size: 1.15 },
+    icicle: {
+      shape: 'bat',
+      front: cycle('#dcf6ffdd', '#8fd4f5dd', '#c0eafcdd'),
+      back: '#7fc6eedd',
+      size: 1.25,
+    },
     leaf: { shape: 'round', front: cycle('#7fce4eee', '#6cbf45ee'), back: '#a3d44aee' },
     ladybird: { shape: 'round', front: cycle('#e8503a', '#e8503a', '#2a2330'), back: '#c4ecffaa' },
     butterfly: {
@@ -1097,7 +1360,33 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     const v = Math.sin(i * 12.9 + j * 78.2) * 43758.5;
     return v - Math.floor(v);
   };
+  // knitted in rounds, with a zigzag through the middle. The head keeps its own colour
+  const KNIT = [
+    ['#c9362f', '#c9362f'],
+    ['#ffffff', '#c9362f'],
+    ['#2f8a4a', '#2f8a4a'],
+    ['#2f8a4a', '#ffffff'],
+    ['#c9362f', '#c9362f'],
+    ['#ffffff', '#c9362f'],
+    ['#c9362f', '#ffffff'],
+  ];
   Object.assign(COATS, {
+    glacier: gems('#d4f1ff', '#9fd8f5', '#74bce8', '#2a5a8a', '#f2fbff'),
+    tux: {
+      a: '#2f3550',
+      b: '#1f2438',
+      head: '#2f3550',
+      fur: '#ffffff',
+      // a white belly and a white face
+      paint: (i, j) => (i > 8 || (i < 5 && (j === 2 || j === 3)) ? '#ffffff' : j % 2 ? '#2f3550' : '#282d45'),
+    },
+    jumper: {
+      a: '#ffc021',
+      b: '#24191c',
+      head: '#ffc021',
+      fur: '#ffffff',
+      paint: (i, j) => (i < 5 ? KNIT[i][j % 2] : undefined),
+    },
     clover: { a: '#6cbf45', b: '#1f4a24', head: '#7fce4e', fur: '#d9f2b4' },
     buttercup: { a: '#ffee9a', b: '#8a6a1c', head: '#fff3ad', fur: '#fffbe0' },
     blossom: {
@@ -1207,6 +1496,12 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     );
   };
   Object.assign(TRAILS, {
+    snowballs(g, n) {
+      const z = 5 + (n % 3) * 1.6;
+      shape(g, poly(8, z), '#c4dbea');
+      shape(g, poly(8, z).slice(3, 8), '#ffffff');
+    },
+    skates: { ribbon: ['#eafaff', '#7fc0ea', '#eafaff'] },
     leaves: (g, n) => half(g, n % 2 ? '#8fdc5a' : '#a3e06a', n % 2 ? '#4f9a3e' : '#6cbf45', 8, 4.5),
     autumn: (g, n) =>
       half(g, ['#ffb04a', '#f0702a', '#e8503a'][n % 3], ['#e8802a', '#c94f1e', '#b3301f'][n % 3], 8, 4.8),
