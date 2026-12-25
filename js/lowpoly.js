@@ -1,14 +1,48 @@
 // A small low-poly 3D renderer. Models are built from simple shapes, then drawn once to a canvas.
 // x points forward, y is up and z points at the viewer. Colours with an alpha part (#rrggbbaa) are see-through.
+// Colours that start with ~ are polished metal, and ones that start with ~~ are metal that reflects a rainbow.
 
 const lowpoly = (() => {
   const LIGHT = [0.3, 0.74, 0.6];
   const INK = '#23120a';
   const seen = {};
   const rgba = (hex) =>
-    (seen[hex] ??= [1, 3, 5]
-      .map((i) => parseInt(hex.slice(i, i + 2), 16))
-      .concat(hex.length > 7 ? parseInt(hex.slice(7), 16) / 255 : 1));
+    (seen[hex] ??= (() => {
+      const shine = hex.lastIndexOf('~') + 1,
+        h = hex.slice(shine);
+      return [1, 3, 5]
+        .map((i) => parseInt(h.slice(i, i + 2), 16))
+        .concat(h.length > 7 ? parseInt(h.slice(7), 16) / 255 : 1, shine);
+    })());
+  // Polished metal shows the world around it: a bright sky, a dark horizon and the ground. This is that world as a small
+  // square picture, made once for each colour of metal. Further from the middle is further round the bend
+  const WORLD = 192,
+    FAR = 1.9;
+  const worlds = {};
+  function world([r, g, b, , shine]) {
+    return (worlds[[r, g, b, shine]] ??= (() => {
+      const px = new Uint32Array(WORLD * WORLD),
+        soft = (a, z, v) => {
+          const t = Math.max(0, Math.min(1, (v - a) / (z - a)));
+          return t * t * (3 - 2 * t);
+        };
+      for (let j = 0; j < WORLD; j++)
+        for (let i = 0; i < WORLD; i++) {
+          const x = (i / WORLD - 0.5) * 2 * FAR,
+            y = (j / WORLD - 0.5) * 2 * FAR,
+            h = y - 0.09 * Math.sin(x * 3.1) - 0.05,
+            up = 1.2 - 0.42 * soft(0.12, 1.5, h),
+            down = 0.2 + 0.8 * soft(-0.08, -0.85, h),
+            lit = down + (up - down) * soft(-0.03, 0.05, h),
+            spark = 190 * soft(0.42, 0.08, Math.hypot(x - 0.42, y - 0.86)),
+            turn = (x * 0.24 + y * 0.42) * 6.283,
+            hue = (k) => (shine > 1 ? 0.8 + 0.34 * Math.cos(turn - k * 2.094) : 1),
+            on = (v, k) => Math.max(0, Math.min(255, v * lit * hue(k) + spark));
+          px[j * WORLD + i] = (255 << 24) | (on(b, 2) << 16) | (on(g, 1) << 8) | on(r, 0);
+        }
+      return px;
+    })());
+  }
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const each = (v) => (typeof v === 'function' ? v : () => v);
@@ -121,6 +155,10 @@ const lowpoly = (() => {
         quad(top[i], top[j], low[j], low[i], c(i));
       });
     };
+    // A flat piece with corners anywhere, such as a leaf printed on a shirt
+    m.flat = (pts, col) => {
+      for (let i = 1; i + 1 < pts.length; i++) tri(pts[0], pts[i], pts[i + 1], col, 0);
+    };
     // A cut stone facing the viewer, from [x, y] points. flat is how much of the front stays level
     m.gem = (pts, col, { h = 0.3, thick = 0.12, flat = 0, side = col, mid = [0, 0] } = {}) => {
       const c = each(col),
@@ -186,6 +224,30 @@ const lowpoly = (() => {
           }
     }
   }
+  // Fills one triangle of polished metal. t.m has the place in the picture of the world for each corner
+  function gleam(t, S, depth, px32) {
+    const [[, , az, ax, ay], [, , bz, bx, by], [, , ez, ex, ey]] = t.v,
+      [[am, an], [bm, bn], [em, en]] = t.m,
+      area = (bx - ax) * (ey - ay) - (by - ay) * (ex - ax),
+      to = WORLD / (2 * FAR);
+    if (Math.abs(area) < 1e-6) return;
+    const x0 = Math.max(0, Math.floor(Math.min(ax, bx, ex))),
+      x1 = Math.min(S - 1, Math.ceil(Math.max(ax, bx, ex))),
+      y1 = Math.min(S - 1, Math.ceil(Math.max(ay, by, ey))),
+      cell = (v) => Math.max(0, Math.min(WORLD - 1, (v * to + WORLD / 2) | 0));
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by, ey))); y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const u = ((bx - x - 0.5) * (ey - y - 0.5) - (by - y - 0.5) * (ex - x - 0.5)) / area,
+          v = ((ex - x - 0.5) * (ay - y - 0.5) - (ey - y - 0.5) * (ax - x - 0.5)) / area,
+          w = 1 - u - v;
+        if (u < 0 || v < 0 || w < 0) continue;
+        const z = u * az + v * bz + w * ez,
+          i = y * S + x;
+        if (z <= depth[i]) continue;
+        depth[i] = z;
+        px32[i] = t.w[cell(u * an + v * bn + w * en) * WORLD + cell(u * am + v * bm + w * em)];
+      }
+  }
   function blend(t, from, to, z, dz, depth, px) {
     for (let i = from; i <= to; i++, z += dz) {
       if (z <= depth[i]) continue;
@@ -244,6 +306,12 @@ const lowpoly = (() => {
         see = col[3] < 1,
         k = (see ? 0.86 + 0.16 * lit : 0.57 + 0.55 * lit + 0.12 * ny + tint) * bright,
         rim = Math.pow(1 - nz, 3) * 26;
+      if (col[4]) {
+        // the reflection bends with the side it is on, and shifts a little from one corner to the next
+        const [x, y] = [2 * nz * nx, 2 * nz * ny];
+        solid.push({ v, w: world(col), m: v.map(([X, Y]) => [x * 0.72 + X * 0.62, y * 0.72 + Y * 0.62]) });
+        continue;
+      }
       (see ? glass : solid).push({
         v,
         r: Math.min(255, col[0] * k + rim * 0.7),
@@ -254,7 +322,7 @@ const lowpoly = (() => {
       });
     }
     glass.sort((a, b) => a.z - b.z);
-    for (const t of solid) fill(t, S, depth, px32, null);
+    for (const t of solid) t.w ? gleam(t, S, depth, px32) : fill(t, S, depth, px32, null);
     for (const t of glass) fill(t, S, depth, px32, px);
     big ??= document.createElement('canvas');
     big.width = big.height = S;

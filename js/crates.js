@@ -4,7 +4,7 @@
 // gives the same thing twice, so every one opened is something new, and the rarest item always turns up in the end.
 
 // Days of a run that drop a crate. A boss in its lair drops a boss crate and its key. Bosses drop a royal crate and its key, apart from Rime, who guards the frost ones
-const DROPS = { 2: 'meadow', 4: 'sunshine', 7: 'spooky', 9: 'starlight' };
+const DROPS = { 2: 'meadow', 4: 'sunshine', 6: 'beach', 7: 'spooky', 9: 'starlight' };
 const dropToday = () => {
   const day = ((R.day - 1) % DAYS) + 1;
   if (inLair()) return 'boss';
@@ -78,18 +78,18 @@ const shade = (hex, by) =>
     .join('');
 // open lifts the lid. turn and near place the key: near 0 is out of sight, and each turn is a sixth of the way round
 function crateModel(k, open = 0, turn = 0, near = 0) {
-  const { col, trim } = CRATES[k],
+  const { col, trim, planks } = CRATES[k],
     m = lowpoly.builder(),
     dark = shade(col, 0.72);
   for (let i = 0; i < 3; i++)
-    m.box([-1, 0.02 + i * 0.3, -0.72], [1, 0.29 + i * 0.3, 0.72], i % 2 ? dark : col);
+    m.box([-1, 0.02 + i * 0.3, -0.72], [1, 0.29 + i * 0.3, 0.72], planks ? planks[i] : i % 2 ? dark : col);
   if (open) m.box([-0.84, 0.7, -0.56], [0.84, 0.91, 0.56], '#fff6c4');
   for (const x of [-1, 1])
     for (const z of [-1, 1])
       m.box([x * 0.92 - 0.13, -0.04, z * 0.66 - 0.12], [x * 0.92 + 0.13, 0.95, z * 0.66 + 0.12], trim);
   m.at({ y: 0.94, z: -0.74, rx: -open * 1.9 }, () => {
-    m.box([-1.06, 0, -0.04], [1.06, 0.16, 1.52], col);
-    m.box([-0.9, 0.14, 0.08], [0.9, 0.34, 1.4], dark);
+    m.box([-1.06, 0, -0.04], [1.06, 0.16, 1.52], planks ? '#6a2fb0' : col);
+    m.box([-0.9, 0.14, 0.08], [0.9, 0.34, 1.4], planks ? '#4f2494' : dark);
     for (const x of [-0.62, 0.62]) m.box([x - 0.12, -0.02, -0.07], [x + 0.12, 0.38, 1.55], trim);
   });
   // a honeycomb lock, and the key that fits it
@@ -211,7 +211,7 @@ function openCrate() {
   // The prize is chosen and saved before anything moves, so closing the page can't lose or change it
   const strip = Array.from({ length: REEL.cards }, () => draw1(k)),
     prize = strip[REEL.win],
-    { name, col, trim, items } = CRATES[k];
+    { name, col, trim, items, scene } = CRATES[k];
   M.crates[k]--;
   M.keys[k]--;
   M.own.push(prize);
@@ -224,6 +224,7 @@ function openCrate() {
       view: crateView,
       col,
       trim,
+      scene,
       verb: 'Turn the key',
       turns: 3,
     },

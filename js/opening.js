@@ -92,8 +92,133 @@ const opening = (() => {
     })());
   }
 
+  // ==== Places a box can be opened in ====
+  // Each one paints the whole background once. Without one, it is a dark room tinted by the box
+  const SCENES = {
+    beach(q, w, h) {
+      const sea = h * 0.61,
+        sky = [
+          [0, rgb('#24124e')],
+          [0.35, rgb('#7a2b94')],
+          [0.7, rgb('#e2457c')],
+          [1, rgb('#ff9450')],
+        ],
+        at = (t) => {
+          const i = Math.max(
+              1,
+              sky.findIndex(([k]) => k >= Math.min(1, t)),
+            ),
+            [a, A] = sky[i - 1],
+            [b, B] = sky[i];
+          return mix(A, B, clamp((t - a) / (b - a)));
+        };
+      SCENERY.mesh(
+        q,
+        -20,
+        -20,
+        w + 40,
+        sea + 50,
+        Math.max(30, w / 24),
+        (_, y) => at(clamp(y / sea)),
+        0.06,
+        4,
+      );
+      // the sun, cut into strips as it goes down
+      const r = Math.min(w * 0.3, h * 0.27),
+        cx = w / 2,
+        cy = sea - r * 0.32;
+      q.fillStyle = 'rgba(255,190,110,.16)';
+      for (const k of [1.55, 1.25]) {
+        q.beginPath();
+        for (const [x, y] of ring(20, r * k)) q.lineTo(cx + x, cy + y);
+        q.fill();
+      }
+      for (let i = 0; i < 9; i++) {
+        const top = -r + (i / 9) * r * 2,
+          low = top + (r * 2) / 9 - Math.max(0, i - 2) * r * 0.018,
+          wide = (y) => Math.sqrt(Math.max(0, r * r - y * y));
+        q.fillStyle = css(mix(rgb('#ffe27a'), rgb('#ff3f86'), i / 7));
+        q.beginPath();
+        q.moveTo(cx - wide(top), cy + top);
+        q.lineTo(cx + wide(top), cy + top);
+        q.lineTo(cx + wide(low), cy + low);
+        q.lineTo(cx - wide(low), cy + low);
+        q.fill();
+      }
+      // a city along the shore, with its lights coming on
+      const u = Math.max(9, w / 46);
+      for (let i = 0; i * u < w; i++) {
+        const x = i * u,
+          off = Math.abs(x - w / 2) / (w / 2),
+          tall = u * (0.8 + ((i * 7) % 5) * 0.62) * (0.35 + off * 1.5);
+        q.fillStyle = i % 2 ? '#3c1a66' : '#4b2078';
+        q.fillRect(x, sea - tall, u + 1, tall);
+        q.fillStyle = ['#ff7ac0', '#2ee6d6', '#ffd97a'][i % 3];
+        for (let j = 0; j < tall / 5 - 1; j++)
+          for (const o of [0.25, 0.62])
+            if ((i * 5 + j * 3 + (o > 0.5 ? 1 : 0)) % 4 === 0)
+              q.fillRect(x + u * o, sea - tall + 3 + j * 5, u * 0.16, 2);
+      }
+      SCENERY.mesh(
+        q,
+        -20,
+        sea,
+        w + 40,
+        h - sea + 30,
+        Math.max(30, w / 24),
+        (_, y) => mix(rgb('#5a2280'), rgb('#120c30'), clamp((y - sea) / (h - sea))),
+        0.08,
+        7,
+      );
+      // its light on the water
+      for (let i = 0; i < 9; i++) {
+        const y = sea + 4 + i * i * h * 0.0042,
+          l = r * (1.05 - i * 0.07) * (i % 2 ? 0.7 : 1);
+        q.fillStyle = css(mix(rgb('#ffb45a'), rgb('#ff4f8f'), i / 8), 0.75 - i * 0.07);
+        q.beginPath();
+        q.moveTo(cx - l, y);
+        q.lineTo(cx, y - 1.6 - i * 0.2);
+        q.lineTo(cx + l, y);
+        q.lineTo(cx, y + 1.6 + i * 0.2);
+        q.fill();
+      }
+      // palm trees on both sides
+      const palm = (x, foot, tall, lean) => {
+        const tx = x + lean * tall * 0.3,
+          ty = foot - tall,
+          f = tall * 0.034;
+        q.fillStyle = '#190d38';
+        q.beginPath();
+        q.moveTo(x - f * 1.4, foot);
+        q.quadraticCurveTo(x + lean * tall * 0.02 - f, foot - tall * 0.6, tx - f * 0.6, ty);
+        q.lineTo(tx + f * 0.6, ty);
+        q.quadraticCurveTo(x + lean * tall * 0.02 + f, foot - tall * 0.6, x + f * 1.4, foot);
+        q.fill();
+        for (let i = 0; i < 8; i++) {
+          const a = -2.9 + (i / 7) * 2.66,
+            l = tall * (0.4 + 0.05 * (i % 3)),
+            ex = tx + Math.cos(a) * l,
+            ey = ty + Math.sin(a) * l * 0.55 + l * 0.42,
+            mx = tx + Math.cos(a) * l * 0.55,
+            my = ty + Math.sin(a) * l * 0.62;
+          q.fillStyle = i % 2 ? '#190d38' : '#24124a';
+          q.beginPath();
+          q.moveTo(tx, ty);
+          q.quadraticCurveTo(mx, my - l * 0.12, ex, ey);
+          q.quadraticCurveTo(mx, my + l * 0.16, tx, ty);
+          q.fill();
+        }
+      };
+      const s = Math.min(h * 0.62, w * 0.62);
+      palm(w * 0.09, h * 1.02, s * 1.12, 0.5);
+      palm(w * -0.01, h * 1.02, s * 0.82, 0.7);
+      palm(w * 0.92, h * 1.02, s * 1.0, -0.55);
+      palm(w * 1.02, h * 1.02, s * 1.22, -0.4);
+    },
+  };
+
   // ==== The show ====
-  // box: { model(open, turn, near), view, col, trim, verb, turns }
+  // box: { model(open, turn, near), view, col, trim, verb, turns, scene }
   // reel: the cards on it and which one wins, or nothing
   // prizes: what to show at the end, one at a time. Each has { rank, name, html, look, buttons }
   function show({ label, box, reel, prizes }) {
@@ -157,6 +282,7 @@ const opening = (() => {
       ground = document.createElement('canvas');
       ground.width = Math.ceil(W / 2);
       ground.height = Math.ceil(H / 2);
+      if (SCENES[box.scene]) return SCENES[box.scene](ground.getContext('2d'), W / 2, H / 2);
       const q = ground.getContext('2d'),
         dark = mix(col, [6, 26, 24], 0.86),
         near = mix(col, [8, 36, 32], 0.62);

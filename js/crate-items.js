@@ -28,6 +28,24 @@ const CRATES = {
       hat.pineapple=Pineapple=epic coat.tropical=Tropical=epic hat.icecream=Dropped ice cream=legendary
       trail.sunbeam=Sunbeam=mythic`,
   },
+  beach: {
+    name: 'Neon beach crate',
+    col: '#ff4f9a',
+    trim: '#2ee6d6',
+    planks: ['#ff9a4a', '#ff4f8f', '#8a3fc4'], // a sunset, from the bottom up
+    scene: 'beach', // what is behind it while it opens
+    crate: 12,
+    key: 18,
+    from: 'Clear day 6',
+    items: `hat.sunvisor=Sun visor=common face.aviator=Aviators=common coat.flamingo=Flamingo pink=common
+      trail.shells=Seashells=common trail.palms=Palm leaves=common
+      hat.waffles=Breakfast=rare hat.phones=Headphones=rare hat.shaggy=Shaggy cut=rare hat.mailbox=Mailbox=rare
+      wings.sunset=Sunset wings=rare trail.tapes=Cassette tapes=rare
+      face.amber=Amber shades=epic hat.flamingo=Pool flamingo=epic hat.palm=Palm island=epic
+      hat.gator=Lazy gator=epic coat.barry=Barry Buzzetti=epic trail.neon=Neon strip=epic
+      hat.afro=Big afro=legendary coat.chrome=Rainbow chrome=legendary hat.skyline=Neon skyline=legendary
+      hat.hauler=Honey hauler=mythic`,
+  },
   spooky: {
     name: 'Spooky crate',
     col: '#f07a2c',
@@ -149,6 +167,53 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     m.at({ z: 0.08 * r }, () => m.ball(r * 0.3, r * 0.3, r * 0.2, 6, 4, heart));
   }
   const dome = (m, rows, col, seg = 9) => m.lathe(rows, seg, col);
+  const shadeOf = (hex) =>
+    '#' +
+    SCENERY.rgb(hex)
+      .map((v) =>
+        Math.round(v * 0.8)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('');
+  // a shape seen from the side, made half as thick as half says on each side of z
+  const slab = (m, pts, half, col, z = 0) => m.at({ z, rx: -FRONT }, () => m.plate(pts, half, col));
+  // a box with a lighter top
+  const sides6 = (col) => (i) => (i === 2 ? col : i < 2 ? col : shadeOf(col));
+  // a leaning palm tree, standing at y 0.25
+  function PALM(m) {
+    m.tube(
+      [
+        [-0.1, 0.22, 0],
+        [-0.2, 0.7, 0],
+        [-0.08, 1.16, 0],
+        [0.14, 1.5, 0],
+      ],
+      [0.14, 0.11, 0.09, 0.08],
+      6,
+      (i) => (i % 2 ? '#b57a48' : '#9a6236'),
+    );
+    for (let i = 0; i < 7; i++)
+      m.at({ x: 0.14, y: 1.5, ry: i * 0.898 + 0.3 }, () =>
+        m.tube(
+          [
+            [0, 0, 0],
+            [0.4, 0.2, 0],
+            [0.74, 0.02, 0],
+            [0.92, -0.32, 0],
+          ],
+          [0.05, 0.15, 0.12, 0.005],
+          4,
+          i % 2 ? '#3fae58' : '#5ccb62',
+        ),
+      );
+    for (const [x, z] of [
+      [0.24, 0.08],
+      [0.08, -0.1],
+      [0.06, 0.1],
+    ])
+      m.at({ x, y: 1.38, z }, () => m.ball(0.1, 0.1, 0.1, 6, 4, '#7a4524'));
+  }
   Object.assign(HATS, {
     headband(m) {
       m.at({ y: -0.62, rx: Math.PI / 2 }, () => m.hoop(0.98, 0.98, 0.13, 4, '#e2342f'));
@@ -355,6 +420,587 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
       );
       both((s) => m.at({ y: 1.12, z: s * 0.78, ry: FRONT }, () => m.hoop(0.26, 0.32, 0.075, 5, '#ffc93a')));
       m.at({ x: 0.69, y: 1.1, ry: FRONT }, () => m.gem(star(0.3), '#fff3b0', { h: 0.1, thick: 0.05 }));
+    },
+    sunvisor(m) {
+      dome(
+        m,
+        [
+          [-0.22, 1.0],
+          [0.1, 0.99],
+        ],
+        sides('#ffffff', '#e6f4f4'),
+        12,
+      );
+      m.at({ y: -0.12, rz: -0.14 }, () =>
+        m.plate(
+          [
+            [0.55, -0.92],
+            [1.3, -0.74],
+            [1.72, 0],
+            [1.3, 0.74],
+            [0.55, 0.92],
+          ],
+          0.05,
+          '#ff5fa8cc',
+        ),
+      );
+    },
+    shaggy(m) {
+      // long layers round the back and sides, a shorter layer on top, and a fringe parted in the middle
+      const lock = (a, col, out, low, from = 0.05, wide = 0.27) => {
+        const c = Math.cos(a),
+          z = Math.sin(a),
+          flick = Math.sin(a * 7.3) * 0.1;
+        m.tube(
+          [
+            [c * from - 0.04, 0.1, z * from],
+            [c * 0.72 - 0.04, 0.02, z * 0.74],
+            [c * out - 0.04, low * 0.46, z * out],
+            [c * (out + 0.03) - 0.04, low * 0.86, z * (out + 0.03)],
+            [c * (out + 0.2 + flick) - 0.04, low, z * (out + 0.2 + flick)],
+          ],
+          [wide * 0.7, wide, wide, wide * 0.72, 0.01],
+          5,
+          (i, j) => ((i + j) % 2 ? col : shadeOf(col)),
+        );
+      };
+      for (let i = 0; i < 13; i++) lock(1.08 + (i / 12) * 4.12, '#8a5630', 1.04, -1.5 - (i % 3) * 0.12);
+      for (let i = 0; i < 11; i++) lock(0.92 + (i / 10) * 4.44, i % 2 ? '#a86c3e' : '#b97c4a', 1.12, -0.86);
+      for (const s of [-1, 1])
+        for (const [a, low, col] of [
+          [0.26, -0.42, '#b97c4a'],
+          [0.56, -0.46, '#a86c3e'],
+          [0.98, -0.8, '#b97c4a'],
+        ])
+          m.tube(
+            [
+              [-0.1, 0.16, s * 0.04],
+              [Math.cos(a) * 0.68, 0.14, s * Math.sin(a) * 0.8],
+              [Math.cos(a) * 1.02, low * 0.4, s * (Math.sin(a) * 1.05 + 0.06)],
+              [Math.cos(a) * 1.04, low, s * (Math.sin(a) * 1.1 + 0.26)],
+            ],
+            [0.18, 0.24, 0.2, 0.01],
+            5,
+            (i, j) => ((i + j) % 2 ? col : shadeOf(col)),
+          );
+    },
+    afro(m) {
+      // one big ball of curls, with a gap for the face
+      const n = 74;
+      m.at({ x: -0.26, y: -0.62 }, () => m.ball(1.14, 1.2, 1.2, 9, 7, '#2a1628'));
+      for (let i = 0; i < n; i++) {
+        const y = 1 - ((i + 0.5) / n) * 1.86,
+          r = Math.sqrt(1 - y * y),
+          a = i * 2.39996,
+          x = Math.cos(a) * r,
+          z = Math.sin(a) * r;
+        if (x > 0.42 && y < 0.36) continue;
+        const k = 0.3 + 0.07 * Math.sin(i * 5.1);
+        m.at({ x: -0.26 + x * 1.2, y: -0.56 + y * 1.3, z: z * 1.34, ry: i, rx: i * 2 }, () =>
+          m.ball(k, k, k, 5, 4, ['#3a2038', '#2e1a2e', '#4a2846', '#6a3460'][(i * 7) % 11 ? i % 3 : 3]),
+        );
+      }
+    },
+    mailbox(m) {
+      m.box([-0.13, -0.1, -0.13], [0.13, 0.5, 0.13], sides6('#a5673a'));
+      const paint = '#2fc4c4';
+      m.at({ x: 0.04 }, () => {
+        m.box([-0.68, 0.48, -0.36], [0.62, 0.86, 0.36], sides6(paint));
+        m.tube(
+          [
+            [-0.68, 0.86, 0],
+            [0.62, 0.86, 0],
+          ],
+          0.36,
+          8,
+          (_, j) => (j % 2 ? paint : '#28b2b6'),
+        );
+        // left open, because there is post
+        m.at({ x: 0.63, y: 0.5, rz: -1.05 }, () => {
+          m.box([0, 0, -0.36], [0.06, 0.36, 0.36], '#ff6fb0');
+          m.at({ y: 0.36, ry: 0 }, () =>
+            m.tube(
+              [
+                [0, 0, 0],
+                [0.06, 0, 0],
+              ],
+              0.36,
+              8,
+              '#ff6fb0',
+            ),
+          );
+        });
+        m.at({ x: 0.63, y: 0.86, ry: FRONT }, () =>
+          m.gem(SCENERY.ring(8, 0.3), '#123c48', { h: 0.002, thick: 0.01 }),
+        );
+        m.box([0.62, 0.54, -0.28], [0.645, 0.88, 0.28], '#123c48');
+        for (const [y, z, a, col] of [
+          [0.66, -0.06, 0.16, '#fff3dc'],
+          [0.8, 0.05, -0.2, '#ffe0ea'],
+        ])
+          m.at({ x: 0.62, y, z, ry: a, rz: 0.1 }, () => {
+            m.box([-0.1, -0.02, -0.2], [0.36, 0.03, 0.2], col);
+            m.at({ x: 0.2, y: 0.03 }, () => m.ball(0.06, 0.03, 0.06, 6, 3, '#e2342f'));
+          });
+        // the flag is up
+        m.box([0.1, 0.78, 0.36], [0.18, 1.42, 0.41], '#e2342f');
+        m.box([-0.2, 1.2, 0.36], [0.18, 1.44, 0.42], '#e2342f');
+      });
+    },
+    waffles(m) {
+      // three waffles, not stacked very carefully
+      const grill = '#c97a2a',
+        dough = '#f2b659';
+      [
+        [0, 0, 0, 0.98],
+        [0.08, 0.24, -0.06, 0.95],
+        [-0.04, 0.48, 0.05, 0.92],
+      ].forEach(([x, y, z, R], n) =>
+        m.at({ x, y: y - 0.06, z, ry: n * 0.7 + 0.2 }, () => {
+          dome(
+            m,
+            [
+              [0, R * 0.93],
+              [0.05, R],
+              [0.16, R],
+              [0.17, R * 0.93],
+            ],
+            (i, j) => (i === 1 ? (j % 2 ? dough : '#e6a344') : grill),
+            14,
+          );
+          for (let i = -2; i <= 2; i++) {
+            const o = i * R * 0.36,
+              l = Math.sqrt(R * R - o * o) * 0.97;
+            m.box([-l, 0.15, o - 0.055], [l, 0.225, o + 0.055], dough);
+            m.box([o - 0.055, 0.15, -l], [o + 0.055, 0.22, l], dough);
+          }
+        }),
+      );
+      // honey over the top, running down the sides
+      m.at({ y: 0.62 }, () => {
+        const pool = Array.from({ length: 12 }, (_, i) => {
+          const r = 0.56 + 0.13 * Math.sin(i * 2.6);
+          return [Math.cos((i / 12) * 6.283) * r, Math.sin((i / 12) * 6.283) * r];
+        });
+        m.plate(pool, 0.05, '#ff9f1c');
+        for (const [a, low] of [
+          [0.3, -0.42],
+          [1.25, -0.62],
+          [2.5, -0.3],
+          [3.7, -0.55],
+          [5.2, -0.34],
+        ]) {
+          const c = Math.cos(a),
+            z = Math.sin(a);
+          m.tube(
+            [
+              [c * 0.5, 0.02, z * 0.5],
+              [c * 0.93, 0.02, z * 0.93],
+              [c * 1.03, -0.14, z * 1.03],
+              [c * 1.03, low, z * 1.03],
+            ],
+            [0.13, 0.12, 0.09, 0.1],
+            6,
+            '#ffa726',
+          );
+        }
+        m.at({ x: -0.04, y: 0.05, ry: 0.5, rz: 0.06 }, () =>
+          m.box([-0.24, 0, -0.24], [0.24, 0.17, 0.24], sides6('#fff2a8')),
+        );
+        m.at({ x: 0.46, y: 0.17, z: 0.2 }, () => m.ball(0.17, 0.2, 0.17, 7, 5, '#e2342f'));
+        m.at({ x: 0.46, y: 0.35, z: 0.2 }, () => m.ball(0.12, 0.05, 0.12, 5, 3, '#4f9a3e'));
+        for (const [x, z] of [
+          [0.24, 0.5],
+          [-0.42, 0.34],
+          [0.3, -0.42],
+        ])
+          m.at({ x, y: 0.12, z }, () => m.ball(0.11, 0.11, 0.11, 6, 4, '#4a5fc4'));
+      });
+    },
+    hauler(m) {
+      // an old muscle pickup, painted like the bees it works for, with the day's honey in the back
+      const gold = '#ffbe1f',
+        ink = '#241a24',
+        chrome = '~#f4f8ff';
+      m.at({ x: -0.02, y: 0.2 }, () => {
+        slab(
+          m,
+          [
+            [-1.24, 0.24],
+            [-1.2, 0.52],
+            [0.9, 0.54],
+            [1.2, 0.44],
+            [1.22, 0.2],
+            [1.08, 0.12],
+            [-1.14, 0.12],
+          ],
+          0.5,
+          gold,
+        );
+        // the bed, and its sides sweeping up to the roof
+        m.box([-1.12, 0.5, -0.4], [-0.36, 0.545, 0.4], '#5a3a1c');
+        both((s) => {
+          slab(
+            m,
+            [
+              [-1.2, 0.5],
+              [-1.2, 0.62],
+              [-0.72, 0.62],
+              [-0.4, 0.5],
+            ],
+            0.045,
+            gold,
+            s * 0.455,
+          );
+          slab(
+            m,
+            [
+              [-0.74, 0.58],
+              [-0.3, 0.93],
+              [-0.2, 0.5],
+              [-0.6, 0.5],
+            ],
+            0.045,
+            gold,
+            s * 0.43,
+          );
+        });
+        m.box([-1.24, 0.5, -0.46], [-1.14, 0.62, 0.46], gold);
+        slab(
+          m,
+          [
+            [-0.34, 0.5],
+            [-0.28, 0.95],
+            [0.24, 0.97],
+            [0.6, 0.52],
+          ],
+          0.43,
+          gold,
+        );
+        both((s) =>
+          slab(
+            m,
+            [
+              [-0.22, 0.58],
+              [-0.18, 0.87],
+              [0.18, 0.89],
+              [0.42, 0.58],
+            ],
+            0.01,
+            '#2c4a66',
+            s * 0.436,
+          ),
+        );
+        m.at({ x: 0.425, y: 0.752, rz: -0.93 }, () =>
+          m.box([-0.23, 0, -0.38], [0.22, 0.012, 0.38], '#7fc8e4'),
+        );
+        // stripes, front to back over the top and leaning on the doors
+        for (const z of [-0.17, 0.17]) {
+          m.at({ x: 0.9, y: 0.54, rz: -0.322 }, () => m.box([0, 0, z - 0.09], [0.31, 0.014, z + 0.09], ink));
+          m.box([0.58, 0.53, z - 0.09], [0.91, 0.554, z + 0.09], ink);
+          m.box([-0.29, 0.95, z - 0.09], [0.25, 0.984, z + 0.09], ink);
+        }
+        both((s) => {
+          for (const x of [-0.98, -0.72, -0.46])
+            slab(
+              m,
+              [
+                [x - 0.06, 0.16],
+                [x + 0.06, 0.5],
+                [x + 0.2, 0.5],
+                [x + 0.08, 0.16],
+              ],
+              0.008,
+              ink,
+              s * 0.502,
+            );
+          m.box([-0.32, 0.135, s * 0.505 - 0.012], [0.42, 0.175, s * 0.505 + 0.012], chrome);
+          for (const x of [-0.76, 0.74])
+            m.at({ x, y: 0.12, z: s * 0.46, rx: FRONT * s }, () => {
+              m.lathe(
+                [
+                  [-0.1, 0.29],
+                  [0.15, 0.29],
+                  [0.16, 0.18],
+                ],
+                11,
+                '#221c2c',
+              );
+              m.lathe(
+                [
+                  [0.14, 0.2],
+                  [0.2, 0.14],
+                  [0.21, 0.02],
+                ],
+                6,
+                chrome,
+              );
+            });
+          // honeycomb headlights
+          m.at({ x: 1.21, y: 0.32, z: s * 0.34, ry: FRONT }, () =>
+            m.gem(SCENERY.ring(6, 0.115), '#fff6c8', { h: 0.03, thick: 0.03, flat: 0.6, side: chrome }),
+          );
+          m.box([-1.27, 0.3, s * 0.36 - 0.08], [-1.23, 0.42, s * 0.36 + 0.08], '#ff3f4f');
+        });
+        m.box([1.19, 0.26, -0.21], [1.235, 0.38, 0.21], chrome);
+        m.at({ x: 1.235, y: 0.32, ry: FRONT }, () =>
+          m.gem(SCENERY.ring(6, 0.075), gold, { h: 0.02, thick: 0.01 }),
+        );
+        m.box([1.12, 0.1, -0.52], [1.29, 0.21, 0.52], chrome);
+        m.box([-1.31, 0.1, -0.52], [-1.16, 0.21, 0.52], chrome);
+        // jars of honey, and somebody keeping an eye on them
+        for (const [x, z] of [
+          [-0.98, -0.22],
+          [-0.98, 0.2],
+          [-0.56, 0.2],
+        ])
+          m.at({ x, y: 0.54, z }, () => {
+            m.lathe(
+              [
+                [0, 0.15],
+                [0.05, 0.18],
+                [0.22, 0.18],
+                [0.28, 0.13],
+              ],
+              8,
+              (_, j) => (j % 2 ? '#ff9f1c' : '#ffb63a'),
+            );
+            m.lathe(
+              [
+                [0.27, 0.155],
+                [0.35, 0.155],
+              ],
+              8,
+              '#e2553d',
+            );
+          });
+        m.at({ x: -0.6, y: 0.8, z: -0.2 }, () => {
+          m.ball(0.21, 0.21, 0.21, 7, 5, '#ffc93a');
+          m.box([0.13, 0, -0.18], [0.24, 0.1, 0.18], '#2c2a3c');
+          both((s) =>
+            m.tube(
+              [
+                [0, 0.16, s * 0.06],
+                [0.06, 0.36, s * 0.13],
+              ],
+              [0.025, 0.045],
+              4,
+              ink,
+            ),
+          );
+        });
+      });
+    },
+    phones(m) {
+      m.at({ y: -0.98, ry: FRONT }, () => m.hoop(1.12, 1.16, 0.1, 5, '#2c2450', 0, 0.5));
+      both((s) =>
+        m.at({ y: -0.95, z: s * 1.08, rx: FRONT * s }, () => {
+          m.lathe(
+            [
+              [-0.12, 0.42],
+              [0.1, 0.47],
+              [0.22, 0.34],
+            ],
+            9,
+            sides('#ff5fa8', '#e83f8c'),
+          );
+          m.lathe(
+            [
+              [0.18, 0.24],
+              [0.3, 0.2],
+              [0.31, 0.02],
+            ],
+            9,
+            '#2ee6d6',
+          );
+        }),
+      );
+    },
+    flamingo(m) {
+      // a pool ring that got a bit too comfortable
+      m.at({ y: 0.02, rx: FRONT }, () => m.hoop(0.98, 0.98, 0.29, 6, (i) => (i % 2 ? '#ff7ab8' : '#ff94c8')));
+      m.tube(
+        [
+          [0.92, 0.1, 0],
+          [1.3, 0.52, 0],
+          [1.0, 0.98, 0],
+          [1.12, 1.36, 0],
+        ],
+        [0.26, 0.2, 0.17, 0.17],
+        7,
+        sides('#ff7ab8', '#ff94c8'),
+      );
+      m.at({ x: 1.2, y: 1.44 }, () => {
+        m.ball(0.3, 0.26, 0.25, 7, 5, '#ff94c8');
+        both((s) => {
+          m.at({ x: 0.1, y: 0.07, z: s * 0.2 }, () => m.ball(0.09, 0.1, 0.07, 6, 4, '#ffffff'));
+          m.at({ x: 0.14, y: 0.07, z: s * 0.26 }, () => m.ball(0.045, 0.06, 0.03, 5, 3, '#17100f'));
+        });
+        m.tube(
+          [
+            [0.22, 0, 0],
+            [0.46, -0.06, 0],
+          ],
+          [0.14, 0.12],
+          6,
+          '#fff0dc',
+        );
+        m.tube(
+          [
+            [0.44, -0.05, 0],
+            [0.56, -0.24, 0],
+          ],
+          [0.12, 0.01],
+          6,
+          '#2a2036',
+        );
+      });
+      for (const a of [-0.35, 0, 0.35])
+        m.at({ x: -1.1, y: 0.16, z: a * 0.5, ry: Math.PI - a, rz: 0.75 }, () =>
+          m.tube(
+            [
+              [0, 0, 0],
+              [0.52, 0, 0],
+            ],
+            [0.17, 0.01],
+            4,
+            a ? '#ff94c8' : '#ff7ab8',
+          ),
+        );
+    },
+    palm(m) {
+      dome(
+        m,
+        [
+          [-0.14, 1.12],
+          [-0.02, 1.16],
+          [0.04, 0.9],
+        ],
+        sides('#4fdcd8', '#33c4cc'),
+        12,
+      );
+      dome(
+        m,
+        [
+          [-0.02, 0.84],
+          [0.2, 0.66],
+          [0.34, 0.05],
+        ],
+        sides('#ffe2a0', '#f5cf80'),
+        10,
+      );
+      PALM(m, 1);
+      m.at({ x: 0.42, y: 0.24, z: 0.3 }, () => m.ball(0.13, 0.13, 0.13, 6, 4, sides('#ff5f7e', '#ffffff')));
+    },
+    gator(m) {
+      const skin = sides('#5fbf5a', '#4aa84a');
+      m.at({ y: 0.3, x: -0.1 }, () => {
+        m.at({ x: -0.18 }, () => m.ball(0.72, 0.32, 0.46, 9, 5, skin));
+        m.tube(
+          [
+            [-0.72, 0.02, 0],
+            [-1.12, 0, 0.12],
+            [-1.4, -0.2, 0.42],
+          ],
+          [0.26, 0.16, 0.01],
+          6,
+          skin,
+        );
+        m.at({ x: 0.58, y: 0.08 }, () => m.ball(0.4, 0.28, 0.36, 8, 5, skin));
+        // the long smile
+        m.box([0.66, 0.02, -0.25], [1.42, 0.2, 0.25], (i) => (i === 2 ? '#6fd068' : '#5fbf5a'));
+        m.box([0.66, -0.12, -0.23], [1.36, 0.01, 0.23], '#d8f0b0');
+        both((s) => {
+          for (let i = 0; i < 4; i++)
+            m.at({ x: 0.8 + i * 0.17, y: 0.03, z: s * 0.255 }, () =>
+              m.tube(
+                [
+                  [0, 0, 0],
+                  [0, -0.12, 0],
+                ],
+                [0.05, 0.004],
+                4,
+                '#ffffff',
+              ),
+            );
+          m.at({ x: 0.56, y: 0.34, z: s * 0.2 }, () => {
+            m.ball(0.17, 0.18, 0.15, 7, 5, '#ffffff');
+            m.at({ x: 0.12, y: 0.01 }, () => m.ball(0.06, 0.1, 0.07, 5, 4, '#17100f'));
+            // half asleep
+            m.at({ x: 0.01, y: 0.08 }, () => m.ball(0.19, 0.12, 0.17, 7, 3, '#4aa84a'));
+          });
+          m.at({ x: 1.34, y: 0.22, z: s * 0.1 }, () => m.ball(0.07, 0.05, 0.06, 5, 3, '#4aa84a'));
+          for (const x of [-0.55, 0.22])
+            m.at({ x, y: -0.2, z: s * 0.46 }, () => m.ball(0.2, 0.12, 0.14, 6, 3, '#4aa84a'));
+        });
+        for (let i = 0; i < 4; i++)
+          m.at({ x: -0.72 + i * 0.3, y: 0.27 - Math.abs(i - 1.8) * 0.045 }, () =>
+            m.tube(
+              [
+                [0, 0, 0],
+                [-0.06, 0.2, 0],
+              ],
+              [0.12, 0.01],
+              4,
+              '#3a8f40',
+            ),
+          );
+      });
+    },
+    skyline(m) {
+      // the sun goes down behind the towers, in strips
+      m.at({ x: -0.42, y: 0.92, ry: FRONT }, () => {
+        const n = 7;
+        for (let i = 0; i < n; i++) {
+          const lo = -0.62 + (i * 1.5) / n + (n - i) * 0.012,
+            hi = -0.62 + ((i + 1) * 1.5) / n - (n - i) * 0.012,
+            wide = (y) => Math.sqrt(Math.max(0.004, 0.9 * 0.9 - y * y));
+          m.gem(
+            [
+              [-wide(lo), lo],
+              [wide(lo), lo],
+              [wide(hi), hi],
+              [-wide(hi), hi],
+            ],
+            ['#ff3f8f', '#ff4f86', '#ff6a72', '#ff8a5c', '#ffa84a', '#ffc64a', '#ffe06a'][i],
+            { h: 0.02, thick: 0.1, flat: 0.9 },
+          );
+        }
+      });
+      dome(
+        m,
+        [
+          [-0.16, 1.14],
+          [0.0, 1.16],
+          [0.08, 0.05],
+        ],
+        sides('#3a2478', '#4a2f94'),
+        12,
+      );
+      m.at({ y: 0.04, rx: FRONT }, () => m.hoop(1.15, 1.15, 0.055, 4, '#2ee6d6'));
+      for (const [x, z, h, w, col, lit] of [
+        [0.02, -0.62, 0.72, 0.17, '#5a35b0', '#ff7ac0'],
+        [0.12, -0.26, 1.12, 0.18, '#43298c', '#2ee6d6'],
+        [0.3, 0.1, 0.66, 0.16, '#6a3fc4', '#ffe06a'],
+        [0.02, 0.38, 0.94, 0.17, '#4c2f9c', '#ff7ac0'],
+        [-0.1, 0.72, 0.52, 0.15, '#5a35b0', '#2ee6d6'],
+      ]) {
+        m.box([x - w, 0.02, z - w], [x + w, h, z + w], (i) => (i === 2 ? lit : i % 2 ? col : shadeOf(col)));
+        for (let r = 0; r < Math.floor((h - 0.16) / 0.2); r++)
+          for (const o of [-0.5, 0.5]) {
+            m.box(
+              [x + w, 0.16 + r * 0.2, z + o * w - 0.035],
+              [x + w + 0.02, 0.27 + r * 0.2, z + o * w + 0.035],
+              lit,
+            );
+            m.box(
+              [x + o * w - 0.035, 0.16 + r * 0.2, z + w],
+              [x + o * w + 0.035, 0.27 + r * 0.2, z + w + 0.02],
+              lit,
+            );
+          }
+      }
+      m.at({ x: 0.72, y: -0.12, z: 0.42, s: 0.5 }, () => PALM(m, 1));
     },
     muffs(m) {
       m.at({ y: -0.98, ry: FRONT }, () => m.hoop(1.1, 1.1, 0.09, 5, '#e2553d', 0, 0.5));
@@ -1338,6 +1984,49 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     bridge(m, frame);
   };
   Object.assign(FACES, {
+    amber(m) {
+      // square lenses you can see through, in a thin gold frame
+      lens(m, () => {
+        m.gem(
+          [
+            [-0.44, 0.24],
+            [0.46, 0.27],
+            [0.46, -0.12],
+            [0.36, -0.25],
+            [-0.38, -0.25],
+            [-0.44, -0.14],
+          ],
+          '#ff7a1ed8',
+          { h: 0.02, thick: 0.03, flat: 0.9 },
+        );
+        const rim = [
+          [-0.46, 0.25, 0.05],
+          [0.48, 0.28, 0.05],
+          [0.48, -0.13, 0.05],
+          [0.37, -0.27, 0.05],
+          [-0.39, -0.27, 0.05],
+          [-0.46, -0.15, 0.05],
+          [-0.46, 0.25, 0.05],
+        ];
+        for (let i = 1; i < rim.length; i++) m.tube([rim[i - 1], rim[i]], 0.042, 4, '#ffd23a');
+      });
+      bridge(m, '#ffd23a', 0.045);
+    },
+    aviator: (m) =>
+      shades(
+        m,
+        [
+          [-0.34, 0.3],
+          [0.1, 0.36],
+          [0.46, 0.28],
+          [0.46, 0.02],
+          [0.24, -0.36],
+          [-0.04, -0.4],
+          [-0.3, -0.14],
+        ],
+        (i) => ['#ff8a5c', '#ff5f9a', '#ffb04a'][(i + 9) % 3],
+        '#ffd23a',
+      ),
     plaster(m) {
       m.at({ x: 0.82, y: 0.62, z: 0.2, ry: 1.25, rx: -0.62 }, () => {
         for (const a of [0.62, -0.7])
@@ -1564,6 +2253,12 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     (i) =>
       cols[i % cols.length];
   Object.assign(WINGS, {
+    sunset: {
+      shape: 'feather',
+      front: cycle('#ffc64aee', '#ff8a5cee', '#ff4f8fee', '#b04ad0ee'),
+      back: cycle('#8a3fc4ee', '#ff4f8fee'),
+      size: 1.2,
+    },
     mantis: { shape: 'thin', front: cycle('#c9f07a', '#a5e06a', '#8fd65c'), back: '#6fc24add', size: 1.35 },
     rime: {
       shape: 'round',
@@ -1637,6 +2332,73 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     ['#c9362f', '#ffffff'],
   ];
   Object.assign(COATS, {
+    flamingo: { a: '#ff7ab0', b: '#7a1f5a', head: '#ff92c2', fur: '#ffe4ef' },
+    // his shirt has palm trees all over it. b is his trousers
+    barry: {
+      a: '#3fc9bd',
+      b: '#1c2f4a',
+      head: '#ffc021',
+      fur: '#3fc9bd',
+      paint: (i, j) => (i < 7 ? ((i + j) % 2 ? '#3fc9bd' : '#37bdb4') : undefined),
+      print(m, skin, chest) {
+        const palms = chest
+          ? [
+              [0.02, 1.0, 0.2, 1, 0.3],
+              [-0.04, 2.1, 0.17, 0, 1.2],
+              [0.02, -1.0, 0.2, 1, 2.2],
+              [-0.04, -2.1, 0.17, 0, 0.4],
+            ]
+          : [
+              [-0.34, 1.02, 0.25, 1, 0.2],
+              [0.12, 1.72, 0.27, 1, 1.1],
+              [0.44, 0.86, 0.2, 1, 0.6],
+              [-0.12, 0.42, 0.2, 0, 2.0],
+              [-0.36, 1.86, 0.19, 0, 1.4],
+              [0.2, 0.98, 0.16, 0, 0.9],
+              [-0.34, -1.02, 0.25, 1, 0.7],
+              [0.12, -1.72, 0.27, 1, 0.1],
+              [0.44, -0.86, 0.2, 1, 1.6],
+              [-0.12, -0.42, 0.2, 0, 0.5],
+              [-0.36, -1.86, 0.19, 0, 2.1],
+              [0.2, -0.98, 0.16, 0, 1.2],
+              [0.3, 0.02, 0.19, 1, 0.9],
+              [-0.5, 0.05, 0.16, 1, 0.3],
+            ];
+        for (const [x, a, size, dark, turn] of palms)
+          for (let i = 0; i < 7; i++) {
+            // each leaf bends down towards its tip
+            const way = turn + i * 0.898,
+              l = size * (0.86 + 0.18 * ((i * 5) % 3)),
+              at = (t, w) => [
+                x + Math.cos(way) * l * t - Math.sin(way) * w * l,
+                a + (Math.sin(way) * l * t + Math.cos(way) * w * l + 0.3 * l * t * t) * 2.1,
+              ],
+              rib = [
+                [0, 0.03],
+                [0.34, 0.15],
+                [0.7, 0.12],
+                [1, 0.004],
+              ];
+            for (let n = 0; n < 3; n++)
+              m.flat(
+                [
+                  at(rib[n][0], rib[n][1]),
+                  at(rib[n + 1][0], rib[n + 1][1]),
+                  at(rib[n + 1][0], -rib[n + 1][1]),
+                  at(rib[n][0], -rib[n][1]),
+                ].map(([X, A]) => skin(X, A)),
+                dark ? '#16304c' : '#7af0e0',
+              );
+          }
+      },
+    },
+    chrome: {
+      a: '~~#ffffff',
+      b: '~#8c93ad',
+      head: '~~#ffffff',
+      fur: '~~#f4f0ff',
+      paint: () => '~~#ffffff',
+    },
     toad: {
       a: '#8aa83e',
       b: '#4f6a24',
@@ -1790,6 +2552,63 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     );
   };
   Object.assign(TRAILS, {
+    shells(g, n) {
+      const [a, b] = [
+        ['#ffd0dc', '#f08aa8'],
+        ['#fff0d0', '#e8b878'],
+        ['#c8f4f0', '#6cc8c8'],
+      ][n % 3];
+      const fan = Array.from({ length: 7 }, (_, i) => {
+        const t = -1.25 + (i / 6) * 2.5;
+        return [Math.sin(t) * 8, 5 - Math.cos(t) * 11];
+      });
+      shape(g, [...fan, [2.4, 6.5], [-2.4, 6.5]], a);
+      g.strokeStyle = b;
+      g.lineWidth = 1.4;
+      g.beginPath();
+      for (const [x, y] of fan.slice(1, 6)) {
+        g.moveTo(x * 0.2, 5);
+        g.lineTo(x * 0.86, y * 0.86 + 0.7);
+      }
+      g.stroke();
+    },
+    palms(g, n) {
+      const [a, b] = n % 2 ? ['#5ccb62', '#2f8f4c'] : ['#4fdcb0', '#239a86'];
+      for (const s of [-1, 1])
+        for (let i = 0; i < 4; i++)
+          shape(
+            g,
+            [
+              [-7 + i * 3.8, 0],
+              [-1.5 + i * 3.2, s * (6.4 - i * 1.3)],
+              [-3.6 + i * 3.8, 0],
+            ],
+            s < 0 ? a : b,
+          );
+      g.strokeStyle = b;
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(-9, 0);
+      g.lineTo(9, 0);
+      g.stroke();
+    },
+    tapes(g, n) {
+      const box = (x, y, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(x, y, w, h);
+      };
+      box(-9, -6, 18, 12, '#2c2450');
+      box(-7.4, -4.6, 14.8, 6.6, ['#ff6fb0', '#2ee6d6', '#ffc64a'][n % 3]);
+      box(-4.6, -2.8, 9.2, 3.4, '#fff6e6');
+      for (const x of [-2.7, 2.7])
+        shape(
+          g,
+          poly(6, 1.5).map(([a, b]) => [a + x, b - 1.1]),
+          '#2c2450',
+        );
+      box(-4, 3.4, 8, 2.6, '#4a3f80');
+    },
+    neon: { ribbon: ['#2ee6d6', '#c8fff8', '#ff3fa4', '#ffc4e2', '#8a4ff0'] },
     stingers(g) {
       shape(
         g,

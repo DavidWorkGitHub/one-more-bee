@@ -188,6 +188,20 @@ const MODELS = (() => {
       4,
       col,
     );
+  // Finds points just above the surface of a ball made with the same numbers: x along it, and an angle around it
+  function skin(rx, r, seg, rings, shape) {
+    const wedge = (2 * Math.PI) / seg;
+    return (x, a) => {
+      const t = (Math.acos(Math.max(-1, Math.min(1, -x / rx))) / Math.PI) * rings,
+        i = Math.min(rings - 1, Math.floor(t)),
+        at = (n) => -Math.cos((n / rings) * Math.PI) * rx,
+        k = (x - at(i)) / (at(i + 1) - at(i)),
+        size = shape(i / rings) * (1 - k) + shape((i + 1) / rings) * k,
+        off = (((a % wedge) + wedge) % wedge) - wedge / 2,
+        R = (size * r * Math.cos(wedge / 2)) / Math.cos(off) + 0.014;
+      return [x, Math.cos(a) * R, Math.sin(a) * R];
+    };
+  }
   // The shape shared by bees, wasps, the giant hornet and Vespera
   function flyer(p, flap, o = {}) {
     const { sharp, brow, boot, wears, head = 0.52, wing = 1.6, fat = 1, stripes = 7 } = o,
@@ -202,6 +216,11 @@ const MODELS = (() => {
         stripes,
         (i, j) => p.paint?.(i, j) ?? (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
         (t) => Math.sin(Math.pow(t, sharp ? 0.6 : 0.8) * Math.PI),
+      );
+      p.print?.(
+        m,
+        skin(0.8, 0.5 * fat, 6, stripes, (t) => Math.sin(Math.pow(t, 0.8) * Math.PI)),
+        0,
       );
       m.tube(
         [
@@ -222,6 +241,11 @@ const MODELS = (() => {
         5,
         (i, j) => p.paint?.(i + 2, j) ?? fur ?? (j % 2 ? p.head : p.a),
       ),
+    );
+    p.print?.(
+      { flat: (pts, col) => m.at({ x: 0.06, y: 0.08 }, () => m.flat(pts, col)) },
+      skin(0.48, 0.45 * fat, 7, 5, (t) => Math.sin(t * Math.PI)),
+      1,
     );
     if (walks) legs(m, p.b, boot);
     wings(m, flap, p.wing, wing);

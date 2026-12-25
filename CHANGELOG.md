@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.10
+
+**Neon beach crate**
+
+- A new crate with 21 skins, from clearing day 6 or from the shop. It opens in front of a sunset, with palm trees and a city along the shore.
+- Two of the three legendary ones are a big afro and a bee in polished rainbow chrome, with reflections that slide as it turns.
+- The mythic one is the Honey hauler, an old muscle pickup in bee stripes with the day's honey in the back.
+- Also inside: Barry Buzzetti and his palm tree shirt, a shaggy cut, amber shades, a mailbox, a pool flamingo and breakfast.
+
 ## 2.9
 
 **Smoother**
