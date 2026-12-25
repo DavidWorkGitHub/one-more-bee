@@ -725,6 +725,7 @@ bakery.want(false, 'scene', 'reeds', 'field', false);
 for (const name of TITLE) bakery.want(false, 'scene', titled(name), 'side', true);
 for (const name in FRAMES) bakery.want(false, 'frames', name);
 for (const k in CRATES) bakery.want(false, 'crate', k);
+for (const k in ACH) if (achPic(ACH[k].icon)) bakery.want(false, ...achPic(ACH[k].icon)); // for the achievements page
 for (const slot in OUTFITS.SHOP)
   for (const k in OUTFITS.SHOP[slot].items) bakery.want(false, 'thumb', slot, k);
 

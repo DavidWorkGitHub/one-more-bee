@@ -46,6 +46,7 @@ function over(win, why) {
       ex = `Winter ${M.winter} unlocked: higher targets, tougher wasps and 25% more jelly.`;
     }
   }
+  if (!win && R.day === 1) earn('oops');
   const extra = dareResult(win, done);
   logRun(win, why);
   M.run = null;
@@ -175,7 +176,7 @@ function home() {
   panel(`<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
  ${greeting()}
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button>${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button>${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, the arrow keys, a controller or the joystick on touch screens. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {
@@ -190,7 +191,7 @@ function home() {
        `<button id="m_${k}" class="${k === sel ? 'sel' : mu(k) ? 'own' : ''}" aria-pressed="${k === sel}">${ic(v[0])}${v[1]}</button>`,
    )
    .join('')}</div>
- <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${bugBook()}${dares()}${badges()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
+ <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${bugBook()}${dares()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
   $('b_n').onclick = (e) => begin(e.currentTarget, newRun);
   if (run)
     $('b_c').onclick = () => {
@@ -207,6 +208,7 @@ function home() {
       }
     };
   $('b_shop').onclick = () => pages.turn(openShop);
+  $('b_ach').onclick = () => pages.turn(openMedals);
   if ($('b_gift')) $('b_gift').onclick = openGift;
   $('b_set').onclick = () => pages.turn(openSettings);
   $('b_fb').onclick = () => pages.turn(feedback);
@@ -233,6 +235,7 @@ function home() {
     M.up[sel] = l + 1;
     sfx.pick();
     save();
+    checkEarned();
     home();
   };
 }

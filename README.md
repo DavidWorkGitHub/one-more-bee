@@ -43,7 +43,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **20 achievements** that pay royal jelly
+- **43 achievements,** from bronze to royal, that pay honeycombs for the shop. Five are secret
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
 - **9 crates with 154 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
@@ -62,6 +62,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![The reel of prizes spinning past the marker](docs/crate.png) | ![A bee wearing its new prize](docs/prize.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
+
+![The achievements page, with medals and honeycombs to collect](docs/achievements.png)
 
 <p align="center"><img src="docs/share.png" alt="A share picture: a bee in a wizard hat with phoenix wings, and the score from day 8" width="420"></p>
 
@@ -140,7 +142,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and lists what the loading screen has to draw |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
-| [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |
+| [`js/achievements.js`](js/achievements.js) | The list of achievements, who has earned them, and hints for new players |
+| [`js/medals.js`](js/medals.js) | The achievements page, and collecting honeycombs from it |
 | [`js/challenge.js`](js/challenge.js) | Challenge rules and the daily challenge |
 | [`js/feedback.js`](js/feedback.js) | Run log and feedback form |
 | [`js/tutorial-steps.js`](js/tutorial-steps.js) | The tutorial's steps, as a list to edit |

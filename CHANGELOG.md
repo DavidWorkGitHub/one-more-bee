@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.14
+
+**An achievements page**
+
+- Achievements have moved from the bottom of the main menu to a page of their own, with a button next to the shop.
+- There are 43 now, 23 of them new. Each one is a bronze, silver, gold or royal medal, and shows how far along you are.
+- Every achievement pays honeycombs: 10, 20, 40 or 100. A red number on the button says how many are waiting, and Collect all sends them flying into the bank.
+- Anything you did before this update counts too, including the achievements you already had.
+- Five of them are secret, with only a hint to go on.
+- The ones that gave royal jelly still do.
+
 ## 2.13
 
 **Boss intros**

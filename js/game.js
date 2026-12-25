@@ -135,7 +135,13 @@ function startDay() {
   for (let i = 0; i < 7; i++) flower();
   panel('');
   hud();
-  if (b && M.scenes) cutscene.play(G.boss.kind, () => (last = performance.now()));
+  if (b && M.scenes) {
+    const { kind } = G.boss;
+    cutscene.play(kind, (watched) => {
+      last = performance.now();
+      if (watched && kind === 'hornet') earn('glass');
+    });
+  }
 }
 // Is this spot behind the Dash button or the joystick? Their sides are up to the player
 const underDash = (x, y) =>
@@ -364,7 +370,7 @@ function sideDamage(w, hurt, rad, dt, big) {
 function crack(w) {
   w.arm = false;
   if (w.k !== 'beetle') return;
-  if ((M.shells = (M.shells || 0) + 1) >= 10) earn('shells');
+  if ((M.shells = (M.shells || 0) + 1) >= goalOf('shells')) earn('shells');
 }
 const guards = (rad) =>
   [...Array(2 * u('orbit'))].map((_, i, a) => ({

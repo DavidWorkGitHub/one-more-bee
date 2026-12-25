@@ -1,0 +1,267 @@
+/* The achievements page. --m is the metal of a medal */
+
+.pan:has(.wallhead) {
+  width: min(1080px, 100%);
+}
+/* stays in sight, because honeycombs from the bottom of the page fly up to it */
+.wallhead {
+  position: sticky;
+  top: -17px; /* the page has 16px of room around it */
+  z-index: 2;
+  margin: -26px -26px 0;
+  padding: 18px 26px 14px;
+  background: var(--leaf);
+  box-shadow: 0 8px 12px -8px rgba(0, 0, 0, 0.5);
+}
+.wallhead .row {
+  margin: 0 0 0 auto;
+}
+.wallhead .jel {
+  min-width: 178px;
+}
+.wallhead small {
+  font: inherit;
+}
+.wallhead .go svg,
+.medal .go svg,
+.medal .pay svg {
+  width: 24px;
+  height: 24px;
+  margin: -5px -5px -6px 3px;
+}
+.wallsum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 15px;
+}
+.wallsum .meter {
+  flex: 1 1 200px;
+  height: 14px;
+  --f: var(--honey);
+}
+/* messages move out of the way of the counter */
+body:has(.wallhead) #toast {
+  top: auto;
+  bottom: 18px;
+}
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tally i {
+  width: 17px;
+  height: 19px;
+  clip-path: var(--hex);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.5) 42%, transparent calc(42% + 0.6px)) var(--m);
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.medal {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 92px;
+  padding: 10px 13px 12px 11px;
+  font-size: 14px;
+  line-height: 1.3;
+  clip-path: var(--chop);
+  background: var(--slab) #164a3f;
+}
+.medal b {
+  font:
+    400 17px/1.15 Caprasimo,
+    Georgia,
+    serif;
+}
+.medal p {
+  margin: 3px 0 0;
+}
+.medal small {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.medal .meter {
+  display: inline-block;
+  width: min(110px, 50%);
+  margin: 6px 9px 0 0;
+  vertical-align: 0;
+  --f: var(--m);
+}
+.hexa {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 70px;
+  clip-path: var(--hex);
+  background: #0a2b26;
+}
+.hexa svg,
+.hexa img {
+  grid-area: 1/1;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: grayscale(1) brightness(0.7);
+}
+.hexa img {
+  width: 54px;
+  height: 54px;
+}
+.hexa b {
+  font-size: 30px;
+  color: var(--m);
+}
+/* a rim of metal, with the light coming from the top left */
+.medal.got .hexa {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.55) 40%, transparent calc(40% + 0.6px)),
+    linear-gradient(-60deg, rgba(0, 0, 0, 0.28) 30%, transparent calc(30% + 0.6px)), var(--m);
+}
+.medal.got .hexa::before {
+  content: '';
+  grid-area: 1/1;
+  width: 50px;
+  height: 57px;
+  clip-path: var(--hex);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.2) 40%, transparent calc(40% + 0.6px)), #14463c;
+}
+.medal.got .hexa svg,
+.medal.got .hexa img {
+  position: relative;
+  filter: none;
+}
+.medal.got b {
+  color: var(--m);
+}
+.medal .pay {
+  align-self: center;
+  padding-right: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.medal.got .pay {
+  opacity: 0.75;
+}
+.medal.ready {
+  background: var(--slab) #23675499;
+}
+.medal .go {
+  scroll-margin: 130px 0 20px; /* never hidden behind the title */
+  min-width: 0;
+  padding: 9px 13px 13px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.flycomb {
+  position: fixed;
+  left: -19px;
+  top: -19px;
+  z-index: 60;
+  width: 38px;
+  height: 38px;
+  pointer-events: none;
+}
+.flycomb svg {
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm) .medal.ready .go {
+    animation: beckon 1.7s ease-in-out infinite;
+  }
+  body:not(.calm) .medal.pop .hexa {
+    animation: stamp 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+}
+@keyframes beckon {
+  50% {
+    scale: 1.05;
+    filter: brightness(1.12);
+  }
+}
+@keyframes stamp {
+  0% {
+    scale: 1.7;
+    filter: brightness(2.4);
+  }
+  45% {
+    scale: 0.86;
+  }
+}
+@media (max-width: 960px) {
+  .wallhead .go {
+    padding-inline: 18px;
+    font-size: 17px;
+  }
+  /* only the number fits next to the title */
+  .wallhead .jel {
+    min-width: 0;
+  }
+  .wallhead .jel small {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .wallhead {
+    padding-block: 12px 9px;
+  }
+  .wallhead .go {
+    padding-block: 9px 13px;
+  }
+}
+@media (max-width: 640px) {
+  .wallhead {
+    margin: -16px -16px 0;
+    padding: 14px 16px 12px;
+    gap: 9px;
+  }
+  .wallhead .row {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+  .wallhead .row button {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 400px) {
+  #b_shut small {
+    display: none;
+  }
+  .wallhead h2 {
+    font-size: 24px;
+  }
+  .wallhead .jel {
+    font-size: 19px;
+  }
+  .medal {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding-inline: 9px 8px;
+  }
+  .hexa {
+    width: 54px;
+    height: 62px;
+  }
+  .medal.got .hexa::before {
+    width: 44px;
+    height: 50px;
+  }
+}

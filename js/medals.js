@@ -1,0 +1,150 @@
+// The achievements page: every medal, how far along it is, and the honeycombs that are waiting to be collected.
+
+const WALL = [
+  ['fly', 'On a flight'],
+  ['fight', 'Fights'],
+  ['boss', 'Bosses'],
+  ['hive', 'Hive and collection'],
+  ['dare', 'Challenges'],
+  ['secret', 'Secrets'],
+];
+const medalPic = (icon) => (achPic(icon) ? `<img src="${bakery.get(...achPic(icon))}" alt="">` : ic(icon));
+const combPay = (n) =>
+  `${n}<svg aria-hidden="true"><use href="#comb"/></svg><span class="sr"> honeycombs</span>`;
+
+function medal(k) {
+  const { icon, name, text, medal: m, hint: secret, goal, jelly } = ACH[k],
+    { col, name: metal } = MEDALS[m],
+    got = achieved(k),
+    ready = M.ach?.[k] === 1,
+    hidden = secret && !got,
+    n = goal && !got && !secret ? gotOf(k) : 0,
+    all = goal ? goalOf(k) : 0;
+  return `<li class="medal ${got ? 'got' : ''} ${ready ? 'ready' : ''}" id="a_${k}" style="--m:${col}">
+ <span class="hexa">${hidden ? '<b aria-hidden="true">?</b>' : medalPic(icon)}</span>
+ <div><b>${hidden ? '???' : name}</b><p>${hidden ? secret : text + '.'}</p>${
+   all > 1 && !got && !secret
+     ? `<span class="meter"><i style="width:${(n / all) * 100}%"></i></span><small>${fmt(n)} of ${fmt(all)}</small>`
+     : jelly && !got
+       ? `<small>Also gives ${ACH_PAY} royal jelly</small>`
+       : ''
+ }</div>${
+   ready
+     ? `<button class="go" id="c_${k}" aria-label="Collect ${payOf(k)} honeycombs for ${name}">${combPay(payOf(k))}</button>`
+     : `<span class="pay">${got ? 'Done' : `<span class="sr">${metal}, </span>${combPay(payOf(k))}`}</span>`
+ }</li>`;
+}
+function openMedals() {
+  mode = 'form';
+  checkEarned();
+  const all = Object.keys(ACH),
+    got = all.filter(achieved);
+  panel(
+    `<div class="row sp wallhead"><h2>Achievements</h2><div class="row"><button id="b_all" class="go" hidden></button><button id="b_shut">Back<small> to the hive</small></button></div><span class="jel" id="a_bank">${ic('comb')}<span></span></span></div>
+ <div class="wallsum"><span class="meter" role="img" aria-label="${got.length} of ${all.length} earned"><i style="width:${(got.length / all.length) * 100}%"></i></span><b>${got.length} of ${all.length}</b>${Object.values(
+   MEDALS,
+ )
+   .map((m) => {
+     const mine = all.filter((k) => MEDALS[ACH[k].medal] === m);
+     return `<span class="tally" style="--m:${m.col}"><i></i>${m.name} ${mine.filter(achieved).length}/${mine.length}</span>`;
+   })
+   .join('')}</div>
+ ${WALL.map(([g, name]) => {
+   const mine = all.filter((k) => ACH[k].group === g);
+   return `<section><h3>${name}</h3><ul class="wall">${mine.map(medal).join('')}</ul></section>`;
+ }).join('')}`,
+    1,
+  );
+  purse = M.combs;
+  count();
+  $('b_shut').onclick = () => pages.turn(home);
+  $('b_all').onclick = async () => {
+    const list = waiting();
+    $('b_all').disabled = true;
+    // a short wait between them, so each one gets its moment
+    for (const k of list) {
+      if (!$('a_bank')) return waiting().forEach(pay);
+      collect(k);
+      if (!still.matches) await new Promise((r) => setTimeout(r, 160));
+    }
+  };
+  for (const k of waiting()) $('c_' + k).onclick = () => collect(k, true);
+}
+
+// ==== Collecting ====
+let purse = 0; // the number in the corner. It runs behind while honeycombs are still in the air
+function count() {
+  const box = $('a_bank');
+  if (!box) return;
+  box.lastChild.innerHTML = combCount(purse).replace(/ .+/, '<small>$&</small>');
+  const left = waiting(),
+    all = $('b_all');
+  all.hidden = left.length < 2;
+  if (left.length > 1) all.innerHTML = `Collect all, ${combPay(left.reduce((n, k) => n + payOf(k), 0))}`;
+}
+// Banked straight away, so leaving the page can't lose any
+function pay(k) {
+  if (M.ach[k] !== 1) return 0;
+  M.ach[k] = 2;
+  M.combs += payOf(k);
+  save();
+  return payOf(k);
+}
+function collect(k, focus) {
+  const from = $('c_' + k)?.getBoundingClientRect(),
+    n = pay(k);
+  if (!n) return;
+  sfx.buy();
+  rumble(0.4, 60);
+  $('a_' + k).outerHTML = medal(k);
+  $('a_' + k).classList.add('pop');
+  if (focus) {
+    // on to the next one, for keyboards and controllers
+    const next = waiting()[0];
+    (next ? $('c_' + next) : $('b_shut')).focus({ preventScroll: true });
+  }
+  if (still.matches || !from) {
+    purse += n;
+    return count();
+  }
+  count();
+  const pieces = Math.min(10, Math.max(5, Math.round(n / 5)));
+  for (let i = 0; i < pieces; i++) {
+    const worth = Math.floor(((i + 1) * n) / pieces) - Math.floor((i * n) / pieces);
+    flyComb(from, i, () => {
+      purse += worth;
+      count();
+      sfx.comb();
+      $('a_bank')?.animate({ scale: ['1.14', '1'] }, 180);
+    });
+  }
+}
+// One honeycomb jumps out of the button and flies to the number in the corner
+function flyComb(from, i, landed) {
+  const el = document.createElement('div'),
+    to = $('a_bank').getBoundingClientRect(),
+    x = from.left + from.width / 2,
+    y = from.top + from.height / 2,
+    a = i * 2.4,
+    r = 34 + (i % 3) * 16,
+    at = (X, Y, s, turn) => ({ transform: `translate(${X}px,${Y}px) scale(${s}) rotate(${turn}deg)` });
+  el.className = 'flycomb';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg><use href="#comb"/></svg>';
+  document.body.append(el);
+  el.animate(
+    [
+      { ...at(x, y, 0.3, 0), easing: 'cubic-bezier(.1,.8,.3,1)' },
+      {
+        ...at(x + Math.cos(a) * r, y + Math.sin(a) * r, 1.15, a * 40),
+        offset: 0.38,
+        easing: 'cubic-bezier(.6,0,.9,.6)',
+      },
+      at(to.left + 18, to.top + to.height / 2, 0.7, 360),
+    ],
+    { duration: 620 + i * 55, fill: 'both' },
+  ).onfinish = () => {
+    el.remove();
+    if ($('a_bank')) landed();
+  };
+}

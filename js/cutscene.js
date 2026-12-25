@@ -477,7 +477,7 @@ const cutscene = (() => {
     g.fillRect(0, 0, W, bar);
     g.fillRect(0, H - bar, W, bar + 1);
     flash((t - pre - CARD + 0.22) / 0.22);
-    if (t > pre + CARD) end();
+    if (t > pre + CARD) end(true);
   }
   function fit() {
     W = s.el.clientWidth || innerWidth;
@@ -550,13 +550,14 @@ const cutscene = (() => {
     pump();
     requestAnimationFrame(frame);
   }
-  function end() {
+  // watched is true if nobody skipped it
+  function end(watched = false) {
     if (!on) return;
     const { el, done } = s;
     on = false;
     el.remove();
     s = null;
-    done?.();
+    done?.(watched);
   }
   // Skips to the fight. Not in the first moment, because that is probably the click that started the day
   function skip() {

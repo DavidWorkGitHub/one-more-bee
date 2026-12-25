@@ -59,8 +59,8 @@ function dayTally() {
   tallyBest('spotless', R.spotless || 0);
   if (G.boss?.kind === 'queen' && G.t >= G.T / 2) tallyBest('swift', 1);
 }
-// Hands over every skin that has been earned
-function checkQuests() {
+// Hands over every skin that has been earned, and then every achievement
+function checkQuests(opening) {
   for (const id in QUESTS)
     if (!M.own.includes(id) && progress(id) >= QUESTS[id].goal) {
       M.own.push(id);
@@ -74,6 +74,7 @@ function checkQuests() {
       sfx.prize(tier);
       save();
     }
+  checkEarned(opening);
 }
 function checkTally() {
   for (const k in M.tally) if (!(M.tally[k] >= 0) || !Number.isFinite(M.tally[k])) delete M.tally[k];

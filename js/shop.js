@@ -101,6 +101,7 @@ function openShop() {
 }
 function shop() {
   if (opening.on) opening.close();
+  checkEarned(); // for what was just bought, won or put on
   const n = readyCount();
   panel(
     `<div class="row sp"><h2>Shop</h2><div class="tabs" role="tablist">${[

@@ -763,40 +763,6 @@ textarea:focus-visible {
     Georgia,
     serif;
 }
-.badges {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px 24px;
-}
-.badge {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: 13px;
-  align-items: center;
-  font-size: 15px;
-}
-.badge svg {
-  width: 54px;
-  height: 54px;
-  padding: 9px;
-  border-radius: 50%;
-  background: #0a2b26;
-  filter: grayscale(1) brightness(0.6);
-}
-.badge b {
-  display: block;
-  font:
-    400 17px/1.2 Caprasimo,
-    Georgia,
-    serif;
-}
-.badge.got svg {
-  background: var(--honey);
-  filter: none;
-}
-.badge.got b {
-  color: var(--honey);
-}
 .sr {
   position: absolute;
   clip-path: inset(50%);

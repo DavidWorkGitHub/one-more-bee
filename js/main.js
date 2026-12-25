@@ -100,6 +100,7 @@ function load(o) {
   checkBugs();
   checkCrates();
   checkTally();
+  checkAch();
   const r = o.run;
   if (
     r &&
@@ -117,7 +118,7 @@ function start() {
   if (SAVED) load(SAVED);
   applySettings();
   dress();
-  checkQuests();
+  checkQuests(true);
   tutorial.launch();
   home();
   wake();

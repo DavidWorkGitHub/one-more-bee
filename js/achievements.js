@@ -1,37 +1,451 @@
-// Achievements and first-run hints. Each achievement pays royal jelly once.
+// Achievements: what they are and who has earned them. The page that shows them is in medals.js.
+// Below that are the messages at the top of the screen, and the hints for a first run.
 
-const ACH_PAY = 3;
+// ==== The list ====
+// Medals say how hard one is, and how many honeycombs it pays
+const MEDALS = {
+  bronze: { name: 'Bronze', pay: 10, col: '#dd8d55' },
+  silver: { name: 'Silver', pay: 20, col: '#c4d3df' },
+  gold: { name: 'Gold', pay: 40, col: '#ffb81f' },
+  royal: { name: 'Royal', pay: 100, col: '#b48af5' },
+};
+const ACH_PAY = 3; // the ones that are won on a flight also give royal jelly
+
+const beatenOf = (k) => M.bugs?.[k] || 0,
+  bossKinds = () => Object.keys(BUGS).filter((k) => BUGS[k].boss),
+  pests = () => Object.keys(BUGS).filter((k) => k !== 'bee' && !BUGS[k].boss),
+  fromCrates = () =>
+    Object.values(CRATES).reduce((n, c) => n + c.items.filter((i) => M.own.includes(i)).length, 0);
+
+//   icon   an icon, or '@creature', '#crate' or 'slot.skin' for a picture of one of those
+//   goal   how much is needed, for the ones that count up. have() is how far the player has got
+//   jelly  1 if it also pays royal jelly
+//   hint   makes it a secret: this is all there is to see until it has been earned
+// Without a goal, some other part of the game calls earn() when it happens
 const ACH = {
-  first: ['flower', 'First harvest', 'Clear a day'],
-  hornet: ['wasp', 'Giant slayer', 'Beat the day 5 boss'],
-  crown: ['queen', 'Long live the queen', 'Beat the Hornet Queen'],
-  hundred: ['bee', 'Proper swarm', 'Have 100 bees at once'],
-  clean: ['shield', 'Not a scratch', 'Clear day 3 or later without losing a bee'],
-  storm: ['sting', 'Stinging storm', 'Beat 10 enemies in one day'],
-  greedy: ['jarI', 'Overflowing', 'Gather double the target in one day'],
-  golden: ['gold', 'Gold rush', 'Finish 5 golden flowers in one run'],
-  weather: ['sun', 'Rain or shine', 'Clear a day in rain, wind, mist and heat'],
-  shells: ['hive', 'Shell shock', 'Crack 10 beetle shells'],
-  court: ['queen', 'Full court', 'Own all three queens'],
-  builder: ['hive', 'Master builder', 'Complete a build'],
-  dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
-  daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
-  rime: ['wing', 'Spring thaw', 'Beat Rime, the Frost Moth'],
-  lair: ['target', 'Uninvited', 'Beat a boss in its lair'],
-  bear: ['hive', 'Not your honey', 'Beat Grumble on day 30'],
-  far: ['speed', 'Off the map', 'Clear day 15 by flying on after a win'],
-  book: ['target', 'Bug collector', 'Meet every creature in the first ten days'],
-  winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
+  // On a flight
+  first: {
+    group: 'fly',
+    icon: 'flower',
+    name: 'First harvest',
+    text: 'Clear a day',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  clean: {
+    group: 'fly',
+    icon: 'shield',
+    name: 'Not a scratch',
+    text: 'Clear day 3 or later without losing a bee',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  greedy: {
+    group: 'fly',
+    icon: 'jarI',
+    name: 'Overflowing',
+    text: 'Gather double the target in one day',
+    medal: 'silver',
+    jelly: 1,
+  },
+  golden: {
+    group: 'fly',
+    icon: 'gold',
+    name: 'Gold rush',
+    text: 'Finish 5 golden flowers in one run',
+    medal: 'silver',
+    jelly: 1,
+  },
+  weather: {
+    group: 'fly',
+    icon: 'sun',
+    name: 'Rain or shine',
+    text: 'Clear a day in rain, wind, mist and heat',
+    medal: 'silver',
+    jelly: 1,
+    goal: 4,
+    have: () => ['rain', 'wind', 'mist', 'heat'].filter((k) => M.wx?.[k]).length,
+  },
+  hundred: {
+    group: 'fly',
+    icon: 'bee',
+    name: 'Proper swarm',
+    text: 'Have 100 bees at once',
+    medal: 'silver',
+    jelly: 1,
+  },
+  runs: {
+    group: 'fly',
+    icon: 'hive',
+    name: 'One more run',
+    text: 'Play 10 runs',
+    medal: 'bronze',
+    goal: 10,
+    have: () => M.runs,
+  },
+  flowers: {
+    group: 'fly',
+    icon: 'bud',
+    name: 'Green thumb',
+    text: 'Empty 500 flowers',
+    medal: 'silver',
+    goal: 500,
+    have: () => M.tally.flowers,
+  },
+  north: {
+    group: 'fly',
+    icon: '@moth',
+    name: 'Wrap up warm',
+    text: 'Reach the Frozen north',
+    medal: 'silver',
+    goal: 1,
+    have: () => M.north,
+  },
+  far: {
+    group: 'fly',
+    icon: 'speed',
+    name: 'Off the map',
+    text: 'Clear day 15 by flying on after a win',
+    medal: 'gold',
+    jelly: 1,
+  },
+  // Fights
+  storm: {
+    group: 'fight',
+    icon: 'sting',
+    name: 'Stinging storm',
+    text: 'Beat 10 enemies in one day',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  shells: {
+    group: 'fight',
+    icon: 'ring',
+    name: 'Shell shock',
+    text: 'Crack 10 beetle shells',
+    medal: 'silver',
+    jelly: 1,
+    goal: 10,
+    have: () => M.shells,
+  },
+  bowling: {
+    group: 'fight',
+    icon: 'target',
+    name: 'Bowling',
+    text: 'Beat 3 enemies with one dash',
+    medal: 'silver',
+    goal: 3,
+    have: () => M.tally.combo,
+  },
+  pests: {
+    group: 'fight',
+    icon: 'wasp',
+    name: 'Pest control',
+    text: 'Beat 300 enemies',
+    medal: 'gold',
+    goal: 300,
+    have: () => pests().reduce((n, k) => n + beatenOf(k), 0),
+  },
+  // Bosses
+  hornet: {
+    group: 'boss',
+    icon: '@hornet',
+    name: 'Giant slayer',
+    text: 'Beat the day 5 boss',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  weaver: {
+    group: 'boss',
+    icon: '@weaver',
+    name: 'Loose threads',
+    text: 'Beat the Weaver',
+    medal: 'silver',
+    goal: 1,
+    have: () => beatenOf('weaver'),
+  },
+  mantis: {
+    group: 'boss',
+    icon: '@mantis',
+    name: 'Hedge trimming',
+    text: 'Beat Snip',
+    medal: 'silver',
+    goal: 1,
+    have: () => beatenOf('mantis'),
+  },
+  lair: {
+    group: 'boss',
+    icon: 'moon',
+    name: 'Uninvited',
+    text: 'Beat a boss in its lair',
+    medal: 'silver',
+    jelly: 1,
+  },
+  sarge: {
+    group: 'boss',
+    icon: '@sarge',
+    name: 'Dismissed!',
+    text: 'Beat Sarge',
+    medal: 'silver',
+    goal: 1,
+    have: () => beatenOf('sarge'),
+  },
+  crown: {
+    group: 'boss',
+    icon: '@queen',
+    name: 'Long live the queen',
+    text: 'Beat the Hornet Queen',
+    medal: 'silver',
+    jelly: 1,
+  },
+  rime: {
+    group: 'boss',
+    icon: '@rime',
+    name: 'Spring thaw',
+    text: 'Beat Rime, the Frost Moth',
+    medal: 'gold',
+    jelly: 1,
+  },
+  toad: {
+    group: 'boss',
+    icon: '@toad',
+    name: 'Bigger they are',
+    text: 'Beat Gulp',
+    medal: 'gold',
+    goal: 1,
+    have: () => beatenOf('toad'),
+  },
+  king: {
+    group: 'boss',
+    icon: '@king',
+    name: 'Snow joke',
+    text: 'Beat Barnaby, the Snowball King',
+    medal: 'gold',
+    goal: 1,
+    have: () => beatenOf('king'),
+  },
+  bear: {
+    group: 'boss',
+    icon: '@bear',
+    name: 'Not your honey',
+    text: 'Beat Grumble on day 30',
+    medal: 'royal',
+    jelly: 1,
+  },
+  gang: {
+    group: 'boss',
+    icon: 'queen',
+    name: 'The whole gang',
+    text: 'Beat every boss at least once',
+    medal: 'royal',
+    goal: () => bossKinds().length,
+    have: () => bossKinds().filter(beatenOf).length,
+  },
+  // Hive and collection
+  builder: {
+    group: 'hive',
+    icon: 'pots',
+    name: 'Master builder',
+    text: 'Complete a build',
+    medal: 'silver',
+    jelly: 1,
+  },
+  court: {
+    group: 'hive',
+    icon: 'face_honey',
+    name: 'Full court',
+    text: 'Own all three queens',
+    medal: 'silver',
+    jelly: 1,
+  },
+  grown: {
+    group: 'hive',
+    icon: 'feast',
+    name: 'Royal treatment',
+    text: 'Max out every royal upgrade',
+    medal: 'gold',
+    goal: () => Object.values(META).reduce((n, m) => n + m[4], 0),
+    have: () => Object.keys(META).reduce((n, k) => n + Math.min(META[k][4], M.up[k] || 0), 0),
+  },
+  book: {
+    group: 'hive',
+    icon: 'target',
+    name: 'Bug collector',
+    text: 'Meet every creature in the first ten days',
+    medal: 'silver',
+    jelly: 1,
+  },
+  pages: {
+    group: 'hive',
+    icon: 'stars',
+    name: 'Every single page',
+    text: 'Fill the whole bug book',
+    medal: 'gold',
+    goal: () => Object.keys(BUGS).length,
+    have: () => Object.keys(BUGS).filter(met).length,
+  },
+  sweet: {
+    group: 'hive',
+    icon: 'comb',
+    name: 'Sweet tooth',
+    text: 'Pick up 100 honeycombs on the maps',
+    medal: 'silver',
+    goal: 100,
+    have: () => M.tally.combs,
+  },
+  box: {
+    group: 'hive',
+    icon: '#meadow',
+    name: "What's in the box?",
+    text: 'Open a crate',
+    medal: 'bronze',
+    goal: 1,
+    have: fromCrates,
+  },
+  boxes: {
+    group: 'hive',
+    icon: '#royal',
+    name: 'Unboxing video',
+    text: 'Open 25 crates',
+    medal: 'gold',
+    goal: 25,
+    have: fromCrates,
+  },
+  closet: {
+    group: 'hive',
+    icon: 'hat.wizard',
+    name: 'Walk-in wardrobe',
+    text: 'Own 50 skins',
+    medal: 'gold',
+    goal: 50,
+    have: () => M.own.length,
+  },
+  mythic: {
+    group: 'hive',
+    icon: 'hat.diamond',
+    name: 'Stuff of legends',
+    text: 'Own a mythic skin',
+    medal: 'gold',
+    goal: 1,
+    have: () => M.own.filter((i) => itemOf(i).tier === 'mythic').length,
+  },
+  // Challenges
+  daily: {
+    group: 'dare',
+    icon: 'sun',
+    name: 'Daily visitor',
+    text: 'Finish a daily challenge',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  dare: {
+    group: 'dare',
+    icon: 'shield',
+    name: 'Daredevil',
+    text: 'Win a challenge run with 3 or more rules',
+    medal: 'gold',
+    jelly: 1,
+  },
+  winter: {
+    group: 'dare',
+    icon: 'hat.beanie',
+    name: 'Winter bees',
+    text: 'Win a run in Winter 1 or later',
+    medal: 'gold',
+    jelly: 1,
+  },
+  // Secrets
+  glass: {
+    group: 'secret',
+    icon: '@hornet',
+    name: 'Is he okay?',
+    text: 'Watch the Giant Hornet meet your screen',
+    medal: 'bronze',
+    hint: "Let the Giant Hornet finish his big entrance. He's been practising.",
+  },
+  few: {
+    group: 'secret',
+    icon: 'bee',
+    name: 'Skeleton crew',
+    text: 'Clear a day with 3 bees or fewer',
+    medal: 'silver',
+    hint: 'Almost nobody made it home. That still counts.',
+  },
+  oops: {
+    group: 'secret',
+    icon: 'wasp',
+    name: 'It happens',
+    text: 'Lose on day 1',
+    medal: 'bronze',
+    hint: 'Everybody has a bad first day at work.',
+  },
+  dressed: {
+    group: 'secret',
+    icon: 'stars',
+    name: 'Overdressed',
+    text: 'Wear a hat, glasses, wings, a colour and a trail at once',
+    medal: 'silver',
+    goal: 5,
+    have: () => Object.keys(OUTFITS.SHOP).filter((s) => OUTFITS.wearing(s) !== OUTFITS.SHOP[s].free).length,
+    hint: 'Hat, glasses, wings, colour, trail. Yes. All of it.',
+  },
+  guess: {
+    group: 'secret',
+    icon: 'chain',
+    name: 'Nice try',
+    text: "Enter a code that doesn't exist",
+    medal: 'bronze',
+    hint: 'Guessing is free.',
+  },
 };
 const toasts = [];
-function earn(k) {
+// Which picture an achievement needs from the bakery, or null if it is an ordinary icon
+const achPic = (icon) =>
+  icon[0] === '@'
+    ? ['mug', icon.slice(1), true, '{}']
+    : icon[0] === '#'
+      ? ['crate', icon.slice(1)]
+      : icon.includes('.')
+        ? ['thumb', ...icon.split('.')]
+        : null;
+// M.ach holds 1 for an achievement that has been earned, and 2 once its honeycombs have been collected
+const achieved = (k) => !!M.ach?.[k],
+  payOf = (k) => MEDALS[ACH[k].medal].pay,
+  goalOf = (k) => (typeof ACH[k].goal === 'function' ? ACH[k].goal() : ACH[k].goal),
+  gotOf = (k) => Math.min(goalOf(k), ACH[k].have() || 0),
+  waiting = () => Object.keys(ACH).filter((k) => M.ach?.[k] === 1);
+function earn(k, quiet) {
   M.ach ??= {};
   if (M.ach[k]) return;
+  const { icon, name, text, jelly } = ACH[k];
   M.ach[k] = 1;
-  M.jelly += ACH_PAY;
+  if (jelly) M.jelly += ACH_PAY;
   save();
+  if (quiet) return;
   sfx.pick();
-  toast({ icon: ACH[k][0], title: ACH[k][1], text: `${ACH[k][2]}. +${ACH_PAY} royal jelly` });
+  toast({
+    ...(achPic(icon) ? { img: bakery.get(...achPic(icon)) } : { icon }),
+    title: name,
+    text: `${text}. ${jelly ? `+${ACH_PAY} royal jelly, and ` : ''}${payOf(k)} honeycombs to collect in the hive.`,
+  });
+}
+// Hands out the ones that count up. On opening the game that can be a whole lot at once, so those share one message
+function checkEarned(opening) {
+  const now = Object.keys(ACH).filter((k) => !achieved(k) && ACH[k].goal && gotOf(k) >= goalOf(k)),
+    crowd = opening && now.length > 1;
+  for (const k of now) earn(k, crowd);
+  if (crowd)
+    toast({
+      icon: 'comb',
+      title: `${now.length} achievements`,
+      text: 'You had already done these. Their honeycombs are waiting for you.',
+    });
+}
+// Drops anything in a save that is not a real achievement
+function checkAch() {
+  const old = M.ach || {};
+  M.ach = {};
+  for (const k in ACH) if (old[k]) M.ach[k] = old[k] === 2 ? 2 : 1;
 }
 // Shows a message at the top of the screen: an icon or picture, a title and a line of text
 function toast(t) {
@@ -65,22 +479,10 @@ function dayAchievements() {
   if (!G.boss && G.got >= G.quota * 2) earn('greedy');
   if (wx() !== 'clear') {
     M.wx = { ...M.wx, [wx()]: 1 };
-    if (['rain', 'wind', 'mist', 'heat'].every((k) => M.wx[k])) earn('weather');
   }
+  if (R.bees <= 3) earn('few');
   M.taught = 1;
 }
-function badges() {
-  const n = Object.keys(M.ach || {}).length;
-  return `<section class="wide"><div class="row sp"><h2>Achievements</h2><span>${n} of ${Object.keys(ACH).length}, ${ACH_PAY} jelly each</span></div><div class="badges">${Object.entries(
-    ACH,
-  )
-    .map(
-      ([k, a]) =>
-        `<div class="badge ${M.ach?.[k] ? 'got' : ''}">${ic(a[0])}<p><b>${a[1]}</b>${a[2]}${M.ach?.[k] ? '<span class="sr">, earned</span>' : ''}</p></div>`,
-    )
-    .join('')}</div></section>`;
-}
-
 // One hint at a time, only until the player has cleared their first day
 function hint() {
   let t = '';

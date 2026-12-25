@@ -23,7 +23,10 @@ function scramble(text) {
 function redeem(text) {
   const id = scramble(text),
     gift = Object.hasOwn(GIFTS, id) && GIFTS[id];
-  if (!gift) return "That code doesn't work. Check the spelling and try again.";
+  if (!gift) {
+    earn('guess');
+    return "That code doesn't work. Check the spelling and try again.";
+  }
   if (M.codes.includes(id)) return 'You have already used that code.';
   const { combs = 0, crates = [] } = gift,
     next = ['b_next', 'What else?', () => show.next(), 1];
