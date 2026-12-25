@@ -74,6 +74,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.04, Math.max(0, (now - last) / 1000));
   last = now;
+  pad.update(now, dt);
   // a tiny freeze on big hits makes them land harder
   if (mode === 'day' && G.stop > 0) G.stop -= dt;
   else if (mode === 'day' && !tutorial.frozen()) {

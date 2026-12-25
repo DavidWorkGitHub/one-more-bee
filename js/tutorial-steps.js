@@ -2,7 +2,7 @@
 //
 //   id        a name for the step
 //   when      () => true while the right screen is showing. The step waits, hidden, until then
-//   text      one short instruction, or { mouse, touch } when the controls differ
+//   text      one short instruction, or { mouse, touch, pad } when the controls differ
 //   target    what to point at: a CSS selector, a spot on the field from onField(), or a list.
 //             The arrow points at the first one; every one is lit up
 //   done      (ctx) => true once the player has done it. Leave it out to show a button instead
@@ -41,6 +41,7 @@ const TUTORIAL = [
     text: {
       mouse: 'This is your swarm. Move the mouse or use the arrow keys to steer it.',
       touch: 'This is your swarm. Drag your finger to steer it.',
+      pad: 'This is your swarm. Push the left stick to steer it.',
     },
     target: () => onField(G, (G.reach || 60) + 6),
     enter: (c) => Object.assign(c, { x: G.x, y: G.y, far: 0 }),
@@ -80,6 +81,7 @@ const TUTORIAL = [
     text: {
       mouse: 'A wasp! It eats bees. Aim at it, then click or press Space to dash through it.',
       touch: 'A wasp! It eats bees. Steer at it, then tap Dash.',
+      pad: () => `A wasp! It eats bees. Steer at it, then press ${pad.name('dash')} to dash through it.`,
     },
     target: () => {
       const wasp = G.ws[0] && onField(G.ws[0], 40);
@@ -110,6 +112,7 @@ const TUTORIAL = [
     text: {
       mouse: 'The jar is full! Press H or click here to fly home.',
       touch: 'The jar is full! Tap here to fly home.',
+      pad: () => `The jar is full! Press ${pad.name('home')} to fly home.`,
     },
     target: '#home',
     done: () => mode !== 'day',

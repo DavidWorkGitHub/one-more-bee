@@ -171,6 +171,32 @@ button:focus-visible,
   outline-offset: -3px;
 }
 
+/* With a controller the chosen button has to stand out from across the room */
+.pad button:focus,
+.pad .pick input:focus + span {
+  outline: 4px solid currentColor;
+  outline-offset: -9px;
+  filter: brightness(1.14);
+}
+.pad .comb button:focus {
+  outline: 0;
+  background-color: #fff;
+  color: #12332d;
+}
+.pad input[type='range']:focus,
+.pad input[type='checkbox']:focus,
+.pad textarea:focus,
+.pad input[type='text']:focus {
+  outline: 4px solid var(--honey);
+  outline-offset: 3px;
+}
+.pad #cv {
+  cursor: none;
+}
+.pad #home kbd {
+  display: inline-block;
+}
+
 /* ==== Small parts ==== */
 .pip i {
   width: 14px;

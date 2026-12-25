@@ -78,18 +78,28 @@ function badges() {
 // One hint at a time, only until the player has cleared their first day
 function hint() {
   let t = '';
-  const touch = matchMedia('(hover:none)').matches;
+  // one line for each way of playing: mouse and keys, touch, controller
+  const touch = matchMedia('(hover:none)').matches,
+    how = (mouse, finger, stick) => (pad.using() ? stick : touch ? finger : mouse);
   if (!M.taught && !tutorial.active && mode === 'day' && G.intro <= 0) {
     if (!G.didFlower)
-      t = touch
-        ? 'Drag to fly over a flower and gather its pollen'
-        : 'Move over a flower to gather its pollen';
+      t = how(
+        'Move over a flower to gather its pollen',
+        'Drag to fly over a flower and gather its pollen',
+        'Use the left stick to fly over a flower and gather its pollen',
+      );
     else if (G.got >= G.quota)
-      t = touch
-        ? 'Target reached! Tap Fly home, or stay for more pollen'
-        : 'Target reached! Press H to fly home, or stay for more pollen';
+      t = how(
+        'Target reached! Press H to fly home, or stay for more pollen',
+        'Target reached! Tap Fly home, or stay for more pollen',
+        `Target reached! Press ${pad.name('home')} to fly home, or stay for more pollen`,
+      );
     else if (!G.didHit && G.ws.length)
-      t = touch ? 'A wasp! Steer at it and tap Dash' : 'A wasp! Aim at it, then click or press Space to dash';
+      t = how(
+        'A wasp! Aim at it, then click or press Space to dash',
+        'A wasp! Steer at it and tap Dash',
+        `A wasp! Steer at it, then press ${pad.name('dash')} to dash`,
+      );
     else t = 'Fill the jar before the sun sets';
   }
   const h = $('hint');

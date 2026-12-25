@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2
+
+**Controller support**
+
+- Plug in or connect a controller and the whole game works with it, menus included. Xbox, PlayStation and Nintendo controllers each see their own button names.
+- Left stick or D-pad to steer, and a light push flies slower. Any trigger, or the bottom button, dashes. The top button flies home and the menu button pauses.
+- In menus, the stick moves between buttons, the bottom button presses and the right button goes back.
+- It buzzes when you lose a bee or hit a boss. The Screen shake setting turns this off.
+- The tutorial and hints change their wording to match.
+- If the controller disconnects, the game pauses.
+
 ## 2.1
 
 **The shop**

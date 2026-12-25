@@ -234,6 +234,7 @@ function lose(n, x, y) {
     say(x, y, '-1 bee', '#ff8a7a');
   }
   G.shake = 0.25;
+  pad.buzz(0.55, 130);
   sfx.lose();
 }
 function dash() {
@@ -506,6 +507,7 @@ function step(dt) {
         burst(b.x, b.y, 1.8);
         say(b.x, b.y - 30, fmt(hurt), '#fff');
         G.stop = 0.06;
+        pad.buzz(0.9, 110);
         sfx.boss();
       }
     } else if (b.st !== 'leap' && d < rad * 0.7 + 34 && b.cd <= 0) {

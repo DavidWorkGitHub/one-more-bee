@@ -204,14 +204,11 @@ const tutorial = (() => {
     find('.tip').setAttribute('d', tip);
   }
   function say(s) {
-    const t =
-        typeof s.text === 'function'
-          ? s.text()
-          : typeof s.text === 'string'
-            ? s.text
-            : byTouch
-              ? s.text.touch
-              : s.text.mouse,
+    // text can be a line, a function, or different lines for { mouse, touch, pad }
+    const t = [s.text, s.text.mouse, byTouch && s.text.touch, pad.using() && s.text.pad]
+        .filter((v) => typeof v === 'string' || typeof v === 'function')
+        .map((v) => (typeof v === 'function' ? v() : v))
+        .pop(),
       line = praisedAt ? 'Nice!' : t;
     if (words.textContent !== line) words.textContent = line;
   }

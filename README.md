@@ -19,12 +19,12 @@
 
 Survive ten days. Gather enough pollen before sunset each day, beat a boss on day 5 and the Hornet Queen on day 10.
 
-| Action | Mouse and keyboard | Touch |
-| --- | --- | --- |
-| Steer the swarm | Move the mouse, arrow keys or WASD | Drag |
-| Dash through wasps | Click or Space | Dash button, or tap with a second finger |
-| Fly home after reaching the target | H | Fly home button |
-| Pause | Esc or P | Pause button |
+| Action | Mouse and keyboard | Touch | Controller |
+| --- | --- | --- | --- |
+| Steer the swarm | Move the mouse, arrow keys or WASD | Drag | Left stick or D-pad |
+| Dash through wasps | Click or Space | Dash button, or tap with a second finger | A / Cross, or a trigger |
+| Fly home after reaching the target | H | Fly home button | Y / Triangle |
+| Pause | Esc or P | Pause button | Menu / Options |
 
 Reaching the target gives you a choice: fly home safely, or stay out for more pollen and risk the run.
 
@@ -103,6 +103,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/feedback.js`](js/feedback.js) | Run log and feedback form |
 | [`js/tutorial-steps.js`](js/tutorial-steps.js) | The tutorial's steps, as a list to edit |
 | [`js/tutorial.js`](js/tutorial.js) | Runs the tutorial: spotlight, arrow, skip and replay |
+| [`js/gamepad.js`](js/gamepad.js) | Controllers, in play and in the menus |
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
 | [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |
 
