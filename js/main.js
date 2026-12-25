@@ -4,28 +4,18 @@ const aim = (e) => {
   if (mode !== 'day') return;
   const r = cv.getBoundingClientRect();
   G.moved = 1;
+  G.point = true;
   G.tx = (e.clientX - r.left) / Z;
-  G.ty = (e.clientY - r.top) / Z - (e.pointerType === 'touch' ? 46 : 0);
+  G.ty = (e.clientY - r.top) / Z;
 };
-let finger = null;
+// Fingers have their own rules, in touch.js
 cv.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'touch') {
-    if (finger === null) {
-      finger = e.pointerId;
-      aim(e);
-    } else dash();
-  } else {
-    aim(e);
-    dash();
-  }
+  if (e.pointerType === 'touch') return joy.down(e);
+  aim(e);
+  dash();
 });
-cv.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'touch' || e.pointerId === finger) aim(e);
-});
-for (const n of ['pointerup', 'pointercancel'])
-  addEventListener(n, (e) => {
-    if (e.pointerId === finger) finger = null;
-  });
+cv.addEventListener('pointermove', (e) => (e.pointerType === 'touch' ? joy.move(e) : aim(e)));
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, joy.up);
 $('dash').addEventListener('pointerdown', (e) => {
   e.preventDefault();
   dash();
@@ -76,6 +66,7 @@ function loop(now) {
     dt = Math.min(0.04, Math.max(0, gap / 1000));
   last = now;
   pad.update(now, dt);
+  joy.update();
   // a tiny freeze on big hits makes them land harder
   if (mode === 'day' && G.stop > 0) G.stop -= dt;
   else if (mode === 'day' && !tutorial.frozen()) {
@@ -100,6 +91,7 @@ function load(o) {
   if (!M.queens.length) M.queens = ['honey'];
   if (!M.queens.includes(M.queen)) M.queen = 'honey';
   if (!LOOKS[M.gfx]) M.gfx = 'auto';
+  if (!STEER[M.steer]) M.steer = 'float';
   // the shake switch used to turn off vibration as well
   if (o.vib === undefined && o.shake === false) M.vib = false;
   checkOutfits();

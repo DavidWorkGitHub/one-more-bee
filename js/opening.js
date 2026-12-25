@@ -95,6 +95,140 @@ const opening = (() => {
   // ==== Places a box can be opened in ====
   // Each one paints the whole background once. Without one, it is a dark room tinted by the box
   const SCENES = {
+    nights(q, w, h) {
+      const road = h * 0.7;
+      SCENERY.mesh(
+        q,
+        -20,
+        -20,
+        w + 40,
+        road + 50,
+        Math.max(30, w / 24),
+        (_, y) => mix(rgb('#0d0a26'), rgb('#3a1c6e'), clamp(y / road) ** 1.6),
+        0.07,
+        5,
+      );
+      for (let i = 0; i < 60; i++) {
+        q.fillStyle = `rgba(255,255,255,${0.25 + (i % 4) * 0.16})`;
+        q.fillRect(((i * 0.618034) % 1) * w, ((i * 0.754878) % 1) * road * 0.6, 1.3, 1.3);
+      }
+      const M_ = [w * 0.8, h * 0.15, Math.min(w, h) * 0.07];
+      for (const [k, c] of [
+        [1.7, 'rgba(200,180,255,.12)'],
+        [1, '#f1eaff'],
+      ]) {
+        q.fillStyle = c;
+        q.beginPath();
+        for (const [x, y] of ring(14, M_[2] * k)) q.lineTo(M_[0] + x, M_[1] + y);
+        q.fill();
+      }
+      // a street of tall buildings, each with a sign
+      const NEON = ['#ff3fa4', '#2ee6d6', '#ffd23a', '#a06aff'],
+        lines = (pts, c, x, y, s, shut) => {
+          for (const [wide, a] of [
+            [6, 0.16],
+            [3.4, 0.34],
+            [1.3, 1],
+          ]) {
+            q.globalAlpha = a;
+            q.strokeStyle = wide < 2 ? css(mix(rgb(c), [255, 255, 255], 0.55)) : c;
+            q.lineWidth = wide;
+            q.lineJoin = q.lineCap = 'round';
+            q.beginPath();
+            for (const [a_, b_] of pts) q.lineTo(x + a_ * s, y + b_ * s);
+            if (shut) q.closePath();
+            q.stroke();
+          }
+          q.globalAlpha = 1;
+        },
+        SIGNS = [
+          ring(6, 1),
+          [
+            [0, 1],
+            [-1, 0],
+            [-0.85, -0.65],
+            [-0.4, -0.75],
+            [0, -0.35],
+            [0.4, -0.75],
+            [0.85, -0.65],
+            [1, 0],
+          ],
+          [
+            [0.3, -1],
+            [-0.6, 0.15],
+            [0, 0.15],
+            [-0.3, 1],
+            [0.6, -0.25],
+            [0, -0.25],
+          ],
+          ring(10, 1).map(([a, b], k) => (k % 2 ? [a * 0.45, b * 0.45] : [a, b])),
+        ],
+        u = Math.max(34, w / 9),
+        n = Math.ceil(w / u);
+      for (let i = 0; i <= n; i++) {
+        const x = i * u - u * 0.3,
+          off = Math.abs(x + u / 2 - w / 2) / (w / 2),
+          tall = road * (0.2 + 0.52 * off ** 0.8 + ((i * 7) % 4) * 0.05),
+          c = NEON[i % 4];
+        q.fillStyle = ['#1b1244', '#231752', '#150e38'][i % 3];
+        q.fillRect(x, road - tall, u + 1, tall);
+        for (let a = 0; a < u / 9 - 1; a++)
+          for (let b = 0; b < tall / 11 - 2; b++)
+            if ((a * 3 + b * 5 + i) % 4 === 0) {
+              q.fillStyle = (a + b) % 3 ? 'rgba(255,214,130,.55)' : 'rgba(120,220,255,.5)';
+              q.fillRect(x + 5 + a * 9, road - tall + 9 + b * 11, 4, 5);
+            }
+        if (off > 0.3) lines(SIGNS[i % 4], c, x + u / 2, road - tall * 0.72, u * 0.24, true);
+        lines(
+          [
+            [0, 0],
+            [u, 0],
+          ],
+          c,
+          x,
+          road - 3,
+          1,
+        );
+      }
+      // the wet road shows all of it again, upside down
+      SCENERY.mesh(
+        q,
+        -20,
+        road,
+        w + 40,
+        h - road + 30,
+        Math.max(30, w / 24),
+        (_, y) => mix(rgb('#2a1656'), rgb('#0b0820'), clamp((y - road) / (h - road))),
+        0.09,
+        8,
+      );
+      for (let i = 0; i <= n; i++) {
+        const x = i * u + u * 0.2,
+          c = rgb(NEON[i % 4]);
+        for (let k = 0; k < 5; k++) {
+          q.fillStyle = css(c, 0.26 - k * 0.045);
+          const y = road + 4 + k * (h - road) * 0.15,
+            l = u * (0.34 - k * 0.03) * (k % 2 ? 0.75 : 1);
+          q.beginPath();
+          q.moveTo(x - l, y);
+          q.lineTo(x, y - 2 - k);
+          q.lineTo(x + l, y);
+          q.lineTo(x, y + 2 + k);
+          q.fill();
+        }
+      }
+      q.fillStyle = 'rgba(255,230,150,.4)';
+      for (let k = 0; k < 4; k++) {
+        const y = road + (h - road) * (0.14 + k * 0.24),
+          s = 1.5 + k * 1.6;
+        q.beginPath();
+        q.moveTo(w / 2 - s, y);
+        q.lineTo(w / 2 + s, y);
+        q.lineTo(w / 2 + s * 1.6, y + (h - road) * 0.13);
+        q.lineTo(w / 2 - s * 1.6, y + (h - road) * 0.13);
+        q.fill();
+      }
+    },
     beach(q, w, h) {
       const sea = h * 0.61,
         sky = [

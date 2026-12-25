@@ -74,6 +74,7 @@ const pad = (() => {
   // ==== Playing ====
   function play(x, y, hit) {
     if (x || y) {
+      G.point = false;
       // the swarm flies at 9 times the distance to its target, up to its top speed. Below 8 it would lose its aim
       const push = Math.min(1, Math.hypot(x, y)),
         far = Math.max(8.5, (G.s.speed / 9) * push * (push > 0.95 ? 3 : 1));

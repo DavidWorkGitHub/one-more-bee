@@ -25,6 +25,7 @@ let M = {
     vib: true,
     nums: true,
     calm: false, // less movement
+    steer: 'float', // the joystick on touch screens. See touch.js
     left: false, // the dash button on the left
     quick: false, // crates go straight to the prize
     pages: true, // the honeycomb wave between menus

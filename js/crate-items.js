@@ -46,6 +46,22 @@ const CRATES = {
       hat.afro=Big afro=legendary coat.chrome=Rainbow chrome=legendary hat.skyline=Neon skyline=legendary
       hat.hauler=Honey hauler=mythic`,
   },
+  nights: {
+    name: 'Neon nights crate',
+    col: '#8a3fe0',
+    trim: '#ff3fa4',
+    planks: ['#2a1a5e', '#3d2486', '#5a35b0'],
+    lid: ['#231650', '#17102e'],
+    scene: 'nights',
+    crate: 13,
+    key: 19,
+    from: 'Clear day 8',
+    items: `face.hearts=Heart shades=common hat.snapback=Backwards cap=common coat.leopard=Leopard print=common
+      trail.notes=Music notes=common trail.confetti=Confetti=common hat.pro=The Pro=rare
+      hat.boombox=Boombox=rare wings.laser=Laser wings=rare coat.tiger=White tiger=rare
+      hat.hot=Hot 2gether=epic hat.disco=Disco ball=epic face.chrome=Chrome visor=epic trail.bolts=Lightning=epic
+      hat.stone=Irredeemabee=legendary coat.blackgold=Black and gold=legendary hat.yacht=Party yacht=mythic`,
+  },
   spooky: {
     name: 'Spooky crate',
     col: '#f07a2c',
@@ -180,6 +196,29 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
   const slab = (m, pts, half, col, z = 0) => m.at({ z, rx: -FRONT }, () => m.plate(pts, half, col));
   // a box with a lighter top
   const sides6 = (col) => (i) => (i === 2 ? col : i < 2 ? col : shadeOf(col));
+  // the outline of a heart, about r high and wide
+  const heart = (r, n = 16) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (i / n) * 2 * Math.PI;
+      return [
+        ((16 * Math.sin(t) ** 3) / 17) * r,
+        ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17) * r,
+      ];
+    });
+  // a tongue of fire
+  const flame = (m, x, z, h, r, col, low = 0) =>
+    m.at({ x, z, y: low, rz: -x * 0.35, rx: z * 0.35 }, () =>
+      m.lathe(
+        [
+          [0, r * 0.55],
+          [h * 0.3, r],
+          [h * 0.66, r * 0.52],
+          [h, 0.01],
+        ],
+        6,
+        col,
+      ),
+    );
   // a leaning palm tree, standing at y 0.25
   function PALM(m) {
     m.tube(
@@ -615,6 +654,342 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
           [0.3, -0.42],
         ])
           m.at({ x, y: 0.12, z }, () => m.ball(0.11, 0.11, 0.11, 6, 4, '#4a5fc4'));
+      });
+    },
+    snapback(m) {
+      dome(
+        m,
+        [
+          [-0.16, 0.97],
+          [0.24, 0.93],
+          [0.56, 0.62],
+          [0.7, 0.05],
+        ],
+        sides('#4b2a9a', '#3b2080'),
+        8,
+      );
+      m.at({ y: -0.08, rz: 0.2 }, () =>
+        m.plate(
+          [
+            [-0.6, -0.7],
+            [-1.4, -0.56],
+            [-1.62, 0],
+            [-1.4, 0.56],
+            [-0.6, 0.7],
+          ],
+          0.05,
+          '#ff3fa4',
+        ),
+      );
+      m.at({ y: 0.72 }, () => m.ball(0.1, 0.07, 0.1, 6, 3, '#ff3fa4'));
+      m.at({ x: 0.9, y: 0.22, ry: FRONT, rx: -0.3 }, () =>
+        m.gem(SCENERY.ring(6, 0.26), '#2ee6d6', { h: 0.05, thick: 0.03 }),
+      );
+    },
+    pro(m) {
+      // has seen it all, won it all, and would like to go to bed
+      m.at({ y: 0.74 }, () => {
+        m.ball(0.74, 0.7, 0.74, 9, 7, sides('#ffe19a', '#f8d280'));
+        both((s) => {
+          m.tube(
+            [
+              [0.06, 0.5, s * 0.46],
+              [0.02, 0.86, s * 0.7],
+              [0.16, 1.08, s * 0.6],
+            ],
+            [0.2, 0.13, 0.006],
+            6,
+            sides('#ff8a4a', '#f0743a'),
+          );
+          // eyes that can't be bothered
+          m.at({ x: 0.67, y: 0.12, z: s * 0.27, ry: FRONT - s * 0.36 }, () => {
+            m.gem(
+              [
+                [-0.17, 0.05],
+                [0.17, 0.05],
+                [0.13, -0.08],
+                [0, -0.13],
+                [-0.13, -0.08],
+              ],
+              '#2b2033',
+              { h: 0.01, thick: 0.04 },
+            );
+            m.box([-0.19, 0.045, -0.02], [0.19, 0.1, 0.08], '#e0b45e');
+          });
+          // a headset, for giving orders
+          m.at({ y: 0.02, z: s * 0.76, rx: FRONT * s }, () =>
+            m.lathe(
+              [
+                [-0.06, 0.24],
+                [0.08, 0.27],
+                [0.14, 0.12],
+              ],
+              8,
+              sides('#3d2486', '#2a1a5e'),
+            ),
+          );
+        });
+        m.at({ y: 0.02, ry: FRONT }, () => m.hoop(0.8, 0.78, 0.06, 5, '#2a1a5e', 0, 0.5));
+        m.tube(
+          [
+            [0.05, -0.08, 0.82],
+            [0.5, -0.32, 0.7],
+            [0.76, -0.3, 0.3],
+          ],
+          [0.04, 0.035, 0.075],
+          5,
+          '#2a1a5e',
+        );
+        m.tube(
+          [
+            [0.7, -0.24, -0.2],
+            [0.73, -0.24, 0],
+            [0.7, -0.2, 0.16],
+          ],
+          0.035,
+          4,
+          '#2b2033',
+        );
+      });
+    },
+    hot(m) {
+      // two hearts that got a little too close
+      m.at({ x: 0.02, y: 0.94, ry: FRONT }, () => {
+        m.at({ x: 0.16, rz: -0.12 }, () =>
+          m.gem(heart(0.76), (i) => (i % 2 ? '#ff5fb0' : '#ff3f9c'), { h: 0.24, thick: 0.13, flat: 0.45 }),
+        );
+        m.at({ x: -0.5, y: -0.16, z: 0.2, rz: 0.24 }, () =>
+          m.gem(heart(0.46), (i) => (i % 2 ? '#ff8ac6' : '#ff6fb6'), { h: 0.18, thick: 0.1, flat: 0.4 }),
+        );
+        m.at({ x: 0.52, y: 0.5, z: 0.26 }, () =>
+          m.gem(
+            SCENERY.ring(8, 1).map(([a, b], i) => [a * (i % 2 ? 0.05 : 0.17), b * (i % 2 ? 0.05 : 0.17)]),
+            '#fff6c0',
+            { h: 0.04, thick: 0.02 },
+          ),
+        );
+      });
+      for (const [x, z, h, r, col] of [
+        [0.34, -0.36, 0.92, 0.25, '#ff7a2b'],
+        [0.4, 0.3, 0.84, 0.24, '#ff7a2b'],
+        [0.46, -0.02, 0.7, 0.24, '#ffa62b'],
+        [0.52, -0.24, 0.52, 0.17, '#ffd23a'],
+        [0.56, 0.18, 0.46, 0.16, '#ffd23a'],
+        [-0.3, -0.34, 0.8, 0.24, '#f0552b'],
+        [-0.3, 0.36, 0.72, 0.24, '#f0552b'],
+        [-0.36, 0, 0.62, 0.24, '#ff8a2b'],
+      ])
+        flame(m, x, z, h, r, col, -0.06);
+    },
+    disco(m) {
+      dome(
+        m,
+        [
+          [-0.1, 0.62],
+          [0.04, 0.6],
+          [0.1, 0.16],
+          [0.3, 0.1],
+        ],
+        sides('#4b2a9a', '#3b2080'),
+        9,
+      );
+      m.at({ y: 0.92, rz: 0.2 }, () =>
+        m.ball(
+          0.68,
+          0.68,
+          0.68,
+          14,
+          11,
+          (i, j) => ['~#dfe6f6', '~~#ffffff', '~#aeb8d4', '~#f4f8ff'][(i * 3 + j * 5) % 4],
+        ),
+      );
+      for (const [x, y, z, r, col] of [
+        [0.5, 1.6, 0.4, 0.17, '#ff6fc0'],
+        [0.7, 0.6, -0.62, 0.13, '#2ee6d6'],
+        [-0.3, 1.62, -0.5, 0.14, '#ffe06a'],
+      ])
+        m.at({ x, y, z, ry: FRONT }, () =>
+          m.gem(
+            SCENERY.ring(8, 1).map(([a, b], i) => [a * (i % 2 ? r * 0.3 : r), b * (i % 2 ? r * 0.3 : r)]),
+            col,
+            { h: 0.03, thick: 0.02 },
+          ),
+        );
+    },
+    boombox(m) {
+      m.at({ y: 0.04 }, () => {
+        m.box([-0.26, 0, -0.96], [0.26, 0.8, 0.96], sides6('#4b2a9a'));
+        m.box([0.24, 0.62, -0.88], [0.3, 0.74, 0.88], '#2a1a5e');
+        [-0.72, -0.5, -0.28, -0.06].forEach((z, i) =>
+          m.box([0.29, 0.645, z], [0.34, 0.715, z + 0.14], ['#ff3fa4', '#ffd23a', '#2ee6d6', '#ffffff'][i]),
+        );
+        both((s) => {
+          m.at({ x: 0.26, y: 0.31, z: s * 0.6, ry: FRONT }, () => {
+            m.gem(SCENERY.ring(12, 0.29), '#17102e', { h: 0.01, thick: 0.04, flat: 0.9, side: '~#e8eefa' });
+            m.at({ z: 0.05 }, () =>
+              m.gem(SCENERY.ring(10, 0.2), s > 0 ? '#ff3fa4' : '#2ee6d6', { h: -0.05, thick: 0.03 }),
+            );
+            m.at({ z: 0.07 }, () => m.ball(0.075, 0.075, 0.05, 6, 3, '#fff6e6'));
+          });
+          m.tube(
+            [
+              [0, 0.78, s * 0.8],
+              [0, 1.04, s * 0.72],
+              [0, 1.04, 0],
+            ],
+            0.06,
+            5,
+            '~#cfd6ea',
+          );
+        });
+        m.box([0.25, 0.12, -0.24], [0.3, 0.52, 0.24], '#17102e');
+        m.box([0.29, 0.24, -0.17], [0.31, 0.42, 0.17], '#ffc64a');
+        m.tube(
+          [
+            [-0.16, 0.78, -0.86],
+            [-0.3, 1.62, -1.12],
+          ],
+          [0.03, 0.015],
+          4,
+          '~#cfd6ea',
+        );
+        m.at({ x: -0.3, y: 1.64, z: -1.12 }, () => m.ball(0.06, 0.06, 0.06, 6, 4, '#ff3fa4'));
+      });
+    },
+    stone(m) {
+      // as hard as a rock, inside and out. The daisy is not up for discussion
+      const rock = (i, j) => ['#7286a4', '#64789a', '#7f93b0', '#5a6c8c'][(i * 3 + j * 2) % 4],
+        glow = '#ff3fa4';
+      m.at({ y: 0.76 }, () => {
+        m.ball(0.8, 0.74, 0.8, 9, 7, rock);
+        both((s) => {
+          m.tube(
+            [
+              [0.04, 0.46, s * 0.56],
+              [-0.04, 0.82, s * 0.92],
+              [0.14, 1.2, s * 0.82],
+            ],
+            [0.25, 0.17, 0.006],
+            6,
+            rock,
+          );
+          m.at({ x: 0.7, y: 0.08, z: s * 0.3, ry: FRONT - s * 0.4 }, () => {
+            const eye = [
+              [-0.24 * s, 0.17],
+              [0.2 * s, -0.02],
+              [0.1 * s, -0.16],
+              [-0.12 * s, -0.12],
+            ];
+            m.gem(eye, '#0d0a18', { h: 0.005, thick: 0.05 });
+            m.at({ z: 0.06, y: 0.0 }, () =>
+              m.gem(
+                eye.map(([x, y]) => [x * 0.5, y * 0.5]),
+                glow,
+                { h: 0.01, thick: 0.01 },
+              ),
+            );
+          });
+        });
+        // the cracks go all the way in
+        const at = (a, b) => [
+          Math.cos(b) * Math.cos(a) * 0.815,
+          Math.sin(b) * 0.755,
+          Math.cos(b) * Math.sin(a) * 0.815,
+        ];
+        for (const line of [
+          [
+            [0, 1.45],
+            [0.22, 1.0],
+            [-0.06, 0.7],
+            [0.14, 0.42],
+          ],
+          [
+            [0.22, 1.0],
+            [0.8, 0.82],
+            [1.2, 0.94],
+          ],
+          [
+            [0.02, -0.34],
+            [0.12, -0.62],
+            [-0.1, -0.9],
+          ],
+          [
+            [1.0, -0.1],
+            [1.3, 0.2],
+            [1.75, 0.12],
+          ],
+          [
+            [1.3, 0.2],
+            [1.24, 0.56],
+          ],
+        ])
+          m.tube(
+            line.map(([a, b]) => at(a, b)),
+            0.028,
+            4,
+            glow,
+          );
+        m.tube(
+          [
+            [-0.12, 0.66, 0.2],
+            [-0.16, 0.98, 0.24],
+          ],
+          0.03,
+          4,
+          '#5cb84a',
+        );
+        m.at({ x: -0.14, y: 1.06, z: 0.26, ry: FRONT, rx: -0.4 }, () => flower(m, 0.2, 7, '#ffffff'));
+      });
+    },
+    yacht(m) {
+      // open all night
+      const deck = (k) =>
+        [
+          [1.36, 0],
+          [0.86, 0.38],
+          [0.1, 0.52],
+          [-1.1, 0.46],
+          [-1.1, -0.46],
+          [0.1, -0.52],
+          [0.86, -0.38],
+        ].map(([x, z]) => [x * k, z * k]);
+      m.at({ y: 0.02 }, () => {
+        m.at({ y: -0.02 }, () => m.plate(deck(0.9), 0.05, '#2ee6ff'));
+        m.at({ y: 0.12 }, () => m.plate(deck(0.88), 0.1, '#3d2486'));
+        m.at({ y: 0.26 }, () => m.plate(deck(0.96), 0.06, '#ff3fa4'));
+        m.at({ y: 0.4 }, () => m.plate(deck(1), 0.09, '#ffffff'));
+        m.at({ y: 0.5 }, () => m.plate(deck(0.92), 0.015, '#c98a4f'));
+        m.box([-0.74, 0.5, -0.34], [0.46, 0.78, 0.34], (i) => (i === 2 ? '#ffffff' : '#f0ecfa'));
+        m.box([-0.66, 0.57, -0.352], [0.38, 0.7, 0.352], '#241a4a');
+        m.box([0.4, 0.57, -0.28], [0.472, 0.7, 0.28], '#241a4a');
+        m.box([-0.82, 0.78, -0.4], [0.5, 0.83, 0.4], '#ffffff');
+        m.box([-0.6, 0.83, -0.24], [0.1, 1.05, 0.24], '#f0ecfa');
+        m.box([-0.54, 0.89, -0.25], [0.112, 1.0, 0.25], '#241a4a');
+        m.box([-0.66, 1.05, -0.3], [0.16, 1.09, 0.3], '#ff3fa4');
+        // the dance floor
+        m.tube(
+          [
+            [-0.24, 1.08, 0],
+            [-0.24, 1.4, 0],
+          ],
+          0.035,
+          4,
+          '~#cfd6ea',
+        );
+        m.at({ x: -0.24, y: 1.52 }, () =>
+          m.ball(0.19, 0.19, 0.19, 9, 7, (i, j) => ((i + j) % 2 ? '~~#ffffff' : '~#dfe6f6')),
+        );
+        for (let i = 0; i < 6; i++)
+          both((s) =>
+            m.at({ x: -0.92 + i * 0.36, y: 0.55, z: s * (0.45 - Math.max(0, i - 3) * 0.07) }, () =>
+              m.ball(0.045, 0.045, 0.045, 5, 3, ['#ffe06a', '#2ee6d6', '#ff7ac0'][i % 3]),
+            ),
+          );
+        m.at({ x: -0.96, y: 0.42, z: 0, s: 0.42 }, () => PALM(m));
+        m.at({ x: 0.78, y: 0.66, z: 0 }, () => {
+          m.ball(0.17, 0.17, 0.17, 7, 5, '#ffc93a');
+          m.box([0.11, 0, -0.15], [0.2, 0.08, 0.15], '#2c2a3c');
+        });
       });
     },
     hauler(m) {
@@ -1984,6 +2359,15 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     bridge(m, frame);
   };
   Object.assign(FACES, {
+    hearts: (m) => shades(m, heart(0.5), '#ff4f9a', '#ffe06a'),
+    chrome(m) {
+      const arc = Array.from({ length: 13 }, (_, i) => {
+        const a = -1.26 + i * 0.21;
+        return [Math.cos(a) * 1.22, 0.25, Math.sin(a) * 1.13];
+      });
+      m.tube(arc, 0.27, 8, '~~#ffffff');
+      both((s) => m.at({ x: 0.34, y: 0.26, z: s * 1.07 }, () => m.ball(0.2, 0.28, 0.12, 6, 4, '~#8c93ad')));
+    },
     amber(m) {
       // square lenses you can see through, in a thin gold frame
       lens(m, () => {
@@ -2253,6 +2637,7 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     (i) =>
       cols[i % cols.length];
   Object.assign(WINGS, {
+    laser: { shape: 'thin', front: '#ff3fa4d8', back: '#2ee6ffd8', size: 1.32 },
     sunset: {
       shape: 'feather',
       front: cycle('#ffc64aee', '#ff8a5cee', '#ff4f8fee', '#b04ad0ee'),
@@ -2332,6 +2717,60 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     ['#c9362f', '#ffffff'],
   ];
   Object.assign(COATS, {
+    leopard: {
+      a: '#f2b24a',
+      b: '#5a3418',
+      head: '#f2b24a',
+      fur: '#ffe2a8',
+      paint: (i) => (i < 7 ? '#f0ad45' : undefined),
+      print(m, skin, chest) {
+        for (let i = 0; i < (chest ? 16 : 46); i++) {
+          const x = (chest ? 0.36 : 0.64) * Math.sin(i * 2.7 + 0.4),
+            a = i * 2.39996,
+            r = 0.052 + 0.014 * ((i * 7) % 3),
+            blot = (k, col, lift) =>
+              m.flat(
+                Array.from({ length: 6 }, (_, j) => {
+                  const t = j * 1.047 + i,
+                    w = r * k * (1 + 0.26 * Math.sin(j * 2.3 + i)),
+                    [X, Y, Z] = skin(x + Math.cos(t) * w, a + Math.sin(t) * w * 2.2);
+                  return [X, Y * lift, Z * lift];
+                }),
+                col,
+              );
+          blot(1, '#3a2014', 1.02);
+          if (i % 3) blot(0.5, '#d0842e', 1.045);
+        }
+      },
+    },
+    tiger: {
+      a: '#f6f4fb',
+      b: '#2a2440',
+      head: '#ffffff',
+      fur: '#ffffff',
+      paint: (i, j) => (i < 7 ? ((i + j) % 2 ? '#ffffff' : '#ece9f6') : undefined),
+      print(m, skin, chest) {
+        // stripes that start on its back and come to a point on its side
+        for (const s of [-1, 1])
+          for (let i = 0; i < (chest ? 3 : 6); i++) {
+            const x = chest ? -0.24 + i * 0.22 : -0.56 + i * 0.22,
+              long = 1.5 + 0.5 * ((i * 5) % 3),
+              n = 7;
+            for (let k = 0; k < n; k++) {
+              const at = (t, w) =>
+                skin(x + 0.05 * Math.sin(t * 7 + i) + w * 0.055 * (1 - t), s * (0.04 + t * long));
+              m.flat([at(k / n, -1), at(k / n, 1), at((k + 1) / n, 1), at((k + 1) / n, -1)], '#2a2440');
+            }
+          }
+      },
+    },
+    blackgold: {
+      a: '~#ffcf4a',
+      b: '~#4a4458',
+      head: '~#5a5468',
+      fur: '~#ffcf4a',
+      paint: (i) => (i < 7 ? (i % 2 ? '~#ffcf4a' : '~#5a5468') : undefined),
+    },
     flamingo: { a: '#ff7ab0', b: '#7a1f5a', head: '#ff92c2', fur: '#ffe4ef' },
     // his shirt has palm trees all over it. b is his trousers
     barry: {
@@ -2552,6 +2991,72 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     );
   };
   Object.assign(TRAILS, {
+    notes(g, n) {
+      const col = ['#ff5fb0', '#2ee6d6', '#ffd23a'][n % 3];
+      const two = n % 2;
+      g.fillStyle = col;
+      for (const x of two ? [-5, 4] : [-2]) {
+        shape(
+          g,
+          poly(8, 3.4, 2.6).map(([a, b]) => [a + x, b + 5]),
+          col,
+        );
+        g.fillRect(x + 1.9, -6, 1.7, 11);
+      }
+      if (two)
+        shape(
+          g,
+          [
+            [-3.1, -8],
+            [7.6, -6.4],
+            [7.6, -3.2],
+            [-3.1, -4.8],
+          ],
+          col,
+        );
+      else
+        shape(
+          g,
+          [
+            [-0.1, -7],
+            [5.4, -2.6],
+            [4.4, 1.4],
+            [1.6, -2],
+          ],
+          col,
+        );
+    },
+    confetti(g, n) {
+      const cols = ['#ff3fa4', '#2ee6d6', '#ffd23a', '#8a4ff0', '#ffffff'];
+      for (let i = 0; i < 4; i++) {
+        g.save();
+        g.translate([-6, 5, -2, 6][i], [-5, -6, 4, 5][i]);
+        g.rotate(i * 1.9 + n);
+        g.fillStyle = cols[(i + n) % 5];
+        g.fillRect(-2.6, -1.5, 5.2, 3);
+        g.restore();
+      }
+    },
+    bolts(g, n) {
+      const big = [
+        [2.6, -10],
+        [-5.4, 1.4],
+        [-0.8, 1.4],
+        [-3, 10],
+        [5.8, -2.4],
+        [1, -2.4],
+      ];
+      shape(
+        g,
+        big.map(([x, y]) => [x * 1.24, y * 1.16]),
+        n % 2 ? '#8a4ff0' : '#ff3fa4',
+      );
+      shape(
+        g,
+        big.map(([x, y]) => [x * 0.86, y * 0.86]),
+        '#fff6a8',
+      );
+    },
     shells(g, n) {
       const [a, b] = [
         ['#ffd0dc', '#f08aa8'],

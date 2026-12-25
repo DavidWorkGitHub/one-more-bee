@@ -91,7 +91,9 @@ function hint() {
     if (!G.didFlower)
       t = how(
         'Move over a flower to gather its pollen',
-        'Drag to fly over a flower and gather its pollen',
+        joy.joystick()
+          ? 'Push with your thumb to fly over a flower and gather its pollen'
+          : 'Drag to fly over a flower and gather its pollen',
         'Use the left stick to fly over a flower and gather its pollen',
       );
     else if (G.got >= G.quota)
@@ -103,7 +105,7 @@ function hint() {
     else if (!G.didHit && G.ws.length)
       t = how(
         'A wasp! Aim at it, then click or press Space to dash',
-        'A wasp! Steer at it and tap Dash',
+        'A wasp! Steer at it, then tap Dash',
         `A wasp! Steer at it, then press ${pad.name('dash')} to dash`,
       );
     else t = 'Fill the jar before the sun sets';

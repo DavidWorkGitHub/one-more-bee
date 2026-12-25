@@ -1101,6 +1101,52 @@ h3 {
     sans-serif;
   pointer-events: none;
 }
+/* The joystick. The game moves it with transforms, from the middle */
+#stick {
+  position: absolute;
+  left: -62px;
+  top: -62px;
+  width: 124px;
+  height: 124px;
+  pointer-events: none;
+  opacity: 0.55;
+  will-change: transform;
+}
+#stick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 33, 28, 0.42);
+  border: 3px solid rgba(255, 243, 207, 0.5);
+  border-radius: 50%;
+}
+#stick i {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 60px;
+  height: 60px;
+  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.4) 42%, transparent calc(42% + 0.6px)),
+    linear-gradient(#ffd257, #f5a81c);
+}
+#stick.held {
+  opacity: 0.95;
+}
+#dash.ready span {
+  background: #ff5a42;
+}
+/* out of the way of both thumbs */
+.thumbs #home {
+  left: auto;
+  right: 18px;
+  bottom: 138px;
+  transform: none;
+}
+.thumbs.lefty #home {
+  left: 18px;
+  right: auto;
+}
 .lefty #dash {
   left: 20px;
   right: auto;

@@ -3,7 +3,10 @@
 // ==== Codes ====
 // Each one works once for each player. They are kept scrambled, so reading this file doesn't give them away.
 // To add one, run scramble('yourcode') in the browser's console and put the answer here
-const GIFTS = { '1r9g7xh0vta': { combs: 10000 } };
+const GIFTS = {
+  '1r9g7xh0vta': { combs: 10000 },
+  '26j0eoe2byw': { crates: ['beach', 'nights'] }, // each with its key
+};
 function scramble(text) {
   let a = 0xdeadbeef,
     b = 0x41c6ce57;
@@ -22,51 +25,73 @@ function redeem(text) {
     gift = Object.hasOwn(GIFTS, id) && GIFTS[id];
   if (!gift) return "That code doesn't work. Check the spelling and try again.";
   if (M.codes.includes(id)) return 'You have already used that code.';
+  const { combs = 0, crates = [] } = gift,
+    next = ['b_next', 'What else?', () => show.next(), 1];
   // Saved first, so closing the page can't lose it
   M.codes.push(id);
-  M.combs += gift.combs;
+  M.combs += combs;
+  for (const k of crates) {
+    M.crates[k]++;
+    M.keys[k]++;
+    cashIn(k); // somebody who has everything in it gets honeycombs instead
+  }
   save();
-  opening.show({
-    label: 'Opening your present',
-    box: {
-      model: (open, pull, near) => giftModel(open, pull, near, '#ffb81f', '#fff3cf'),
-      view: giftView,
-      col: '#ffb81f',
-      trim: '#fff3cf',
-      verb: 'Pull the ribbon',
-      turns: 3,
-      soft: true,
-    },
-    prizes: [
-      {
-        rank: 4,
-        col: '#ffc021',
-        kicker: 'Code accepted',
-        name: combCount(gift.combs),
-        html: `<p>You have ${M.combs.toLocaleString('en-GB')} now.</p>`,
-        look: { model: combModel, zoom: 0.27, up: 0 },
-        buttons: [
-          [
-            'b_wear',
-            'Go to the shop',
-            () => {
-              opening.close();
-              shop();
-            },
-            1,
-          ],
-          [
-            'b_done',
-            'Back to settings',
-            () => {
-              opening.close();
-              openSettings();
-            },
-          ],
-        ],
+  const prizes = [
+    ...(combs
+      ? [
+          {
+            rank: 4,
+            col: '#ffc021',
+            name: combCount(combs),
+            html: `<p>You have ${M.combs.toLocaleString('en-GB')} now.</p>`,
+            look: { model: combModel, zoom: 0.27, up: 0 },
+          },
+        ]
+      : []),
+    ...crates.map((k) => ({
+      rank: 3,
+      col: CRATES[k].col,
+      name: `${CRATES[k].name} and key`,
+      html: `<p>${inside(k).length ? 'It is waiting in the shop.' : 'You had everything in it, so it turned into honeycombs.'}</p>`,
+      look: { model: () => crateModel(k, 0, 0, 1), ...crateView, zoom: 0.27 },
+    })),
+  ].map((p) => ({ kicker: 'Code accepted', ...p, buttons: [next] }));
+  prizes.at(-1).buttons = [
+    [
+      'b_wear',
+      crates.length ? 'Open them' : 'Go to the shop',
+      () => {
+        opening.close();
+        if (crates.length) picked = crates[0];
+        tab = crates.length ? 'crates' : 'outfits';
+        shop();
+      },
+      1,
+    ],
+    [
+      'b_done',
+      'Back to settings',
+      () => {
+        opening.close();
+        openSettings();
       },
     ],
-  });
+  ];
+  const look = CRATES[crates[0]] || { col: '#ffb81f', trim: '#fff3cf' },
+    show = opening.show({
+      label: 'Opening your present',
+      box: {
+        model: (open, pull, near) => giftModel(open, pull, near, look.col, look.trim),
+        view: giftView,
+        col: look.col,
+        trim: look.trim,
+        scene: look.scene,
+        verb: 'Pull the ribbon',
+        turns: 3,
+        soft: true,
+      },
+      prizes,
+    });
 }
 
 // ==== Moving a save ====
@@ -98,7 +123,7 @@ const SWITCHES = [
   ['vib', 'Vibration', 'On phones and controllers'],
   ['nums', 'Floating numbers', 'Pollen and damage, as they happen'],
   ['calm', 'Less movement', 'Stops swaying, flashes and page effects'],
-  ['left', 'Dash button on the left', 'For touch screens'],
+  ['left', 'Dash button on the left', 'The joystick swaps sides too'],
   ['quick', 'Quick crates', 'Skips to the prize'],
   ['pages', 'Honeycomb between pages', 'Without it, pages switch at once'],
   ['fps', 'Show frame rate'],
@@ -171,10 +196,21 @@ const looks = () =>
   `<div class="chips" role="group" aria-label="Graphics">${Object.entries(LOOKS)
     .map(([k, name]) => `<button id="s_g_${k}" aria-pressed="${M.gfx === k}">${name}</button>`)
     .join('')}</div><p class="tip">Auto keeps the picture sharp, unless the game starts to lag.</p>`;
+const steers = () =>
+  `<div class="chips" role="group" aria-label="Touch steering">${Object.entries(STEER)
+    .map(([k, name]) => `<button id="s_t_${k}" aria-pressed="${M.steer === k}">${name}</button>`)
+    .join('')}</div><p class="tip">${
+    {
+      float: 'Put your thumb down anywhere and push. A quick tap dashes.',
+      fixed: 'The joystick stays in its corner. Tap anywhere else to dash.',
+      drag: 'The bees fly to your finger. A second finger dashes.',
+    }[M.steer]
+  }</p>`;
+const canTouch = () => navigator.maxTouchPoints > 0 || tutorial.touch();
 const canFill = () => document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches;
 // The pause menu keeps the longer list folded away
 const settings = () =>
-  `${sliders()}<button id="s_all" aria-expanded="false">More settings</button><div id="s_rest" hidden>${switches()}<h3>Graphics</h3>${looks()}</div>`;
+  `${sliders()}<button id="s_all" aria-expanded="false">More settings</button><div id="s_rest" hidden>${canTouch() ? `<h3>Touch steering</h3><div id="s_steer">${steers()}</div>` : ''}${switches()}<h3>Graphics</h3>${looks()}</div>`;
 
 function settingsOn() {
   $('s_m').oninput = (e) => {
@@ -207,6 +243,17 @@ function settingsOn() {
       save();
       paint();
     };
+  const steerOn = () => {
+    for (const k in STEER)
+      $('s_t_' + k).onclick = () => {
+        M.steer = k;
+        save();
+        $('s_steer').innerHTML = steers();
+        steerOn();
+        $('s_t_' + k).focus({ preventScroll: true });
+      };
+  };
+  if ($('s_steer')) steerOn();
   if ($('s_all'))
     $('s_all').onclick = () => {
       const open = $('s_rest').hidden;
@@ -220,7 +267,7 @@ function openSettings() {
   panel(
     `<h2>Settings</h2><div class="cog">
  <section><h3>Sound</h3>${sliders()}<h3>Graphics</h3>${looks()}${canFill() ? `<button id="s_full">${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</button>` : ''}</section>
- <section><h3>Play</h3>${switches()}</section>
+ <section>${canTouch() ? `<h3>Touch steering</h3><div id="s_steer">${steers()}</div>` : ''}<h3>Play</h3>${switches()}</section>
  <section><h3><label for="s_code">Codes</label></h3><p class="tip">Type a code to get what is inside. A copied save goes here too.</p><div class="row slot"><input id="s_code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your code"><button id="s_use">Use</button></div><p id="s_said" role="status"></p></section>
  <section><h3>Your save</h3><p class="tip">It stays in this browser. Copy it to carry on with another device.</p><div class="row"><button id="s_copy">Copy my save</button><button id="s_wipe">Erase everything</button></div><textarea id="s_out" readonly hidden rows="3" aria-label="Your save"></textarea><p id="s_done" role="status"></p></section></div>
  <div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button><span class="tip">Version ${VERSION}</span></div>`,

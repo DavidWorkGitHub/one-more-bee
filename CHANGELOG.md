@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.12
+
+**A joystick for phones**
+
+- Put your thumb down anywhere and push. A gentle push flies slowly, and the joystick follows if your thumb wanders off.
+- A quick tap or a second finger dashes, so there is no need to look for the button.
+- Settings has two other ways to steer: a joystick that stays in its corner, and the old way of following your finger.
+- Fly home has moved out of the way of both thumbs.
+- After a dash with no direction held, the swarm no longer flies back to where it came from. This was also wrong with a controller and with the keyboard.
+
+**Neon nights crate**
+
+- A new crate with 16 skins, from clearing day 8 or from the shop. It opens on a wet street full of neon signs.
+- Inside are The Pro, Hot 2gether, Irredeemabee with his daisy, a boombox, a disco ball and more. The mythic one is the Party yacht.
+
 ## 2.11
 
 **Bosses that move**

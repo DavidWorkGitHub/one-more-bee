@@ -40,7 +40,10 @@ const TUTORIAL = [
     when: () => flying(true),
     text: {
       mouse: 'This is your swarm. Move the mouse or use the arrow keys to steer it.',
-      touch: 'This is your swarm. Drag your finger to steer it.',
+      touch: () =>
+        joy.joystick()
+          ? 'This is your swarm. Put your thumb down and push to steer it.'
+          : 'This is your swarm. Drag your finger to steer it.',
       pad: 'This is your swarm. Push the left stick to steer it.',
     },
     target: () => onField(G, (G.reach || 60) + 6),

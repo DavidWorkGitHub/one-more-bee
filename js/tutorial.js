@@ -143,6 +143,8 @@ const tutorial = (() => {
         ...docks,
       };
     }
+    // the thumb needs room too
+    const stick = mode === 'day' && joy.joystick() && { x: M.left ? W - 180 : 0, y: H - 180, w: 180, h: 180 };
     const fit = Object.entries(spots).map(([k, [x, y]]) => {
       const b = { x: Math.max(12, Math.min(W - w - 12, x)), y: Math.max(top, Math.min(H - h - 12, y)), w, h };
       // being pushed towards the target squeezes out the arrow; sliding sideways along it is fine
@@ -152,7 +154,7 @@ const tutorial = (() => {
           : k === 'above' || k === 'below'
             ? Math.abs(b.y - y)
             : 1;
-      return { k, b, bad: t ? overlap(b, t) + squeeze * 4 : 0 };
+      return { k, b, bad: (t ? overlap(b, t) + squeeze * 4 : 0) + (stick ? overlap(b, stick) * 0.7 : 0) };
     });
     let best = fit.reduce((a, c) => (c.bad < a.bad ? c : a));
     // stay put unless the target has moved under the panel

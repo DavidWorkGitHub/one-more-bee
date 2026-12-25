@@ -136,8 +136,9 @@ function startDay() {
   panel('');
   hud();
 }
-// Is this spot behind the Dash button? Its side is up to the player
-const underDash = (x, y) => y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z);
+// Is this spot behind the Dash button or the joystick? Their sides are up to the player
+const underDash = (x, y) =>
+  (y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z)) || joy.covers(x, y);
 function flower() {
   const m = 34,
     h = 74;
@@ -394,6 +395,7 @@ function step(dt) {
   const kx = (keys.r || 0) - (keys.l || 0),
     ky = (keys.d || 0) - (keys.u || 0);
   if (kx || ky) {
+    G.point = false;
     G.tx = G.x + kx * 60;
     G.ty = G.y + ky * 60;
   }
@@ -404,6 +406,11 @@ function step(dt) {
       G.hz.push({ x: G.x, y: G.y, l: 3 });
     G.x += G.dx * 760 * dt;
     G.y += G.dy * 760 * dt;
+    // with keys or a stick there is nothing to fly back to afterwards. A mouse or a finger is still where it was
+    if (!G.point) {
+      G.tx = G.x;
+      G.ty = G.y;
+    }
     if (G.dash <= 0 && u('frenzy')) G.fr = 2;
     if (u('long')) G.safe = u('long');
   } else {
