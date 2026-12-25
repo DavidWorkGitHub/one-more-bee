@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6
+
+**Share picture**
+
+- When a run ends, press Share picture to get an image of your bee in its outfit, on the map where the run ended, with your score and upgrades.
+- Send it straight to a friend on a phone, or copy or save it on a computer.
+- The picture is made on your own device. Nothing is uploaded.
+
 ## 2.5
 
 **Opening a crate**

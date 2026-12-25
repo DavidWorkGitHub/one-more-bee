@@ -38,6 +38,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **4 areas** with their own flowers, scenery and music, and 3 bosses: the giant hornet, the web-spinning Weaver and the Hornet Queen
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
+- **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
 - **17 achievements** that pay royal jelly
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
@@ -56,6 +57,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![The reel of prizes spinning past the marker](docs/crate.png) | ![A bee wearing its new prize](docs/prize.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
+
+<p align="center"><img src="docs/share.png" alt="A share picture: a bee in a wizard hat with phoenix wings, and the score from day 8" width="420"></p>
 
 ![The title screen at Christmas, with snow, lights and a present](docs/christmas.png)
 
@@ -108,6 +111,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/opening.js`](js/opening.js) | The full-screen opening for crates and presents |
 | [`js/quests.js`](js/quests.js) | The challenge skins and their riddles |
 | [`js/shop.js`](js/shop.js) | Honeycombs on the map, and the shop that takes them |
+| [`js/sharepic.js`](js/sharepic.js) | The picture of a finished run |
 | [`js/festive.js`](js/festive.js) | Christmas: the lights, the present and the skins inside |
 | [`js/bugbook.js`](js/bugbook.js) | The bug book and what it says about each creature |
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |

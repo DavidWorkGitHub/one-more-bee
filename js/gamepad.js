@@ -136,8 +136,8 @@ const pad = (() => {
       .map((q) => list.find((el) => el.matches(q)))
       .find(Boolean);
   const back = () =>
-    ({ pause: 'b_p', over: 'b_hive' })[mode] ||
-    's_ok b_skip b_done b_shut fb_back'.split(' ').find((id) => $(id)?.getClientRects().length);
+    ({ pause: 'b_p', over: $('p_shut') ? 'p_shut' : 'b_hive' })[mode] ||
+    'p_shut s_ok b_skip b_done b_shut fb_back'.split(' ').find((id) => $(id)?.getClientRects().length);
   function menu(x, y, scroll, hit, now, dt) {
     const list = choices(),
       at = list.includes(document.activeElement) ? document.activeElement : null;

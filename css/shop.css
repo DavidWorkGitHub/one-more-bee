@@ -344,6 +344,39 @@
   font-weight: 700;
 }
 
+/* ==== The picture of a run ==== */
+#snap {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: rgba(5, 26, 23, 0.94);
+}
+#snap img {
+  width: min(90vw, 100vh - 150px, 640px);
+  aspect-ratio: 1;
+  animation: arrive 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+#snap .row {
+  justify-content: center;
+}
+@media (max-height: 520px) and (min-width: 560px) {
+  #snap {
+    grid-template-columns: auto auto;
+  }
+  #snap img {
+    width: min(100vh - 32px, 50vw);
+  }
+  #snap .row {
+    flex-direction: column;
+    align-self: center;
+  }
+}
+
 /* the Christmas present on the title screen */
 .hero .row .gift:not(.go) {
   display: flex;
