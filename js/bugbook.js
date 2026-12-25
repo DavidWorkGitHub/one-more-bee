@@ -58,6 +58,28 @@ const BUGS = {
     model: (_, now) => MODELS.weaver(now / 420),
     view: { zoom: 0.205, up: 0.05 },
   },
+  mantis: {
+    name: 'Snip',
+    where: 'Day 5 boss',
+    about: 'Practises looking like a leaf for six hours a day. Has been watered twice by mistake.',
+    tip: 'When he fades into the grass he is coming for you. Get out of the red fan, then hit him while his blades are stuck.',
+    col: '#a8e07a',
+    boss: true,
+    extra: true,
+    model: (_, now) => MODELS.mantis([0, 0, 1, 2][Math.floor(now / 900) % 4], Math.sin(now / 300)),
+    view: { zoom: 0.19, up: 0.6 },
+  },
+  sarge: {
+    name: 'Sarge',
+    where: 'Boss lairs',
+    about: 'Awarded himself every one of those medals. The moustache is real.',
+    tip: 'His cadets fly in a row with a gap in it. Find the gap, or dash straight through. Then he charges, like a hornet.',
+    col: '#8fa6e0',
+    boss: true,
+    extra: true,
+    model: (flap) => MODELS.sarge(flap),
+    view: { zoom: 0.23, up: 0.34 },
+  },
   queen: {
     name: 'Vespera',
     where: 'Day 10 boss',
@@ -74,7 +96,7 @@ const BUGS = {
     about: 'Looks for a light to fly around. There is no light up here, so it flies around you.',
     tip: 'The cold air it leaves behind slows you down. Fly around it, or dash through to blow it away.',
     col: '#a9d8f5',
-    north: true,
+    extra: true,
     model: (flap) => MODELS.moth(flap),
     view: { zoom: 0.235, up: 0.4 },
   },
@@ -84,7 +106,7 @@ const BUGS = {
     about: 'Started with a tiny snowball. Got carried away.',
     tip: 'A blue stripe shows where it will roll. Step aside and dash into the snowball to smash it, then dash again.',
     col: '#9db4f0',
-    north: true,
+    extra: true,
     model: (_, now) => MODELS.roller(Math.floor(now / 3200) % 2 === 0, now / 420),
     view: { zoom: 0.225, up: 0.12 },
   },
@@ -95,22 +117,56 @@ const BUGS = {
     tip: 'Leave the circles before the icicles land. When the gale blows, dash through the shards and hit back.',
     col: '#8fd0f5',
     boss: true,
-    north: true,
+    extra: true,
     model: (flap) => MODELS.rime(flap),
     view: { zoom: 0.19, up: 0.46 },
+  },
+  toad: {
+    name: 'Gulp',
+    where: 'Day 20 boss',
+    about: 'Wears a lily pad for special occasions. Lunch is a special occasion.',
+    tip: 'His tongue only goes in a straight line, so keep moving sideways. When he lands, dash through the ring.',
+    col: '#c3dc7a',
+    boss: true,
+    extra: true,
+    model: (_, now) => MODELS.toad([0, 0, 1, 3][Math.floor(now / 1100) % 4]),
+    view: { zoom: 0.18, up: 0.36 },
+  },
+  king: {
+    name: 'Barnaby',
+    where: 'Day 25 boss',
+    about: 'King of everything he can see. He mostly sees the back of a snowball.',
+    tip: 'Three dashes break the snowball. Then he sits down, dizzy, and every hit counts until he has packed a new one.',
+    col: '#b9a8f5',
+    boss: true,
+    extra: true,
+    model: (_, now) => MODELS.king([1, 1, 0][Math.floor(now / 1700) % 3], now / 420),
+    view: { zoom: 0.165, up: 0.36, over: 0.12 },
+  },
+  bear: {
+    name: 'Grumble',
+    where: 'Day 30 boss',
+    about: 'Has been stung four hundred times and has learned nothing.',
+    tip: 'Swipe, honey, stomp. Step out of the red shapes, fly around the puddles, and hit him while he gets his breath back.',
+    col: '#e0a56a',
+    boss: true,
+    extra: true,
+    model: (_, now) => MODELS.bear([0, 0, 1, 2][Math.floor(now / 1100) % 4], Math.sin(now / 220)),
+    view: { zoom: 0.165, up: 0.46 },
   },
 };
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
 function meet(k, beaten = 0) {
+  if (!BUGS[k]) return; // the Weaver's grandchildren don't get a page
   M.bugs ??= {};
   if (!(k in M.bugs)) {
     M.bugs[k] = 0;
     if (G) (G.news ??= []).push(BUGS[k].name);
   }
   M.bugs[k] += beaten;
-  // the ones in the north are extra
-  if (Object.keys(BUGS).every((b) => met(b) || BUGS[b].north)) earn('book');
+  // the achievement only needs the ones from before the lairs and the snow
+  if (Object.keys(BUGS).every((b) => met(b) || BUGS[b].extra)) earn('book');
 }
 // Saves from before the book existed: fill in what the player must have seen already
 function checkBugs() {
@@ -164,7 +220,7 @@ function openBug(k) {
   panel(
     `<div class="page"><div class="fitting"><canvas id="bugv" width="440" height="440" style="--f:${b.col}" role="img" aria-label="${b.name}, turning around"></canvas></div>
  <div class="facts"><h2>${b.name}</h2><p>${b.where}.${k === 'bee' ? '' : n ? ` Beaten ${n === 1 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : ' Not beaten yet.'}</p><p class="quip">${b.about}</p>
- <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + (k === 'weaver' || k === 'queen' ? 'her' : 'it')}</h3><p>${b.tip}</p>
+ <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + ({ weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
  <div class="row">${known.length > 1 ? '<button id="b_prev" aria-label="Previous creature">Previous</button><button id="b_next" aria-label="Next creature">Next</button>' : ''}<button class="go" id="b_shut">Close the book</button></div></div></div>`,
     1,
   );

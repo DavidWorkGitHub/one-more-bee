@@ -17,6 +17,8 @@ const ACH = {
   dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
   daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
   rime: ['wing', 'Spring thaw', 'Beat Rime, the Frost Moth'],
+  lair: ['target', 'Uninvited', 'Beat a boss in its lair'],
+  bear: ['hive', 'Not your honey', 'Beat Grumble on day 30'],
   far: ['speed', 'Off the map', 'Clear day 15 by flying on after a win'],
   book: ['target', 'Bug collector', 'Meet every creature in the first ten days'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
@@ -52,6 +54,8 @@ function nextToast() {
 function dayAchievements() {
   earn('first');
   if (R.day === 5) earn('hornet');
+  if (inLair()) earn('lair');
+  if (R.day === LAST) earn('bear');
   if (G.boss?.kind === 'rime') earn('rime');
   if (R.day === DAYS) {
     earn('crown');

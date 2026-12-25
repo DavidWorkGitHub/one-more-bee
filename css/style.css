@@ -970,6 +970,10 @@ h3 {
   transform: translateY(4px);
   box-shadow: 0 1px 0 #b26a00;
 }
+.route.lair {
+  background-color: #b9302a;
+  color: #fff3cf;
+}
 .route svg {
   grid-row: 1/5;
   width: 52px;

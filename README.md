@@ -35,15 +35,17 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **A choice of route each day:** a safe meadow, a wasp nest with a second upgrade, or a harder garden that pays royal jelly
 - **5 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, dragonflies that dart in a line, and two more that live in the snow
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
-- **5 areas** with their own flowers, scenery and music, and 4 bosses: the giant hornet, the web-spinning Weaver, the Hornet Queen and Rime the Frost Moth
+- **5 areas** with their own flowers, scenery and music
+- **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and they get angry at half health
+- **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
-- **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, see how far you can get
-- **18 achievements** that pay royal jelly
+- **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
+- **20 achievements** that pay royal jelly
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
-- **6 crates with 100 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
+- **7 crates with 117 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
 - **10 challenge skins,** and 7 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 - **Christmas,** every December: snow, lights, sleigh bells and one free present
@@ -63,6 +65,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 ![The title screen at Christmas, with snow, lights and a present](docs/christmas.png)
 
 ![The bug book, open at the giant hornet](docs/bugbook.png)
+
+![Grumble the honey bear, roaring](docs/bear.png)
 
 ![The Frozen north, with a frost moth and a beetle rolling a snowball](docs/north.png)
 
@@ -101,14 +105,17 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
 | [`js/story.js`](js/story.js) | The characters and everything they say |
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
-| [`js/bosses.js`](js/bosses.js) | Boss attacks |
+| [`js/bosses.js`](js/bosses.js) | Who the bosses are, how a fight runs, and the attacks they share |
+| [`js/bossmoves.js`](js/bossmoves.js) | The attacks only one boss has |
+| [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
+| [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
 | [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the title and the studio logo |
 | [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/outfits.js`](js/outfits.js) | Hats, glasses, wings, colours and trails, with their prices and rarities |
-| [`js/crate-items.js`](js/crate-items.js) | The six crates, and every skin that comes from a crate or a challenge |
+| [`js/crate-items.js`](js/crate-items.js) | The seven crates, and every skin that comes from a crate or a challenge |
 | [`js/crates.js`](js/crates.js) | Finding and opening crates, and the chances |
 | [`js/opening.js`](js/opening.js) | The full-screen opening for crates and presents |
 | [`js/quests.js`](js/quests.js) | The challenge skins and their riddles |

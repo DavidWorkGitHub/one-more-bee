@@ -3,10 +3,11 @@
 // Fair by design. Honeycombs only come from playing, and can't be bought. The chances are shown. A crate never
 // gives the same thing twice, so every one opened is something new, and the rarest item always turns up in the end.
 
-// Days of a run that drop a crate. Bosses drop a royal crate and its key, apart from Rime, who guards the frost ones
+// Days of a run that drop a crate. A boss in its lair drops a boss crate and its key. Bosses drop a royal crate and its key, apart from Rime, who guards the frost ones
 const DROPS = { 2: 'meadow', 4: 'sunshine', 7: 'spooky', 9: 'starlight' };
 const dropToday = () => {
   const day = ((R.day - 1) % DAYS) + 1;
+  if (inLair()) return 'boss';
   if (inNorth()) return G.boss || day === 2 || day === 4 ? 'frost' : null;
   return G.boss ? 'royal' : DROPS[day];
 };
@@ -149,7 +150,7 @@ function cratesPage() {
       : `${nc ? '' : `<button class="go" id="b_crate" ${M.combs < c.crate ? 'disabled' : ''}>Buy crate, ${c.crate}</button>`}${nk ? '' : `<button class="go" id="b_key" ${M.combs < c.key ? 'disabled' : ''}>Buy key, ${c.key}</button>`}`;
   const find = sealed(picked)
     ? 'This one comes from the Frozen north. Win a run, then keep flying to get there. After that you can buy it here too.'
-    : `${c.from} in a run to find ${picked === 'royal' ? 'a crate and a key' : 'a crate'}.`;
+    : `${c.from} in a run to find ${c.keyed ? 'a crate and its key' : 'a crate'}.`;
   return `<div class="racks"><div class="rack crates">${list}</div>
  <div class="opened" id="stage2"><div class="cratebox"><canvas id="fit" width="400" height="400" style="--f:${c.col}" role="img" aria-label="${c.name}"></canvas></div>
  <div class="facts"><h3>${c.name}</h3><p>${

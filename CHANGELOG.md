@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.8
+
+**More bosses, and tougher ones**
+
+- Five new bosses. Snip the mantis can turn up on day 5, Sarge the wasp captain waits in boss lairs, and after a win Gulp the toad, Barnaby the Snowball King and Grumble the honey bear hold days 20, 25 and 30.
+- Every boss, old and new, now has at least two attacks nobody else has, as well as some they share. The hornet dive-bombs, the Weaver brings her grandchildren, and Vespera fires a spiral of stingers.
+- At half health a boss gets angry and changes to a harder set of attacks.
+- Bosses size up your swarm, so a strong one meets a tougher boss. Fights last longer, with 10 more seconds of daylight for them. Every attack still gives a warning first.
+- Half the bees you lose to a boss come home once it is beaten.
+
+**Boss lairs**
+
+- On days 3, 8, 13 and so on, one of the two routes leads to a boss lair. It is always your choice.
+- Winning pays a new Boss crate and its key. It has 17 skins that belonged to the bosses, including a bear hat and Sarge's moustache.
+
+**After a win**
+
+- Pollen targets grow more slowly up to day 30, so a strong run can meet every boss.
+
+**Fixed**
+
+- Very long runs with thousands of bees could freeze the game.
+
 ## 2.7
 
 **The Frozen north**

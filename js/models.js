@@ -632,7 +632,7 @@ const MODELS = (() => {
     ).tris;
 
   return {
-    parts: { both, bigEyes, feelers, mouth, cheeks, crown, DARK },
+    parts: { both, bigEyes, feelers, mouth, cheeks, crown, scowl, fangs, flyer, legs, DARK },
     bee,
     royal,
     swarm,

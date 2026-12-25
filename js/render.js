@@ -23,6 +23,8 @@ function paint() {
       ...G.webs,
       ...G.ice,
       ...G.fall,
+      ...G.waves,
+      ...G.march,
       ...G.sh,
       G,
       ...(G.boss ? [G.boss] : []),
@@ -120,46 +122,9 @@ function draw(now) {
   drawCombs(now);
   const b = G.boss;
   for (const w of G.webs) web(w);
-  for (const p of G.ice) cold(p, t);
-  for (const f of G.fall) icicle(f);
-  if (b && b.kind === 'weaver' && b.st !== 'chase') {
-    // where the Weaver will land
-    g.fillStyle = 'rgba(207,53,39,.32)';
-    g.beginPath();
-    g.arc(b.lx, b.ly, 82, 0, TAU);
-    g.fill();
-    g.lineWidth = 4;
-    g.strokeStyle = '#fff3cf';
-    g.beginPath();
-    g.arc(b.lx, b.ly, b.st === 'aim' ? 82 * Math.max(0.05, b.t / 0.9) : 4, 0, TAU);
-    g.stroke();
-  }
-  if (b && b.rage && b.vol < 0.45) {
-    g.lineWidth = 6;
-    g.strokeStyle = `rgba(255,84,64,${1 - b.vol})`;
-    g.beginPath();
-    g.arc(b.x, b.y, 70 + b.vol * 90, 0, TAU);
-    g.stroke();
-  }
-  if (b && b.kind !== 'weaver' && b.st === 'aim') {
-    const X = b.x + b.vx * 400,
-      Y = b.y + b.vy * 400;
-    g.lineCap = 'round';
-    g.strokeStyle = 'rgba(225,40,25,.4)';
-    g.lineWidth = 60;
-    g.beginPath();
-    g.moveTo(b.x, b.y);
-    g.lineTo(X, Y);
-    g.stroke();
-    g.strokeStyle = 'rgba(255,235,190,.85)';
-    g.lineWidth = 3;
-    g.setLineDash([14, 12]);
-    g.beginPath();
-    g.moveTo(b.x, b.y);
-    g.lineTo(X, Y);
-    g.stroke();
-    g.setLineDash([]);
-  }
+  for (const p of G.ice) p.honey ? puddle(p) : cold(p, t);
+  drawWarnings(b, t);
+  for (const f of G.fall) falling(f);
   OUTFITS.drawTrail(g);
   for (const p of G.tr) {
     g.globalAlpha = p.l * 0.4;
@@ -211,13 +176,14 @@ function draw(now) {
       g.lineTo(w.x + w.vx * (ball ? 560 : 288), w.y + w.vy * (ball ? 560 : 288));
       g.stroke();
     }
-    const walks = w.k === 'beetle' || w.k === 'roller',
+    const walks = w.k === 'beetle' || w.k === 'roller' || w.k === 'spider',
       [set, size, pace] = {
         wasp: [waspS, 96, 40],
         fly: [flyS, 104, 40],
         beetle: [w.arm ? beetleS : crackedS, 98, 140],
         moth: [mothS, 112, 62],
         roller: [ball ? rollerS : looseS, ball ? 124 : 84, 140],
+        spider: [weaverS, 88, 110],
       }[w.k],
       list = set();
     ell(g, w.x + 4, w.y + (walks ? 30 : 28), walks ? 30 : 20, walks ? 9 : 6, 'rgba(5,30,25,.26)');
@@ -236,29 +202,8 @@ function draw(now) {
       g.fillRect(w.x - 17, w.y - 33, 34 * Math.max(0, w.hp / w.max), 4);
     }
   }
-  if (b) {
-    const hop = b.st === 'leap' ? Math.sin((1 - Math.max(0, b.t) / 0.4) * Math.PI) * 90 : 0,
-      weaver = b.kind === 'weaver',
-      rime = b.kind === 'rime',
-      set = (b.q ? queenS : weaver ? weaverS : rime ? rimeS : hornetS)();
-    ell(g, b.x + 8, b.y + 58, 58 - hop * 0.2, 16, 'rgba(5,30,25,.32)');
-    spr(
-      set[Math.floor(now / (weaver ? 160 : rime ? (b.st === 'gust' ? 45 : 85) : 40)) % set.length],
-      b.x + (b.st === 'aim' && !still.matches ? rnd(3, -3) : 0),
-      b.y - (weaver ? 8 : 26) - hop,
-      b.q || rime ? 266 : weaver ? 244 : 234,
-      b.f,
-    );
-  }
-  for (const s of G.sh) {
-    g.save();
-    g.translate(s.x, s.y);
-    g.rotate(s.a);
-    ell(g, 0, 0, 15, 8, s.ice ? 'rgba(20,70,120,.3)' : 'rgba(60,5,0,.35)');
-    if (s.ice) pth(g, 'M-13 0L-3 -7L17 0L-3 7Z', '#74c0f2', '#1f5f9a', 3);
-    else pth(g, 'M-12 -6Q2 -7 16 0Q2 7 -12 6Z', '#ffcf57', '#cf3527', 2.5);
-    g.restore();
-  }
+  if (b) drawBoss(b, now, t);
+  drawShots(b, now);
   if (b && b.pz > 0) toxic(b, t, 48);
   for (const p of G.bu) {
     const o = 1 - p.l,
@@ -303,12 +248,7 @@ function draw(now) {
       '#fff3cf',
     );
     txt(
-      b
-        ? {
-            weaver: 'Dash through webs. Get out of the red circle.',
-            rime: 'Move out of the circles. Dash through the ice shards.',
-          }[b.kind] || 'Dash through the hornet. Dodge its red path.'
-        : `Gather ${fmt(G.quota)} pollen before sunset`,
+      b ? BOSSES[b.kind].hint : `Gather ${fmt(G.quota)} pollen before sunset`,
       WW / 2,
       y + 30,
       Math.min(21, WW / 24),
@@ -359,30 +299,6 @@ function cold(p, t) {
   g.restore();
   g.globalAlpha = 1;
 }
-// The circle closes as the icicle comes down
-function icicle(f) {
-  const p = 1 - Math.max(0, f.t) / f.T;
-  g.fillStyle = 'rgba(40,110,200,.28)';
-  g.beginPath();
-  g.arc(f.x, f.y, 42, 0, TAU);
-  g.fill();
-  g.lineWidth = 4;
-  g.strokeStyle = '#ffffff';
-  g.beginPath();
-  g.arc(f.x, f.y, 4 + 38 * (1 - p), 0, TAU);
-  g.stroke();
-  if (p < 0.55) return;
-  const y = f.y - 420 * (1 - (p - 0.55) / 0.45);
-  pth(
-    g,
-    `M${f.x - 13} ${y - 62}L${f.x + 13} ${y - 62}L${f.x + 3} ${y + 6}L${f.x} ${y + 12}Z`,
-    '#8fd0f5',
-    '#1f5f9a',
-    3,
-  );
-  pth(g, `M${f.x - 7} ${y - 58}L${f.x} ${y - 58}L${f.x} ${y + 2}Z`, '#ffffff');
-}
-
 function web(w) {
   const s = Math.min(1, w.age * 3),
     fade = Math.min(1, 11 - w.age);

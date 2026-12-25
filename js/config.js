@@ -1,11 +1,12 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.7',
+  VERSION = '2.8',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
-  DAYS = 10;
+  DAYS = 10,
+  LAST = 30; // the last day with a boss of its own. After that they come round again
 // The year of the Christmas that is on now, or 0. It lasts from 1 December to 6 January
 const CHRISTMAS = (() => {
   const d = new Date();
@@ -27,21 +28,27 @@ const ic = (i) => `<svg aria-hidden="true"><use href="#${i}"/></svg>`,
 const BAL = {
   bees: 8,
   time: 30,
-  bossTime: 50,
+  bossTime: 60,
+  home: 0.5, // share of the bees lost to a boss that come home once it is beaten
+
   quota: 74,
   quotaGrow: 1.88,
   flower: 11,
   flowerGrow: 1.2,
   waspHp: 7,
   waspGrow: 1.4,
-  boss5: 125,
-  boss10: 4500,
+  // Boss health on each boss day, and how hard an ordinary swarm hits by then. A stronger swarm meets a tougher boss,
+  // but only part of the way, so upgrades always pay off
+  boss: { 5: 380, 10: 3800, 15: 5200, 20: 6800, 25: 22000, 30: 66000 },
+  hit: { 5: 45, 10: 250, 15: 340, 20: 500, 25: 1500, 30: 3500 },
+  sizeUp: 0.8, // 0 ignores the swarm's strength, 1 cancels it out completely
+  bossEnd: 8, // how much tougher they get every 5 days after day 30
+  lair: 0.7, // how a boss in its lair compares with a full boss on the same day
   north: 1.1, // how the day 11 target compares with day 9. A win earns an easier start in the snow
   northGrow: 1.5, // target growth per day from there up to day 15
+  lateGrow: 1.35, // per day from there up to day 30
   farGrow: 3, // and per day after that
-  rime: 1.8, // how much tougher Rime is than the day 10 boss
-  bossFar: 8, // how much tougher bosses get every 5 days after day 15
-  bite: 0.06, // share of the swarm a boss eats on contact, doubled during a charge
+  bite: 0.05, // share of the swarm a boss eats on contact, doubled during a charge
   spawn: 5.5, // seconds between enemies on day 1
   spawnFall: 0.45, // how much shorter that gets each day
   nursery: 60, // pollen per hatched bee on day 1
@@ -57,13 +64,14 @@ const target = (day) =>
     ? target(DAYS - 1) *
       BAL.north *
       BAL.northGrow ** Math.min(4, day - DAYS - 1) *
-      BAL.farGrow ** Math.max(0, day - DAYS - 5)
+      BAL.lateGrow ** Math.max(0, Math.min(LAST, day) - 15) *
+      BAL.farGrow ** Math.max(0, day - LAST)
     : BAL.quota * BAL.quotaGrow ** (day - 1 - (day > 5 ? 0.35 : 0));
 const quota = (route = R.route) =>
   Math.round(target(R.day) * 1.15 ** R.winter * (ROUTE_TARGET[route] || 1) * (dare('greed') ? 1.25 : 1));
 const price = (k) =>
   Math.round(k * BAL.priceGrow ** (R.day - 1) * BAL.priceLate ** Math.max(0, R.day - 5) * (1 + 0.6 * R.buys));
-const broodSize = () => Math.max(4, Math.floor(R.bees * BAL.brood));
+const broodSize = () => Math.max(4, Math.floor(Math.min(R.bees, CROWD) * BAL.brood));
 const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
 const UPS = {

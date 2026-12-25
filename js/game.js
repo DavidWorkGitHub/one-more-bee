@@ -18,7 +18,7 @@ function newRun(opt = {}) {
     total: 0,
     life: mu('life'),
     bosses: 0,
-    mid: opt.mid || (Math.random() < 0.5 ? 'hornet' : 'weaver'),
+    mid: opt.mid || MID[Math.floor(rnd(MID.length))],
     cards: null,
     picked: false,
   };
@@ -27,19 +27,33 @@ function newRun(opt = {}) {
   startDay();
 }
 const wx = () => (R && R.wx) || 'clear';
+const CROWD = 900; // past this many bees, things that grow with the swarm stop growing
 const wet = () => wx() === 'rain' || wx() === 'snow';
 const bossDay = () => R.day % 5 === 0;
-// Who is waiting: Vespera on every tenth day, Rime up in the north, and otherwise the one picked for this run
-const bossKind = () => (R.day % DAYS === 0 ? 'queen' : inNorth() ? 'rime' : R.mid || 'hornet');
+const inLair = () => R.route === 'lair';
+// Who is waiting. Day 5 is one of three, picked for this run, and the later bosses each have their own day
+const MID = ['hornet', 'weaver', 'mantis'],
+  AFTER = ['queen', 'rime', 'toad', 'king', 'bear'];
+const bossKind = () =>
+  inLair() ? R.foe || 'sarge' : R.day < DAYS ? R.mid || 'hornet' : AFTER[(R.day / 5 - 2) % AFTER.length];
+// Reads a number for any day out of a list that only has the boss days
+function onDay(list, day) {
+  if (day >= LAST) return list[LAST] * BAL.bossEnd ** ((day - LAST) / 5);
+  const a = Math.max(5, Math.floor(day / 5) * 5),
+    grow = (list[a + 5] / list[a]) ** 0.2;
+  return list[a] * (day < 5 ? 0.78 ** (5 - day) : grow ** (day - a));
+}
+// How hard one dash hits
+const sting = () => (3 + R.bees * 0.5) * G.s.dmg;
 const bossHp = () => {
-  if (R.day <= DAYS) return R.day === 5 ? BAL.boss5 : BAL.boss10;
-  return BAL.boss10 * BAL.rime * BAL.bossFar ** ((R.day - DAYS) / 5 - 1);
+  const fit = (sting() / onDay(BAL.hit, R.day)) ** BAL.sizeUp;
+  return onDay(BAL.boss, R.day) * Math.max(0.35, Math.min(6, fit));
 };
 function startDay() {
   if (inNorth()) M.north = 1;
   keep('day');
-  if (built('swarm')) R.bees += Math.max(2, Math.floor(R.bees * 0.15));
-  const b = bossDay(),
+  if (built('swarm')) R.bees += Math.max(2, Math.floor(Math.min(R.bees, CROWD) * 0.15));
+  const b = bossDay() || inLair(),
     t =
       (b ? BAL.bossTime : BAL.time) +
       8 * u('day') +
@@ -76,7 +90,9 @@ function startDay() {
     hz: [],
     webs: [],
     ice: [], // cold air left behind by frost moths
-    fall: [], // icicles on their way down
+    fall: [], // icicles and honey pots on their way down
+    waves: [], // rings spreading along the ground
+    march: [], // Sarge's cadets
     sh: [],
     ga: 0,
     ex: built('fly') ? 1 : 0,
@@ -94,7 +110,7 @@ function startDay() {
     G.s.gold += 0.08;
   }
   if (b) {
-    const hp = bossHp() * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
+    const hp = bossHp() * (inLair() ? BAL.lair : 1) * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
     G.boss = {
       x: WW / 2,
       y: 90,
@@ -105,10 +121,10 @@ function startDay() {
       vx: 0,
       vy: 0,
       cd: 0,
-      sp: 5,
-      q: R.day % DAYS === 0,
+      q: bossKind() === 'queen',
       kind: bossKind(),
-      web: 0.6,
+      mini: inLair(),
+      ball: 3, // Barnaby's snowball
     };
     taunt(G.boss);
     meet(G.boss.kind);
@@ -144,7 +160,7 @@ function flower() {
       1.4 ** u('bloom') *
       (wet() ? 1.4 : 1);
   G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
-  if (k === 'bell') wasp();
+  if (k === 'bell' && G.ws.length < 12) wasp();
 }
 const burst = (x, y, s = 1, c = '#fff3cf') => {
   if (G.bu.length < 30) G.bu.push({ x, y, s, c, l: 1, a: rnd(1) });
@@ -173,7 +189,7 @@ function wasp(x, y, k = 'wasp') {
     BAL.waspHp *
     BAL.waspGrow ** (R.day - 1) *
     1.1 ** R.winter *
-    { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1 }[k];
+    { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.5 }[k];
   G.ws.push({
     x,
     y,
@@ -281,16 +297,20 @@ const say = (x, y, t, c = '#ffe36b') => {
 function lose(n, x, y) {
   if (G.safe > 0) return;
   if (dare('frail')) n *= 2;
-  for (let i = 0; i < n && R.bees > 0; i++) {
-    if (G.saved < 3 * u('guard')) {
-      G.saved++;
-      say(x, y, 'Guarded!', '#bfe6f7');
-      continue;
-    }
-    G.lost++;
-    R.bees--;
+  n = Math.min(n, R.bees);
+  const kept = Math.min(n, 3 * u('guard') - G.saved);
+  if (kept > 0) {
+    G.saved += kept;
+    n -= kept;
+    say(x, y, 'Guarded!', '#bfe6f7');
+  }
+  if (n > 0) {
+    G.lost += n;
+    R.bees -= n;
     burst(x, y, 0.8, '#ff5440');
-    say(x, y, '-1 bee', '#ff8a7a');
+    // one line each for a few, so they stack up on screen, and a total for more
+    if (n < 4) for (let i = 0; i < n; i++) say(x, y - i * 9, '-1 bee', '#ff8a7a');
+    else say(x, y, `-${fmt(n)} bees`, '#ff8a7a');
   }
   G.shake = 0.25;
   pad.buzz(0.55, 130);
@@ -409,15 +429,16 @@ function step(dt) {
   }
   G.x = Math.max(15, Math.min(WW - 15, G.x));
   G.y = Math.max(80, Math.min(WH - 15, G.y));
-  const rad = 20 + Math.sqrt(R.bees) * 3.4,
+  // very big swarms stop getting wider, or they would cover the whole map
+  const rad = 20 + Math.sqrt(Math.min(R.bees, CROWD)) * 3.4,
     reach = (rad + 16) * s.reach;
   G.rad = rad;
   G.reach = reach;
-  const hurt = (3 + R.bees * 0.5) * s.dmg;
+  const hurt = sting();
   // flowers
   for (const f of G.fl) {
     f.age += dt;
-    if (Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) {
+    if (f.age > 0.25 && Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) {
       const n = Math.min(
         f.a,
         (4 + R.bees * 0.9) *
@@ -447,7 +468,7 @@ function step(dt) {
         }
         if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
         say(f.x, f.y, '+' + fmt(f.max * s.yield));
-        if (f.k === 'gold' && u('feast')) {
+        if (f.k === 'gold' && u('feast') && R.bees < CROWD) {
           R.bees += 2 * u('feast');
           sfx.hatch();
           say(f.x, f.y - 26, `+${2 * u('feast')} bees`, '#fff');
@@ -571,28 +592,31 @@ function step(dt) {
     const dx = G.x - b.x,
       dy = G.y - b.y,
       d = Math.hypot(dx, dy) || 1;
-    b.f = dx < 0;
-    if (b.kind === 'weaver') moveWeaver(b, dx, dy, d, dt);
-    else if (b.kind === 'rime') moveRime(b, dx, dy, d, dt);
-    else moveHornet(b, dx, dy, d, dt);
+    b.f = (b.st === 'roll' ? b.vx : dx) < 0;
+    const big = BOSSES[b.kind].big || 0,
+      away = b.up > 0.25; // out of reach, high above the map
+    moveBoss(b, dt);
     bossHazards(dt, rad);
     if (R.bees <= 0) return endDay(false, bossName(b) + ' got every bee');
     b.x = Math.max(40, Math.min(WW - 40, b.x));
     b.y = Math.max(90, Math.min(WH - 40, b.y));
-    if (G.dash > 0) {
-      if (d < rad + 24 + 24 * s.wide && !G.hit.has(b)) {
+    if (away) {
+      // nothing can touch it up there, and it can't touch anything either
+    } else if (G.dash > 0) {
+      if (d < rad + 24 + 24 * s.wide + big && !G.hit.has(b)) {
         G.hit.add(b);
-        b.hp -= hurt;
+        const hurts = hurt * guard(b);
+        b.hp -= hurts;
         if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
-        say(b.x, b.y - 30, fmt(hurt), '#fff');
+        say(b.x, b.y - 30, fmt(hurts), '#fff');
         G.stop = 0.06;
         pad.buzz(0.9, 110);
         sfx.boss();
       }
-    } else if (b.st !== 'leap' && d < rad * 0.7 + 34 && b.cd <= 0) {
+    } else if (!['leap', 'dizzy'].includes(b.st) && d < rad * 0.7 + 34 + big && b.cd <= 0) {
       b.cd = 1;
-      lose(bossBite(b.st === 'rush' ? 2 : 1), b.x, b.y);
+      lose(bossBite(b.st === 'rush' || b.st === 'roll' ? 2 : 1), b.x, b.y);
     }
     if (b.hp <= 0) {
       R.bosses++;
@@ -671,12 +695,14 @@ function endDay(ok, why) {
   const won = R.day === DAYS;
   if (won) sfx.win();
   else sfx.day();
+  // the bees that were only knocked away find their way back
+  const back = G.boss ? Math.floor(G.lost * BAL.home) : 0;
+  R.bees += back;
   if (won) return over(true);
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen${found ? ` and ${combCount(found)}` : ''}.`;
-  if (R.day === 5) {
-    R.bees += 5;
-    note += ' Five bees joined you after the fight.';
-  }
+  if (R.day === 5) R.bees += 5;
+  if (back > 0) note += ` ${fmt(back)} of the bees you lost found their way home.`;
+  if (R.day === LAST) note += ' You have beaten every boss there is!';
   note += routeReward() + loot + bugNews();
   nextDay();
 }

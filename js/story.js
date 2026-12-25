@@ -4,6 +4,7 @@
 //   calm    after an ordinary day        before5 / after5 / before10  around the bosses
 //   win / lose / far                     when a run ends, and when flying past day 10
 //   north / before15 / after15           up in the snow, and around the boss there
+//   late                                 before the bosses on days 20, 25 and 30
 
 const PREMISE = 'The hornets want this meadow. Keep your hive alive for ten days.';
 const CAST = {
@@ -34,6 +35,11 @@ const CAST = {
       'Huddle up, little ones. Warm in the middle, take turns.',
     ],
     before15: 'Something pale is asleep up here. Let it sleep, if it lets us.',
+    late: [
+      'That pond is croaking. I have never liked a pond that croaks.',
+      'There is a very large snowball up ahead. It is wearing a crown.',
+      'It is the bear. The real one. Whatever happens tomorrow, I am proud of you.',
+    ],
     after15: 'Can you feel that? The snow is starting to drip.',
   },
   war: {
@@ -60,6 +66,11 @@ const CAST = {
     far: 'Off the edge of the map. It is cold here. Good. Cold keeps you sharp.',
     north: ['The cold is just one more thing to sting.', 'I dodged a snowball today. Then I threw one back.'],
     before15: 'A moth. A big, cold, rude moth. Mine.',
+    late: [
+      'A toad. They eat us like sweets. Tomorrow he chokes.',
+      'Some beetle thinks he is a king. I will bring him the bill.',
+      "The bear took my grandmother's hive. I have waited my whole life for tomorrow.",
+    ],
     after15: 'So much for eternal winter. It lasted five days.',
   },
   nurse: {
@@ -86,12 +97,22 @@ const CAST = {
     far: 'Snow! Everybody put on your scarves. I TOLD you they would help.',
     north: ['Whose mitten is this? It has four thumbs.', 'Soup for everyone. No, you may not land in it.'],
     before15: 'Big moth tomorrow. Mittens on, all six of them.',
+    late: [
+      'If a toad sticks his tongue out at you, that is rude AND dangerous.',
+      'His Majesty made a snowball! It is lovely. Please break it.',
+      'I packed the bear a sandwich, in case he only needs a snack. Do be careful.',
+    ],
     after15: "I kept one snowball. It's in the pantry. Don't tell the others.",
   },
 };
 const TAUNTS = {
   hornet: ['Mmm. Bees.', 'You brought me lunch!'],
   weaver: ['Do sit down. You seem stuck.', 'Mind the threads, dear.'],
+  mantis: ['You never saw me. Until now.', 'Hold still. This is my good side.'],
+  sarge: ['Form a line! A STRAIGHT line!', 'Call that a swarm? Drop and give me twenty!'],
+  toad: ['Oh good. Breakfast delivers.', 'One gulp or two?'],
+  king: ['Kneel before the ball!', 'It took me all winter to roll this.'],
+  bear: ['Something smells like honey. It is you.', 'I brought my own napkin.'],
   rime: [
     'Shut the door! You are letting the warm in.',
     'Hush. The snow is sleeping.',
@@ -104,8 +125,12 @@ const oneOf = (list, n) => list[n % list.length];
 // The line for the evening before R.day. It depends only on the run, so it doesn't change as the screen redraws
 function eveningLine() {
   const c = CAST[R.queen];
-  if (R.day % DAYS === 0) return c.before10;
-  if (R.day % 5 === 0) return inNorth() ? c.before15 : c.before5;
+  if (R.day % 5 === 0)
+    return (
+      { queen: c.before10, rime: c.before15, toad: c.late[0], king: c.late[1], bear: c.late[2] }[
+        bossKind()
+      ] || c.before5
+    );
   if (R.day === 6) return c.after5;
   if (R.day === DAYS + 1) return c.far;
   if (R.day > DAYS && R.day % DAYS === 6) return c.after15;

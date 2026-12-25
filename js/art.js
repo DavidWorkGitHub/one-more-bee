@@ -141,7 +141,61 @@ const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp
     frames(208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]),
   ),
   rimeS = lazy(() => frames(420, { zoom: 0.21, up: 0.5 }, flaps(MODELS.rime))),
+  mantisS = lazy(() =>
+    frames(420, { zoom: 0.2, up: 0.62 }, [
+      MODELS.mantis(0, 0),
+      MODELS.mantis(0, 1),
+      MODELS.mantis(1),
+      MODELS.mantis(2),
+    ]),
+  ),
+  sargeS = lazy(() => frames(380, { zoom: 0.24, up: 0.42 }, flaps(MODELS.sarge))),
+  toadS = lazy(() => frames(440, { zoom: 0.185, up: 0.32, over: -0.3 }, [0, 1, 2, 3].map(MODELS.toad))),
+  // three sizes of snowball, none at all, and two steps for each
+  kingS = lazy(() =>
+    frames(
+      440,
+      { zoom: 0.17, up: 0.36, over: 0.12 },
+      [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
+    ),
+  ),
+  bearS = lazy(() =>
+    frames(460, { zoom: 0.18, up: 0.45 }, [
+      MODELS.bear(0, -1),
+      MODELS.bear(0, 1),
+      MODELS.bear(1),
+      MODELS.bear(2),
+    ]),
+  ),
   queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)));
+
+// Which picture of a boss to show, going by what it is doing
+function bossPic(b, now) {
+  const beat = (set, ms) => set[Math.floor(now / ms) % set.length];
+  switch (b.kind) {
+    case 'queen':
+      return beat(queenS(), 40);
+    case 'weaver':
+      return beat(weaverS(), 160);
+    case 'rime':
+      return beat(rimeS(), b.st === 'gust' ? 45 : 85);
+    case 'sarge':
+      return beat(sargeS(), 40);
+    case 'mantis': {
+      const pose = { warn: 2, glow: 2, cut: 3, rest: 3, spin: 3, leap: 2 }[b.st];
+      return mantisS()[pose ?? Math.floor(now / 210) % 2];
+    }
+    case 'toad':
+      return toadS()[{ mark: 1, leap: 2, lick: 3, warn: 3, inhale: 3 }[b.st] ?? 0];
+    case 'king':
+      return kingS()[(b.ball || 0) * 2 + (Math.floor(b.st === 'roll' ? (b.step || 0) * 2 : now / 260) % 2)];
+    case 'bear': {
+      const pose = { warn: 2, toss: 2, roar: 2, cut: 3 }[b.st];
+      return bearS()[pose ?? Math.floor(now / (b.st === 'rush' || b.st === 'run' ? 100 : 230)) % 2];
+    }
+  }
+  return beat(hornetS(), 40);
+}
 
 // ==== Maps ====
 // Big scenery on the current map. Flowers keep clear of it

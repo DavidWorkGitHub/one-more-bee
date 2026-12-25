@@ -655,6 +655,38 @@ const sfx = Object.fromEntries(
       ])
         voice(bus.fx, t + d, f, 0.12, 0.035, [['sine', 1, 1]]);
     },
+    // ---- bigger bosses ----
+    slash(t) {
+      hiss(bus.fx, t, 0.16, 0.42, 'bandpass', 5200, 1400, 1.1, 0.01);
+      voice(bus.fx, t, 1700, 0.12, 0.05, [['triangle', 1, 1]], { slide: 500 });
+    },
+    whistle(t) {
+      for (const d of [0, 0.16])
+        voice(bus.fx, t + d, 2350, d ? 0.42 : 0.1, 0.13, [['sine', 1, 1]], { vib: 0.03 });
+    },
+    lick(t) {
+      voice(bus.fx, t, 240, 0.16, 0.34, [['sine', 1, 1]], { slide: 820 });
+      voice(bus.fx, t + 0.17, 700, 0.2, 0.2, [['sine', 1, 1]], { slide: 190 });
+      hiss(bus.fx, t, 0.1, 0.16, 'lowpass', 2400, 700);
+    },
+    growl(t) {
+      voice(
+        bus.fx,
+        t,
+        92,
+        0.75,
+        0.42,
+        [
+          ['sawtooth', 1, 1],
+          ['sawtooth', 1.02, 0.7],
+        ],
+        { a: 0.08, lp: 520, slide: 58, vib: 0.09 },
+      );
+    },
+    splat(t) {
+      hiss(bus.fx, t, 0.16, 0.34, 'lowpass', 1500, 260, 0.8);
+      voice(bus.fx, t, 210, 0.16, 0.32, [['sine', 1, 1]], { slide: 70 });
+    },
     gale(t) {
       hiss(bus.fx, t, 1.1, 0.24, 'bandpass', 420, 1300, 1.6, 0.35);
       hiss(bus.fx, t + 0.1, 1, 0.07, 'highpass', 3000, 6000, 1, 0.4);
