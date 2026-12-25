@@ -240,7 +240,10 @@ const ICONS = (() => {
   // Small bees and wasps used inside other icons
   const mini = (tris, x, y, s) => ({ tris, x, y, s });
   const list = {
-    bee: [() => MODELS.bee(0.6), BUG],
+    bee: [
+      () => MODELS.bee(0.6, OUTFITS.look()),
+      () => (OUTFITS.wearing('hat') === 'none' ? BUG : { ...BUG, zoom: 0.262, up: 0.34 }),
+    ],
     queen: [() => MODELS.royal(0.6), { ...BUG, up: 0.16 }],
     wasp: [() => MODELS.wasp(0.7), { ...BUG, zoom: 0.31, up: 0.14 }],
     hive: [build(hive), { ...PROP, yaw: 0.2, zoom: 0.29, up: -0.02 }],
@@ -627,15 +630,36 @@ const ICONS = (() => {
       { yaw: 0, pitch: 0.1, zoom: 0.32 },
       [mini(() => MODELS.wasp(0.7), 0, 0, 0.72)],
     ],
+    // three cells of honeycomb, the money for the shop
+    comb: [
+      build((m) => {
+        for (const [x, y] of [
+          [0, 0.72],
+          [-0.72, -0.5],
+          [0.72, -0.5],
+        ])
+          m.at({ x, y }, () => {
+            m.gem(star(6, [0.84], 0.25), (k) => (k === -1 ? '#b86a00' : GOLD), {
+              h: -0.02,
+              thick: 0.34,
+              flat: 0.62,
+              side: AMBER,
+            });
+            m.at({ z: 0.32 }, () => m.gem(star(6, [0.5], 0.25), '#ffdf6e', { h: 0.14, thick: 0.02 }));
+          });
+      }),
+      { ...PROP, yaw: 0.42, zoom: 0.275, up: 0 },
+    ],
     face_honey: [build(marigold), FACE],
     face_war: [build(thistle), FACE],
     face_nurse: [build(clover), { ...FACE, up: 0.3 }],
   };
-  const FIRST = 'hive face_honey face_war face_nurse bee sting wing jarI flower queen'.split(' ');
+  const FIRST = 'hive comb face_honey face_war face_nurse bee sting wing jarI flower queen'.split(' ');
 
   // Draws one icon. Creatures inside an icon get their own view, so they always look their best
   function paint(name, size = 168) {
-    const [model, view, extras = []] = list[name],
+    const [model, at, extras = []] = list[name],
+      view = typeof at === 'function' ? at() : at,
       canvas = lowpoly.bake(size, model(), view),
       g = canvas.getContext('2d');
     for (const { tris, x, y, s } of extras) {
@@ -645,6 +669,10 @@ const ICONS = (() => {
     }
     return canvas;
   }
+  function redraw(name) {
+    document.getElementById(name).innerHTML =
+      `<image href="${paint(name).toDataURL()}" width="60" height="60"/>`;
+  }
   // Adds an empty symbol for every icon, then fills them in, starting with the ones on the title screen
   function install() {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
@@ -653,13 +681,9 @@ const ICONS = (() => {
     defs.style.cssText = 'position:absolute;width:0;height:0';
     defs.innerHTML = names.map((n) => `<symbol id="${n}" viewBox="0 0 60 60"></symbol>`).join('');
     document.body.append(defs);
-    for (const n of names)
-      loading.add(() => {
-        document.getElementById(n).innerHTML =
-          `<image href="${paint(n).toDataURL()}" width="60" height="60"/>`;
-      });
+    for (const n of names) loading.add(() => redraw(n));
     loading.add(() => (ICONS.ready = true));
   }
-  return { names: Object.keys(list), paint, install, ready: false };
+  return { names: Object.keys(list), paint, redraw, install, ready: false };
 })();
 ICONS.install();

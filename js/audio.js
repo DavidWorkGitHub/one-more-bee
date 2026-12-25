@@ -438,6 +438,10 @@ const sfx = Object.fromEntries(
         voice(bus.fx, t + 0.03, midi(m + 12), 0.12, 0.05, [['sine', 1, 1]]);
       }
     },
+    comb(t) {
+      seq('box', [84, 91], 0.07, 0.17);
+      voice(bus.fx, t, midi(96), 0.18, 0.05, [['triangle', 1, 1]]);
+    },
     dash(t) {
       hiss(bus.fx, t, 0.26, 0.3, 'bandpass', 500, 3600, 1.1, 0.02);
       voice(

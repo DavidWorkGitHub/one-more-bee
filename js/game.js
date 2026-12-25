@@ -297,6 +297,8 @@ function step(dt) {
     G.intro = 0;
   }
   const s = G.s;
+  combs(dt);
+  OUTFITS.shed(dt);
   G.t -= dt;
   G.cd = Math.max(0, G.cd - dt);
   G.fr = Math.max(0, G.fr - dt);
@@ -563,7 +565,8 @@ function step(dt) {
     );
 }
 function endDay(ok, why) {
-  const got = Math.floor(G.got);
+  const got = Math.floor(G.got),
+    found = bank(ok && G.boss ? COMB.boss : 0);
   if (!ok && R.life > 0) {
     R.life--;
     const c = M.run;
@@ -583,7 +586,7 @@ function endDay(ok, why) {
   if (won) sfx.win();
   else sfx.day();
   if (won) return over(true);
-  note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen.`;
+  note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen${found ? ` and ${combCount(found)}` : ''}.`;
   if (R.day === 5) {
     R.bees += 5;
     note += ' Five bees joined you after the fight.';

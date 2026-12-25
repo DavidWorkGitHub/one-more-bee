@@ -195,7 +195,7 @@ const MODELS = (() => {
         0.5 * fat,
         6,
         stripes,
-        (i) => (i % 2 ? p.a : p.b),
+        (i) => (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
         (t) => Math.sin(Math.pow(t, sharp ? 0.6 : 0.8) * Math.PI),
       );
       m.tube(
@@ -226,14 +226,26 @@ const MODELS = (() => {
 
   // ==== Bees ====
   const BEE = { boot: '#e2553d', wing: 1.45, fur: '#ffdf7a' };
-  const bee = (flap) =>
-    flyer(PALETTE.bee, flap, {
+  // Dresses a bee in what OUTFITS.look() describes: a coat of colours, and a hat that may cover the feelers
+  function dressed(flap, { coat, hat, open = true } = {}, o = {}) {
+    return flyer({ ...PALETTE.bee, ...coat }, flap, {
       ...BEE,
+      fur: coat?.fur || BEE.fur,
+      ...o,
+      feelers: open,
+      wears: (m, R) => {
+        o.wears?.(m, R);
+        if (hat) m.at({ x: -R * 0.1, y: R * 0.78, rz: 0.16, s: R * (o.big || 1) }, () => hat(m));
+      },
+    }).tris;
+  }
+  const bee = (flap, outfit) =>
+    dressed(flap, outfit, {
       wears: (m, R) => {
         cheeks(m, R);
         scarf(m, R);
       },
-    }).tris;
+    });
   const royal = (flap) =>
     flyer(PALETTE.bee, flap, {
       ...BEE,
@@ -244,8 +256,8 @@ const MODELS = (() => {
       },
     }).tris;
   // the swarm: smaller heads, wide stripes and nothing too thin to see
-  const swarm = (flap) =>
-    flyer(PALETTE.bee, flap, { ...BEE, head: 0.42, stripes: 6, fat: 1.15, legs: false, wing: 1.35 }).tris;
+  const swarm = (flap, outfit) =>
+    dressed(flap, outfit, { head: 0.42, stripes: 6, fat: 1.15, legs: false, wing: 1.35, big: 1.25 });
 
   // ==== Enemies ====
   const wasp = (flap) =>

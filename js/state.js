@@ -15,6 +15,9 @@ let M = {
     vm: 1,
     shake: true,
     tutorial: '',
+    combs: 25, // enough for a first hat
+    own: [], // things bought in the shop, such as 'hat.party'
+    wear: {},
     run: null,
   },
   R = null,

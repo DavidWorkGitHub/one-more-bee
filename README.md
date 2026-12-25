@@ -40,11 +40,14 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
 - **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
 - **16 achievements** that pay royal jelly
+- **A shop:** collect honeycombs on the maps and spend them on hats, colours and dash trails for your bees. Prices are fixed and it's all just for looks
 - **Winter levels** that raise the difficulty after each win
 
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+![The shop, with a bee trying on a wizard hat](docs/shop.png)
 
 ![The Weaver, a giant spider, about to leap](docs/weaver.png)
 
@@ -87,6 +90,9 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
+| [`js/outfits.js`](js/outfits.js) | Hats, colours and trails, with their prices |
+| [`js/shop.js`](js/shop.js) | Honeycombs on the map, and the shop that takes them |
+| [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
 | [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |
 | [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and prepares the creatures |

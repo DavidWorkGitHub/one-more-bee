@@ -95,11 +95,15 @@ for (const k in KIND)
 const frames = (size, view, list) =>
   list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
 const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
+const swarmFrames = (outfit) =>
+  frames(
+    136,
+    { yaw: 0.5, zoom: 0.255, up: 0.36, bright: 1.18, outline: 1.3 },
+    flaps((flap) => MODELS.swarm(flap, outfit)),
+  );
 const beeS = [];
 loading.add(() => {
-  beeS.push(
-    ...frames(120, { yaw: 0.5, zoom: 0.3, up: 0.1, bright: 1.18, outline: 1.2 }, flaps(MODELS.swarm)),
-  );
+  beeS.push(...swarmFrames());
   loading.bees(beeS);
 });
 // Enemies are not on the title screen, so they are drawn just after it opens.

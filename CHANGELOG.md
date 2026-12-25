@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1
+
+**The shop**
+
+- Honeycombs now turn up on the maps. Fly over them to pick them up, and keep them even if you lose the run. Beating a boss gives 10, and so does your first daily challenge each day.
+- Spend them in the shop on 9 hats, 7 colours and 6 dash trails for your bees. Try anything on before you buy it.
+- Everything has a fixed price and is only for looks. Nothing in the shop makes the game easier or harder.
+- Everyone starts with 25 honeycombs, enough for a first hat.
+
+**Also changed**
+
+- The permanent upgrades on the main menu are now called Royal upgrades, so they are not mixed up with honeycombs.
+
 ## 2.0
 
 **A new look for everything**

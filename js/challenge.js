@@ -57,6 +57,7 @@ function dareResult(win, days) {
   const pts = score(days),
     old = M.daily?.date === R.daily ? M.daily : null,
     best = !old || pts > old.best;
+  if (!old) bank(COMB.daily);
   M.daily = {
     date: R.daily,
     best: Math.max(pts, old?.best || 0),

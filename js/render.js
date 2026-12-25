@@ -76,7 +76,7 @@ function draw(now) {
         r = 0.7 + (i % 5) * 0.42,
         x = spot.x + Math.cos(a) * s * r * 1.25,
         y = spot.y + Math.sin(a * 1.3 + i) * s * r * 0.5;
-      spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 32 + (i % 4) * 7, Math.sin(a) > 0);
+      spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 38 + (i % 4) * 8, Math.sin(a) > 0);
     }
     return;
   }
@@ -114,6 +114,7 @@ function draw(now) {
       g.stroke();
     }
   }
+  drawCombs(now);
   const b = G.boss;
   for (const w of G.webs) web(w);
   if (b && b.kind === 'weaver' && b.st !== 'chase') {
@@ -154,6 +155,7 @@ function draw(now) {
     g.stroke();
     g.setLineDash([]);
   }
+  OUTFITS.drawTrail(g);
   for (const p of G.tr) {
     g.globalAlpha = p.l * 0.4;
     ell(g, p.x, p.y, (G.rad + 14) * G.s.wide * p.l, (G.rad + 14) * G.s.wide * p.l, '#ffd23a');
@@ -178,12 +180,12 @@ function draw(now) {
   for (const m of G.mo)
     ell(g, m.x, m.y, 1.5 + 2.5 * m.l, 1.5 + 2.5 * m.l, m.c === 'bell' ? '#c4f4ff' : '#ffe14f');
   ell(g, G.x + 6, G.y + 26, (G.rad || 20) * 1.05, (G.rad || 20) * 0.5, 'rgba(5,35,25,.24)');
-  const z = G.bs.length > 120 ? 30 : G.bs.length > 40 ? 36 : 43;
+  const z = G.bs.length > 120 ? 35 : G.bs.length > 40 ? 42 : 50;
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
   if (u('orbit') && G.rad)
     for (const q of guards(G.rad)) {
       g.drawImage(glow, q.x - 30, q.y - 30, 60, 60);
-      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 52, q.y > G.y);
+      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 61, q.y > G.y);
     }
   for (const w of G.ws) {
     if (w.born > 0) {

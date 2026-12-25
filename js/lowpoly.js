@@ -140,7 +140,7 @@ const lowpoly = (() => {
     return m;
   }
 
-  let big, ink;
+  let big, ink, memory;
   // Draws a model into a square canvas. zoom is the share of the canvas that one unit covers.
   // up and over move the camera, so a model can be centred
   function draw(
@@ -150,13 +150,23 @@ const lowpoly = (() => {
   ) {
     const size = canvas.width,
       S = size * 2, // drawn at twice the size, then shrunk, to smooth the edges
-      depth = new Float32Array(S * S).fill(-1e9),
-      img = new ImageData(S, S),
-      px = img.data,
-      px32 = new Uint32Array(px.buffer),
       [c, s, C, D] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)],
       solid = [],
       glass = [];
+    // models that spin are drawn many times a second, so the working memory is kept
+    if (memory?.S !== S) {
+      const img = new ImageData(S, S);
+      memory = {
+        S,
+        img,
+        depth: new Float32Array(S * S),
+        px: img.data,
+        px32: new Uint32Array(img.data.buffer),
+      };
+    }
+    const { img, depth, px, px32 } = memory;
+    depth.fill(-1e9);
+    px32.fill(0);
     for (const { p, col, tint } of tris) {
       const v = p.map(([x, y, z]) => {
         const X = x * c - z * s - over,
@@ -232,6 +242,7 @@ const lowpoly = (() => {
     big.width = big.height = S;
     big.getContext('2d').putImageData(img, 0, 0);
     const g = canvas.getContext('2d');
+    g.clearRect(0, 0, size, size);
     g.imageSmoothingQuality = 'high';
     if (outline) {
       // a dark edge keeps small sprites readable on busy grass
@@ -262,5 +273,5 @@ const lowpoly = (() => {
     c.getContext('2d').drawImage(canvas, 0, 0);
     return c;
   }
-  return { builder, bake, copy };
+  return { builder, draw, bake, copy };
 })();

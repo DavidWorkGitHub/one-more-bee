@@ -93,6 +93,7 @@ function load(o) {
   M.queens = M.queens.filter((q) => QUEENS[q]);
   if (!M.queens.length) M.queens = ['honey'];
   if (!M.queens.includes(M.queen)) M.queen = 'honey';
+  checkOutfits();
   const r = o.run;
   if (
     r &&
@@ -110,6 +111,7 @@ function start() {
     o = JSON.parse(localStorage.getItem(KEY));
   } catch {}
   if (o) load(o);
+  dress();
   tutorial.launch();
   home();
   wake();
