@@ -137,7 +137,7 @@ function seek(b) {
 function moveBoss(b, dt) {
   const kind = BOSSES[b.kind];
   b.show = (b.show ?? 1) + ((b.fade ? 0.22 : 1) - (b.show ?? 1)) * Math.min(1, dt * 7);
-  if (!b.rage && b.hp < b.max / 2) {
+  if (!b.rage && b.hp > 0 && b.hp < b.max / 2) {
     b.rage = 1;
     b.vol = 0;
     b.deck = [];
@@ -242,6 +242,7 @@ function scatter(n, kind, { from = 90, far = 220, wait = 1.05, gap = 0.1 } = {})
   }
 }
 function thud(b, col = '#fff3cf') {
+  b.landed = (b.landed || 0) + 1; // for the squash
   G.shake = 0.3;
   burst(b.x, b.y, 3, col);
   sfx.boss();

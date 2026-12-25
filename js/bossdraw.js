@@ -17,7 +17,7 @@ function drawWarnings(b, t) {
       g.stroke();
     }
   }
-  if (!b) return;
+  if (!b || b.gone !== undefined) return;
   const part = b.T ? 1 - Math.max(0, b.t) / b.T : 1;
   if (b.st === 'mark' || b.st === 'leap') landing(b.lx, b.ly, 82, b.st === 'mark' ? 1 - part : 0.05);
   if (b.st === 'track' || b.st === 'lock' || b.st === 'fall')
@@ -224,50 +224,4 @@ function tongue(b) {
   }
   ell(g, X, Y, 17, 15, '#5a1428');
   ell(g, X, Y, 13.5, 11.5, '#f0608a');
-}
-const starPic = () =>
-  (starPic.made ??= mk(52, (x) => {
-    x.translate(26, 26);
-    x.fillStyle = '#ffd23a';
-    x.strokeStyle = '#23120a';
-    x.lineWidth = 5;
-    x.lineJoin = 'round';
-    x.beginPath();
-    for (let i = 0; i < 10; i++)
-      x.lineTo(Math.cos(i * 0.628) * (i % 2 ? 9 : 20), Math.sin(i * 0.628) * (i % 2 ? 9 : 20));
-    x.closePath();
-    x.stroke();
-    x.fill();
-  }));
-function drawBoss(b, now, t) {
-  const { size: full } = BOSSES[b.kind],
-    size = full * (b.mini ? 0.84 : 1),
-    hop = b.st === 'leap' ? Math.sin((1 - Math.max(0, b.t) / b.T) * Math.PI) * 90 : 0,
-    up = b.up || 0,
-    walks = !['hornet', 'queen', 'rime', 'sarge'].includes(b.kind); // the ones that walk sit lower
-  g.globalAlpha = b.show ?? 1;
-  ell(
-    g,
-    b.x + 8,
-    b.y + 58 - up * 50,
-    (size / 4 - hop * 0.2) * (walks ? 1.1 : 1) * (1 - up * 0.35),
-    16,
-    'rgba(5,30,25,.32)',
-  );
-  if (up < 0.98) {
-    g.globalAlpha *= 1 - up * up;
-    spr(
-      bossPic(b, now),
-      b.x + (['aim', 'warn'].includes(b.st) && !still.matches ? rnd(3, -3) : 0),
-      b.y - (b.kind === 'weaver' ? 8 : walks ? 20 : 26) - hop - up * 560,
-      size,
-      b.f,
-    );
-  }
-  g.globalAlpha = 1;
-  if (b.st === 'dizzy')
-    for (let i = 0; i < 4; i++) {
-      const a = t * 4 + i * 1.57;
-      g.drawImage(starPic(), b.x + Math.cos(a) * 46 - 13, b.y - 84 + Math.sin(a) * 13 - 13, 26, 26);
-    }
 }

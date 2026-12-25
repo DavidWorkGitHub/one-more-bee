@@ -130,6 +130,7 @@ function startDay() {
     meet(G.boss.kind);
   }
   mode = 'day';
+  acting.ahead();
   paint();
   for (let i = 0; i < 7; i++) flower();
   panel('');
@@ -295,6 +296,7 @@ const say = (x, y, t, c = '#ffe36b') => {
   if (G.pa.length < 60 && (M.nums || !/^[+\-\d]/.test(t))) G.pa.push({ x, y, t, c, l: 1 });
 };
 function lose(n, x, y) {
+  if (G.boss?.gone !== undefined) return; // it is over
   if (G.safe > 0) return;
   if (dare('frail')) n *= 2;
   n = Math.min(n, R.bees);
@@ -381,7 +383,7 @@ function step(dt) {
   const s = G.s;
   combs(dt);
   OUTFITS.shed(dt);
-  G.t -= dt;
+  if (G.boss?.gone === undefined) G.t -= dt;
   G.cd = Math.max(0, G.cd - dt);
   G.fr = Math.max(0, G.fr - dt);
   G.ga += dt * 2.6;
@@ -585,7 +587,14 @@ function step(dt) {
   G.ws = G.ws.filter((w) => w.hp > 0);
   // boss
   const b = G.boss;
-  if (b) {
+  if (b?.gone !== undefined) {
+    // beaten, and on its way over the trees
+    const was = b.gone;
+    b.gone += dt;
+    if (was < 0.42 && b.gone >= 0.42) sfx.whoosh();
+    if (was < 1.14 && b.gone >= 1.14) sfx.cell();
+    if (b.gone >= FAREWELL) return endDay(true);
+  } else if (b) {
     sideDamage(b, hurt, rad, dt, true);
     b.t -= dt;
     b.cd -= dt;
@@ -606,6 +615,7 @@ function step(dt) {
       if (d < rad + 24 + 24 * s.wide + big && !G.hit.has(b)) {
         G.hit.add(b);
         const hurts = hurt * guard(b);
+        b.struck = (b.struck || 0) + 1; // for the flash
         b.hp -= hurts;
         if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
@@ -621,7 +631,17 @@ function step(dt) {
     if (b.hp <= 0) {
       R.bosses++;
       meet(b.kind, 1);
-      return endDay(true);
+      b.gone = 0;
+      b.st = 'beaten';
+      b.up = 0;
+      // whatever it had thrown is gone, and so are its helpers
+      for (const w of G.ws) burst(w.x, w.y, 1.2);
+      for (const bag of ['ws', 'sh', 'fall', 'waves', 'march', 'webs', 'ice']) G[bag] = [];
+      G.stuck = false;
+      G.shake = 0.35;
+      burst(b.x, b.y, 3, '#ffe36b');
+      rumble(1, 260);
+      sfx.boss();
     }
   }
   // drawn bees trail behind the centre

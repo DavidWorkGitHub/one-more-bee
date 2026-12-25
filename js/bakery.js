@@ -11,12 +11,14 @@ const bakery = (() => {
   const made = new Map(), // name -> finished pictures
     open = new Map(), // name -> a job that has not been finished
     lists = { true: [], false: [] }; // names still to start, the ones the game can't open without first
+  const unwanted = new Set(); // being drawn when they were dropped
   let team = [],
     all = 0;
   const nameOf = (what) => what.join('|');
 
   function finish(name, value) {
     if (made.has(name)) return;
+    if (unwanted.delete(name)) return value.forEach?.((c) => c.close?.());
     made.set(name, value);
     open.get(name)?.done(value);
     open.delete(name);
@@ -91,22 +93,55 @@ const bakery = (() => {
         return;
       }
   }
+  // Draws one picture on the page. Returns false when there is nothing left to start
+  function help() {
+    const name = next();
+    if (!name) return false;
+    try {
+      get(...open.get(name).what);
+    } catch (e) {
+      console.error(e); // one bad picture should not stop the game from opening
+      finish(name, []);
+    }
+    return true;
+  }
+  // Forgets pictures, and jobs that nobody needs any more
+  function drop(test) {
+    for (const [name, list] of made)
+      if (test(name.split('|'))) {
+        made.delete(name);
+        list.forEach?.((c) => c.close?.());
+      }
+    for (const [name, job] of open)
+      if (test(job.what)) {
+        open.delete(name);
+        if (team.some((one) => one.busy.has(name))) unwanted.add(name);
+      }
+  }
+  // Draws whatever is left on the list without getting in the way. Without workers the page has to do it: one picture
+  // at a time, well spread out, and never in the middle of a day
+  let finishing = false;
+  async function rest() {
+    if (finishing) return;
+    finishing = true;
+    if (!team.length) hire();
+    while (open.size) {
+      team.forEach(feed);
+      await new Promise((r) => setTimeout(r, 60));
+      if (!team.length && mode !== 'day') help();
+    }
+    team.forEach(lose);
+    finishing = false;
+  }
   return {
     get,
     want,
+    drop,
+    // The finished picture, or nothing if it isn't ready
+    peek: (...what) => made.get(nameOf(what)),
+    finish: rest,
     hire,
-    // Draws one picture on the page. Returns false when there is nothing left to start
-    help() {
-      const name = next();
-      if (!name) return false;
-      try {
-        get(...open.get(name).what);
-      } catch (e) {
-        console.error(e); // one bad picture should not stop the game from opening
-        finish(name, []);
-      }
-      return true;
-    },
+    help,
     // Sends the workers home, when they are done or have stopped answering. Unfinished jobs go back on the list
     rest: () => team.forEach(lose),
     get helpers() {

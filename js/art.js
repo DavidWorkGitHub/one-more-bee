@@ -113,34 +113,6 @@ const waspS = sprite('wasp'),
   toadS = sprite('toad'),
   kingS = sprite('king'),
   bearS = sprite('bear');
-// Which picture of a boss to show, going by what it is doing
-function bossPic(b, now) {
-  const beat = (set, ms) => set[Math.floor(now / ms) % set.length];
-  switch (b.kind) {
-    case 'queen':
-      return beat(queenS(), 40);
-    case 'weaver':
-      return beat(weaverS(), 160);
-    case 'rime':
-      return beat(rimeS(), b.st === 'gust' ? 45 : 85);
-    case 'sarge':
-      return beat(sargeS(), 40);
-    case 'mantis': {
-      const pose = { warn: 2, glow: 2, cut: 3, rest: 3, spin: 3, leap: 2 }[b.st];
-      return mantisS()[pose ?? Math.floor(now / 210) % 2];
-    }
-    case 'toad':
-      return toadS()[{ mark: 1, leap: 2, lick: 3, warn: 3, inhale: 3 }[b.st] ?? 0];
-    case 'king':
-      return kingS()[(b.ball || 0) * 2 + (Math.floor(b.st === 'roll' ? (b.step || 0) * 2 : now / 260) % 2)];
-    case 'bear': {
-      const pose = { warn: 2, toss: 2, roar: 2, cut: 3 }[b.st];
-      return bearS()[pose ?? Math.floor(now / (b.st === 'rush' || b.st === 'run' ? 100 : 230)) % 2];
-    }
-  }
-  return beat(hornetS(), 40);
-}
-
 // ==== Maps ====
 // Big scenery on the current map. Flowers keep clear of it
 let solid = [];

@@ -1,6 +1,16 @@
 // The bug book: a page for every creature the player has met, with its model to turn around.
 // M.bugs holds how many of each kind have been beaten. Being listed at all means it has been met.
 
+// Bosses act out a few of their clips, one after another
+const perform =
+  (kind, ...names) =>
+  (_, now) => {
+    const LONG = 2300,
+      { n, ms = 80, make, once, fit } = ACTS[kind][names[Math.floor(now / LONG) % names.length]],
+      slow = Math.max(ms, 50), // the viewer draws fewer pictures than the game
+      p = once || fit ? Math.min(1, (now % LONG) / (fit ? 620 : slow * n)) : (now / (slow * n)) % 1;
+    return make(p, Math.round(p * (n - 1)));
+  };
 const BUGS = {
   bee: {
     name: 'Your bees',
@@ -45,8 +55,8 @@ const BUGS = {
     tip: 'A red stripe shows where it will charge. Slip out of the way, then dash into its side as it slows down.',
     col: '#ff8a6a',
     boss: true,
-    model: (flap) => MODELS.hornet(flap),
-    view: { zoom: 0.23, up: 0.34 },
+    model: perform('hornet', 'move', 'sting', 'move', 'rush'),
+    view: { zoom: 0.2, up: 0.34 },
   },
   weaver: {
     name: 'The Weaver',
@@ -55,8 +65,8 @@ const BUGS = {
     tip: 'Webs slow you down, but a dash cuts through them. When a circle appears, that is where she will land.',
     col: '#b99ae0',
     boss: true,
-    model: (_, now) => MODELS.weaver(now / 420),
-    view: { zoom: 0.205, up: 0.05 },
+    model: perform('weaver', 'move', 'cast', 'rest', 'leap'),
+    view: { zoom: 0.184, up: 0.08 },
   },
   mantis: {
     name: 'Snip',
@@ -66,7 +76,7 @@ const BUGS = {
     col: '#a8e07a',
     boss: true,
     extra: true,
-    model: (_, now) => MODELS.mantis([0, 0, 1, 2][Math.floor(now / 900) % 4], Math.sin(now / 300)),
+    model: perform('mantis', 'move', 'wind', 'cut', 'rest'),
     view: { zoom: 0.19, up: 0.6 },
   },
   sarge: {
@@ -77,8 +87,8 @@ const BUGS = {
     col: '#8fa6e0',
     boss: true,
     extra: true,
-    model: (flap) => MODELS.sarge(flap),
-    view: { zoom: 0.23, up: 0.34 },
+    model: perform('sarge', 'move', 'call', 'move', 'rush'),
+    view: { zoom: 0.205, up: 0.34 },
   },
   queen: {
     name: 'Vespera',
@@ -87,8 +97,8 @@ const BUGS = {
     tip: 'At half health she loses her temper and fires rings of stingers. Dash through them to knock them away.',
     col: '#f58ab8',
     boss: true,
-    model: (flap) => MODELS.vespera(flap),
-    view: { zoom: 0.21, up: 0.34 },
+    model: perform('queen', 'move', 'sting', 'move', 'call'),
+    view: { zoom: 0.195, up: 0.34 },
   },
   moth: {
     name: 'Frost moth',
@@ -118,8 +128,8 @@ const BUGS = {
     col: '#8fd0f5',
     boss: true,
     extra: true,
-    model: (flap) => MODELS.rime(flap),
-    view: { zoom: 0.19, up: 0.46 },
+    model: perform('rime', 'move', 'gust', 'rest', 'call'),
+    view: { zoom: 0.166, up: 0.46 },
   },
   toad: {
     name: 'Gulp',
@@ -129,8 +139,8 @@ const BUGS = {
     col: '#c3dc7a',
     boss: true,
     extra: true,
-    model: (_, now) => MODELS.toad([0, 0, 1, 3][Math.floor(now / 1100) % 4]),
-    view: { zoom: 0.18, up: 0.36 },
+    model: perform('toad', 'move', 'call', 'inhale', 'leap'),
+    view: { zoom: 0.17, up: 0.36 },
   },
   king: {
     name: 'Barnaby',
@@ -140,7 +150,7 @@ const BUGS = {
     col: '#b9a8f5',
     boss: true,
     extra: true,
-    model: (_, now) => MODELS.king([1, 1, 0][Math.floor(now / 1700) % 3], now / 420),
+    model: perform('king', 'move3', 'move1', 'dizzy', 'pack'),
     view: { zoom: 0.165, up: 0.36, over: 0.12 },
   },
   bear: {
@@ -151,7 +161,7 @@ const BUGS = {
     col: '#e0a56a',
     boss: true,
     extra: true,
-    model: (_, now) => MODELS.bear([0, 0, 1, 2][Math.floor(now / 1100) % 4], Math.sin(now / 220)),
+    model: perform('bear', 'move', 'wind', 'cut', 'roar'),
     view: { zoom: 0.165, up: 0.46 },
   },
 };

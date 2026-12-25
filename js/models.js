@@ -117,7 +117,8 @@ const MODELS = (() => {
   }
 
   // ==== Bodies ====
-  function legs(m, col, boot, spread = 1, step = 0) {
+  // tuck folds them back out of the wind, and dangle lets the feet trail behind
+  function legs(m, col, boot, spread = 1, step = 0, { tuck = 0, dangle = 0 } = {}) {
     for (let i = 0; i < 3; i++)
       both((s) => {
         const x = 0.26 - i * 0.27,
@@ -127,15 +128,18 @@ const MODELS = (() => {
           [
             [x, -0.22, s * 0.2],
             [x + a * 0.5, -0.16, s * 0.6 * spread],
-            [x + a * 1.1 + k, -0.68, s * 0.72 * spread],
+            [x + a * 1.1 + k - tuck * 0.62 - dangle, -0.68 + tuck * 0.3, s * (0.72 - tuck * 0.2) * spread],
           ],
           [0.075, 0.065, 0.055],
           5,
           col,
         );
-        m.at({ x: x + a * 1.1 + 0.05 + k, y: -0.72, z: s * 0.73 * spread }, () =>
-          m.ball(0.14, 0.09, 0.1, 5, 4, boot),
-        );
+        const foot = {
+          x: x + a * 1.1 + 0.05 + k - tuck * 0.66 - dangle,
+          y: -0.72 + tuck * 0.32,
+          z: s * (0.73 - tuck * 0.2) * spread,
+        };
+        m.at(foot, () => m.ball(0.14, 0.09, 0.1, 5, 4, boot));
       });
   }
   // Wing outlines, one wing long, starting from the root
@@ -202,36 +206,43 @@ const MODELS = (() => {
       return [x, Math.cos(a) * R, Math.sin(a) * R];
     };
   }
-  // The shape shared by bees, wasps, the giant hornet and Vespera
+  // The shape shared by bees, wasps, the giant hornet and Vespera.
+  // o.pose bends it: arch curls the tail under, nod tips the head, and tuck and dangle move the legs
   function flyer(p, flap, o = {}) {
     const { sharp, brow, boot, wears, head = 0.52, wing = 1.6, fat = 1, stripes = 7 } = o,
       { feelers: antennae = true, legs: walks = true, fur } = o,
-      m = lowpoly.builder();
-    m.at({ x: -0.8, y: -0.06, rz: 0.2 }, () => {
-      m.ball(
-        sharp ? 0.96 : 0.8,
-        0.5 * fat,
-        0.5 * fat,
-        6,
-        stripes,
-        (i, j) => p.paint?.(i, j) ?? (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
-        (t) => Math.sin(Math.pow(t, sharp ? 0.6 : 0.8) * Math.PI),
-      );
-      p.print?.(
-        m,
-        skin(0.8, 0.5 * fat, 6, stripes, (t) => Math.sin(Math.pow(t, 0.8) * Math.PI)),
-        0,
-      );
-      m.tube(
-        [
-          [sharp ? -0.86 : -0.72, 0, 0],
-          [sharp ? -1.36 : -1.02, -0.03, 0],
-        ],
-        [0.1, 0.004],
-        4,
-        sharp ? '#fff1d0' : p.b,
-      );
-    });
+      m = lowpoly.builder(),
+      pose = o.pose,
+      // bends whatever is drawn in fn around the waist, or the neck
+      bend = (x, y, rz, fn) => (pose ? m.at({ x, y, rz }, () => m.at({ x: -x, y: -y }, fn)) : fn());
+    m.tail = (fn) => bend(-0.22, 0.02, pose?.arch || 0, fn);
+    m.tail(() =>
+      m.at({ x: -0.8, y: -0.06, rz: 0.2 }, () => {
+        m.ball(
+          sharp ? 0.96 : 0.8,
+          0.5 * fat,
+          0.5 * fat,
+          6,
+          stripes,
+          (i, j) => p.paint?.(i, j) ?? (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
+          (t) => Math.sin(Math.pow(t, sharp ? 0.6 : 0.8) * Math.PI),
+        );
+        p.print?.(
+          m,
+          skin(0.8, 0.5 * fat, 6, stripes, (t) => Math.sin(Math.pow(t, 0.8) * Math.PI)),
+          0,
+        );
+        m.tube(
+          [
+            [sharp ? -0.86 : -0.72, 0, 0],
+            [sharp ? -1.36 : -1.02, -0.03, 0],
+          ],
+          [0.1, 0.004],
+          4,
+          sharp ? '#fff1d0' : p.b,
+        );
+      }),
+    );
     m.at({ x: 0.06, y: 0.08 }, () =>
       m.ball(
         0.48,
@@ -247,16 +258,18 @@ const MODELS = (() => {
       skin(0.48, 0.45 * fat, 7, 5, (t) => Math.sin(t * Math.PI)),
       1,
     );
-    if (walks) legs(m, p.b, boot);
+    if (walks) legs(m, p.b, boot, 1, 0, pose);
     wings(m, flap, p.wing, wing);
-    m.at({ x: 0.68, y: 0.36 }, () => {
-      m.ball(head, head * 0.96, head, 8, 6, (i, j) => (i < 1 ? p.b : (p.paint?.(i + 5, j) ?? p.head)));
-      bigEyes(m, head, brow);
-      if (antennae) feelers(m, head, p.b, p.a);
-      if (brow) scowl(m, head);
-      else mouth(m, head);
-      wears?.(m, head);
-    });
+    bend(0.34, 0.2, pose?.nod || 0, () =>
+      m.at({ x: 0.68, y: 0.36 }, () => {
+        m.ball(head, head * 0.96, head, 8, 6, (i, j) => (i < 1 ? p.b : (p.paint?.(i + 5, j) ?? p.head)));
+        bigEyes(m, head, brow);
+        if (antennae) feelers(m, head, p.b, p.a);
+        if (brow) scowl(m, head);
+        else mouth(m, head);
+        wears?.(m, head);
+      }),
+    );
     return m;
   }
 
@@ -300,8 +313,9 @@ const MODELS = (() => {
   const wasp = (flap) =>
     flyer(PALETTE.wasp, flap, { sharp: true, brow: '#7a1f10', head: 0.46, boot: '#4a4f5c', wears: fangs })
       .tris;
-  function hornet(flap) {
+  function hornet(flap, pose) {
     const m = flyer(PALETTE.hornet, flap, {
+      pose,
       sharp: true,
       brow: '#4a0d0a',
       fat: 1.2,
@@ -333,22 +347,25 @@ const MODELS = (() => {
         }),
     });
     // a row of spikes down its back
-    for (let i = 0; i < 4; i++) {
-      const x = -0.35 - i * 0.29;
-      m.tube(
-        [
-          [x, 0.42 - i * 0.07, 0],
-          [x - 0.2, 0.92 - i * 0.14, 0],
-        ],
-        [0.14, 0.005],
-        4,
-        HORN,
-      );
-    }
+    m.tail(() => {
+      for (let i = 0; i < 4; i++) {
+        const x = -0.35 - i * 0.29;
+        m.tube(
+          [
+            [x, 0.42 - i * 0.07, 0],
+            [x - 0.2, 0.92 - i * 0.14, 0],
+          ],
+          [0.14, 0.005],
+          4,
+          HORN,
+        );
+      }
+    });
     return m.tris;
   }
-  const vespera = (flap) =>
+  const vespera = (flap, pose) =>
     flyer(PALETTE.queen, flap, {
+      pose,
       sharp: true,
       brow: '#3a0d33',
       head: 0.54,
@@ -452,10 +469,13 @@ const MODELS = (() => {
     });
     return m.tris;
   }
-  function weaver(step) {
+  // rig: walk goes round once for each stride, low crouches, raise lifts the front legs and beat waves them, air spreads them for a jump,
+  // and sway bobs the big round tail
+  function weaver(step, { walk, low = 0, raise = 0, beat = 0, air = 0, sway = 0, nod = 0 } = {}) {
     const m = lowpoly.builder(),
-      R = 0.54;
-    m.at({ x: -0.75, y: 0.2, rz: -0.2 }, () =>
+      R = 0.54,
+      moves = walk !== undefined;
+    m.at({ x: -0.75, y: 0.2 - low * 0.8, rz: -0.2 + sway }, () =>
       m.ball(
         0.88,
         0.64,
@@ -467,7 +487,7 @@ const MODELS = (() => {
       ),
     );
     // round granny glasses over two big eyes, two small eyes above, and a hair bun
-    m.at({ x: 0.45, y: 0.2 }, () => {
+    m.at({ x: 0.45, y: 0.2 - low, rz: nod }, () => {
       m.ball(R, R * 0.92, R, 8, 6, '#8a4fc0');
       both((s) => {
         m.at({ x: R * 0.74, y: R * 0.12, z: s * R * 0.42 }, () => {
@@ -486,17 +506,33 @@ const MODELS = (() => {
       both((s) => {
         const a = 1.05 - i * 0.65,
           lift = Math.sin(step * 3 + i * 2 + s) * 0.07;
+        // half of the feet are on the ground while the other half swing forward
+        const turn = moves ? walk * 2 * Math.PI + ((i + (s > 0 ? 1 : 0)) % 2) * Math.PI : 0,
+          up = moves ? Math.max(0, Math.sin(turn)) * 0.34 * (1 - air) : 0,
+          along = moves ? -Math.cos(turn) * 0.2 * (1 - air) : 0,
+          wave = i === 0 ? raise * (1 + 0.16 * Math.sin(beat * 6.283 + (s > 0 ? 0 : 2.4))) : 0,
+          foot = [
+            0.2 + a * 1.3 * (1 + air * 0.16) + along + wave * 0.1,
+            -0.75 + up + air * 0.42 + wave * 2.1,
+            s * (1.5 + air * 0.16 - wave * 0.62),
+          ];
         m.tube(
           [
-            [0.2 + a * 0.15, 0, s * 0.3],
-            [0.2 + a * 0.75, 0.72 + lift, s],
-            [0.2 + a * 1.3, -0.75, s * 1.5],
+            [0.2 + a * 0.15, -low, s * 0.3],
+            [
+              0.2 + a * 0.75 + along * 0.5 + wave * 0.24,
+              0.72 + lift + up * 0.5 - low * 0.35 + air * 0.24 + wave * 0.3,
+              s * (1 - wave * 0.12),
+            ],
+            foot,
           ],
           [0.1, 0.085, 0.04],
           4,
           (k) => (k ? '#4a2070' : '#6a349c'),
         );
-        m.at({ x: 0.2 + a * 1.34, y: -0.78, z: s * 1.52 }, () => m.ball(0.13, 0.09, 0.1, 5, 4, '#ff8fb8'));
+        m.at({ x: foot[0] + a * 0.04, y: foot[1] - 0.03, z: foot[2] + s * 0.02 }, () =>
+          m.ball(0.13, 0.09, 0.1, 5, 4, '#ff8fb8'),
+        );
       });
     return m.tris;
   }
@@ -607,7 +643,7 @@ const MODELS = (() => {
       );
     return m.tris;
   }
-  const rime = (flap) =>
+  const rime = (flap, pose) =>
     flyer(
       {
         a: '#cfeaf8',
@@ -617,6 +653,7 @@ const MODELS = (() => {
       },
       flap,
       {
+        pose,
         brow: '#2a4a78',
         fat: 1.35,
         head: 0.54,

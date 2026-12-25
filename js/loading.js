@@ -52,12 +52,7 @@ const loading = (() => {
     box.classList.add('gone');
     await wait(400);
     box.remove();
-    // without workers the page has to finish the list. One at a time, well spread out, so it stays smooth
-    while (bakery.left) {
-      await wait(60);
-      if (!bakery.helpers) bakery.help();
-    }
-    bakery.rest();
+    bakery.finish();
   }
   // If one of the game's scripts is missing or broken, say so instead of opening half a game
   function failed(e) {

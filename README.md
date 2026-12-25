@@ -109,6 +109,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/bossmoves.js`](js/bossmoves.js) | The attacks only one boss has |
 | [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
+| [`js/bossacts.js`](js/bossacts.js) | Every clip of every boss: walking, striking, resting and more |
+| [`js/bossanim.js`](js/bossanim.js) | Plays those clips, and shows bosses arrive, get hit and be sent flying |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
 | [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |
 | [`js/pages.js`](js/pages.js) | The honeycomb wave between menu pages |

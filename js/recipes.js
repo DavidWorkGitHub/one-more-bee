@@ -5,6 +5,8 @@ const frames = (size, view, list) =>
   list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
 const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
 
+// A boss standing still, for the moments before its moving pictures are ready
+const posed = (kind, list) => [SHOT[kind][0], SHOT[kind][1], list];
 // The pictures each creature needs: size in pixels, camera, and a model for every frame
 const FRAMES = {
   wasp: () => [208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp)],
@@ -12,15 +14,12 @@ const FRAMES = {
   // two steps each, for the whole shell and the cracked one
   beetle: () => [208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(false, -1), MODELS.beetle(false, 1)]],
   cracked: () => [208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(true, -1), MODELS.beetle(true, 1)]],
-  hornet: () => [380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet)],
-  weaver: () => [400, { zoom: 0.212, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)]],
-  mantis: () => [
-    420,
-    { zoom: 0.2, up: 0.62 },
-    [MODELS.mantis(0, 0), MODELS.mantis(0, 1), MODELS.mantis(1), MODELS.mantis(2)],
-  ],
-  sarge: () => [380, { zoom: 0.24, up: 0.42 }, flaps(MODELS.sarge)],
-  queen: () => [400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)],
+  hornet: () => posed('hornet', flaps(MODELS.hornet)),
+  weaver: () => posed('weaver', [MODELS.weaver(0), MODELS.weaver(1)]),
+  mantis: () =>
+    posed('mantis', [MODELS.mantis(0, 0), MODELS.mantis(0, 1), MODELS.mantis(1), MODELS.mantis(2)]),
+  sarge: () => posed('sarge', flaps(MODELS.sarge)),
+  queen: () => posed('queen', flaps(MODELS.vespera)),
   moth: () => [220, { zoom: 0.25, up: 0.42 }, flaps(MODELS.moth)],
   // the snowball turns a little in each picture
   roller: () => [
@@ -29,25 +28,40 @@ const FRAMES = {
     [0, 0.35, 0.7, 1.05].map((a) => MODELS.roller(true, a)),
   ],
   loose: () => [208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]],
-  rime: () => [420, { zoom: 0.21, up: 0.5 }, flaps(MODELS.rime)],
-  toad: () => [440, { zoom: 0.185, up: 0.32, over: -0.3 }, [0, 1, 2, 3].map(MODELS.toad)],
+  rime: () => posed('rime', flaps(MODELS.rime)),
+  toad: () =>
+    posed(
+      'toad',
+      [0, 1, 2, 3].map((pose) => MODELS.toad(pose)),
+    ),
   // no snowball at all, then three sizes of it, with two steps for each
-  king: () => [
-    440,
-    { zoom: 0.17, up: 0.36, over: 0.12 },
-    [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
-  ],
-  bear: () => [
-    460,
-    { zoom: 0.18, up: 0.45 },
-    [MODELS.bear(0, -1), MODELS.bear(0, 1), MODELS.bear(1), MODELS.bear(2)],
-  ],
+  king: () =>
+    posed(
+      'king',
+      [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
+    ),
+  bear: () => posed('bear', [MODELS.bear(0, -1), MODELS.bear(0, 1), MODELS.bear(1), MODELS.bear(2)]),
 };
 
 const RECIPES = {
   flower: (k) => [SCENERY.flower(KIND[k])],
   scene: (name, view, night) => [SCENERY.draw(name, view, night)],
   frames: (name) => frames(...FRAMES[name]()),
+  // one picture out of a clip in bossacts.js
+  act: (kind, name, i) => {
+    const { n, make, once, fit, yaw } = ACTS[kind][name],
+      [size, view, room] = SHOT[kind],
+      p = i / (once || fit ? n - 1 : n);
+    return [
+      lowpoly.bake(size, make(p, i), {
+        yaw: 0.85 + (yaw ? p * 2 * Math.PI : 0),
+        pitch: 0.22,
+        up: 0.05,
+        ...view,
+        zoom: view.zoom / room,
+      }),
+    ];
+  },
   // the swarm, wearing what the player has on. wear is text, so it can be part of a name
   swarm: (wear) => {
     const outfit = OUTFITS.look(JSON.parse(wear));

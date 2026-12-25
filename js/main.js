@@ -117,6 +117,8 @@ function load(o) {
   )
     M.run = r;
 }
+// Leaving the page while a beaten boss is still flying off counts as the win it is
+addEventListener('pagehide', () => mode === 'day' && G?.boss?.gone !== undefined && endDay(true));
 function start() {
   if (SAVED) load(SAVED);
   applySettings();

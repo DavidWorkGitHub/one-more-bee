@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11
+
+**Bosses that move**
+
+- All nine bosses are fully animated. They walk with real steps, wind up before an attack, strike, get their breath back and call for help. Grumble rears up and roars, Snip swings both blades, and Gulp blows up his throat.
+- They drop in at the start of a fight, flash and stagger when you hit them, and lose their temper at half health.
+- Beat one and it is sent flying over the trees, with a twinkle.
+- The bosses in the bug book act out their moves too.
+- Only the pictures change. Every attack works and hits just as it did before.
+
 ## 2.10
 
 **Neon beach crate**
