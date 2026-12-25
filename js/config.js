@@ -1,11 +1,14 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.17',
+  VERSION = '2.18',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
-  ONLINE = { url: '', key: '' },
+  ONLINE = {
+    url: 'https://squguhpuixzykuoqceoo.supabase.co',
+    key: 'sb_publishable_occm7_1eaMZlwhx1TS2G_w_QMef6lox',
+  },
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
   DAYS = 10,

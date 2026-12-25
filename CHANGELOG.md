@@ -1,8 +1,12 @@
 # Changelog
 
+## 2.18
+
+- Saving online is switched on. You can find it in Settings, under Your save.
+
 ## 2.17
 
-Online saves are built and tested, but not switched on yet.
+Online saves are built and tested, and get switched on in 2.18.
 
 **Save online**
 

@@ -41,6 +41,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
+- **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
 - **43 achievements,** from bronze to royal, that pay honeycombs for the shop. Five are secret
@@ -162,14 +163,14 @@ Players can press **Give feedback** in the game to copy a message with their ans
 - **Graphics:** the creatures, scenery, flowers and icons are 3D models built from balls, tubes and plates. A renderer of about 280 lines handles perspective, depth, lighting and see-through wings. Each model is drawn once to an off-screen canvas, so each frame mostly copies finished images.
 - **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
-- **Saving online:** optional, and switched off until `ONLINE` in `js/config.js` points to a Supabase project. There are no accounts. A player gets a code of four random words and a number, about 45 bits, and the database only stores a SHA-256 hash of it next to the save. The table can't be reached from outside. Three Postgres functions are the only way in, and each one needs the hash of a single save.
+- **Saving online:** optional, with a small Postgres database at Supabase. There are no accounts. A player gets a code of four random words and a number, about 45 bits, and the database only stores a SHA-256 hash of it next to the save. The table can't be reached from outside. Three Postgres functions are the only way in, and each one needs the hash of a single save.
 - **Two devices:** every change has a number, and the database turns down a change that was based on an older one. If only one device has changed, the game carries on with that one. If both have, the player chooses. It never waits for the network, so it plays the same without internet.
 
 ### Change the difficulty
 
 Edit `BAL` at the top of `js/config.js`. For example, `quotaGrow` sets how quickly pollen targets rise, and `boss10` sets the Hornet Queen's health.
 
-To switch on online saves, create a Supabase project, run [`server/saves.sql`](server/saves.sql) in its SQL editor, and put the project's address and publishable key in `ONLINE` in `js/config.js`. Never put a secret key there.
+To use online saves in a copy of the game, create a Supabase project of your own, run [`server/saves.sql`](server/saves.sql) in its SQL editor, and put the project's address and publishable key in `ONLINE` in `js/config.js`. Never put a secret key there.
 
 When you release a change, update `VERSION` in `js/config.js` and the `?v=` numbers in `index.html` and `playtest.html`. This makes browsers fetch the new files, and lets the playtest page compare versions.
 
