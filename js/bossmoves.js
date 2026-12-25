@@ -37,7 +37,7 @@ Object.assign(ATTACKS, {
     say(
       b.x,
       b.y - 60,
-      oneOf(['Come and meet the grandchildren!', 'Children! Supper!'], b.kin || 0),
+      oneOf(['Come and meet the grand arachnids!', 'Children! Supper!'], b.kin || 0),
       '#e3c8ff',
     );
     b.kin = 1;
@@ -301,7 +301,7 @@ Object.assign(ATTACKS, {
     yield* hold(b, 'toss', 0.75);
     say(b.x, b.y - 74, 'RAAAAWR!', '#ffd27a');
     G.shake = 0.5;
-    pad.buzz(1, 350);
+    rumble(1, 350);
     for (let k = 0; k < 4; k++) ripple(b.x, b.y, k * 0.4, 250);
     yield* hold(b, 'roar', 1.2, (dt) => {
       const p = seek(b);

@@ -135,6 +135,8 @@ function startDay() {
   panel('');
   hud();
 }
+// Is this spot behind the Dash button? Its side is up to the player
+const underDash = (x, y) => y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z);
 function flower() {
   const m = 34,
     h = 74;
@@ -146,10 +148,7 @@ function flower() {
     y = rnd(WH - m, Math.max(h + 20, 96 / Z));
   } while (
     n++ < 20 &&
-    (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) ||
-      // keep clear of the Dash button in the corner
-      (x > WW - 140 / Z && y > WH - 145 / Z) ||
-      blocked(x, y))
+    (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) || underDash(x, y) || blocked(x, y))
   );
   const r = Math.random(),
     k = r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 && !G.boss ? 'bell' : 'std',
@@ -291,8 +290,9 @@ function moveEnemy(w, dx, dy, d, dt) {
   w.x += ((dx / d) * v + Math.cos(w.w) * wob + w.kx * (slow ? 0.45 : 1)) * dt;
   w.y += ((dy / d) * v + Math.sin(w.w * 1.3) * wob + w.ky * (slow ? 0.45 : 1)) * dt;
 }
+// Words always show. Numbers can be switched off
 const say = (x, y, t, c = '#ffe36b') => {
-  if (G.pa.length < 60) G.pa.push({ x, y, t, c, l: 1 });
+  if (G.pa.length < 60 && (M.nums || !/^[+\-\d]/.test(t))) G.pa.push({ x, y, t, c, l: 1 });
 };
 function lose(n, x, y) {
   if (G.safe > 0) return;
@@ -313,7 +313,7 @@ function lose(n, x, y) {
     else say(x, y, `-${fmt(n)} bees`, '#ff8a7a');
   }
   G.shake = 0.25;
-  pad.buzz(0.55, 130);
+  rumble(0.55, 130);
   sfx.lose();
 }
 function dash() {
@@ -611,7 +611,7 @@ function step(dt) {
         burst(b.x, b.y, 1.8);
         say(b.x, b.y - 30, fmt(hurts), '#fff');
         G.stop = 0.06;
-        pad.buzz(0.9, 110);
+        rumble(0.9, 110);
         sfx.boss();
       }
     } else if (!['leap', 'dizzy'].includes(b.st) && d < rad * 0.7 + 34 + big && b.cd <= 0) {

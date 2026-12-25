@@ -24,7 +24,7 @@ function farOver(why) {
  <div class="row"><button class="go" id="b_hive">Back to the hive</button><button id="b_pic">Share picture</button></div>`,
     1,
   );
-  $('b_hive').onclick = home;
+  $('b_hive').onclick = () => pages.turn(home);
   $('b_pic').onclick = (e) => sharepic.show(false, e.currentTarget);
 }
 function over(win, why) {
@@ -60,13 +60,13 @@ ${win && !R.daily ? '<p>A cold wind is blowing from the north. Keep flying, and 
  <div class="row">${win && !R.daily ? '<button class="go" id="b_far">Keep flying</button><button id="b_hive">Back to the hive</button>' : '<button class="go" id="b_hive">Back to the hive</button>'}<button id="b_pic">Share picture</button><button id="b_again">Run again</button>${R.daily ? '<button id="b_dc">Copy my score</button>' : ''}<button id="b_fb">Give feedback</button></div>`,
     1,
   );
-  $('b_hive').onclick = home;
+  $('b_hive').onclick = () => pages.turn(home);
   if ($('b_far')) $('b_far').onclick = keepFlying;
   $('b_pic').onclick = (e) => sharepic.show(win, e.currentTarget);
   const { daily, dares: rules } = R;
   $('b_again').onclick = () => (daily ? startDaily() : newRun({ dares: rules }));
   if ($('b_dc')) $('b_dc').onclick = (e) => copyDaily(e.currentTarget);
-  $('b_fb').onclick = feedback;
+  $('b_fb').onclick = () => pages.turn(feedback);
 }
 const dots = (done, end) =>
   done >= DAYS && !end
@@ -96,6 +96,8 @@ const builds = () =>
 
 // ==== Between days ====
 function draft() {
+  // gets tomorrow's map ready while the player is choosing
+  setTimeout(() => mode === 'draft' && map(), 400);
   if (!R.offer && !bossDay()) offerRoutes(); // saves from before routes existed
   const cd = price(28),
     cr = price(9),
@@ -203,10 +205,10 @@ function home() {
         startDay();
       }
     };
-  $('b_shop').onclick = openShop;
+  $('b_shop').onclick = () => pages.turn(openShop);
   if ($('b_gift')) $('b_gift').onclick = openGift;
-  $('b_set').onclick = openSettings;
-  $('b_fb').onclick = feedback;
+  $('b_set').onclick = () => pages.turn(openSettings);
+  $('b_fb').onclick = () => pages.turn(feedback);
   daresOn();
   bugBookOn();
   for (const k in QUEENS)
@@ -232,42 +234,6 @@ function home() {
     save();
     home();
   };
-}
-// Volume sliders and the screen shake switch, shown in Settings and while paused
-const settings = () => `<div class="set">
- <label>Music<input type="range" id="s_m" min="0" max="100" value="${M.music === false ? 0 : Math.round(M.vm * 100)}"></label>
- <label>Sounds<input type="range" id="s_s" min="0" max="100" value="${M.mute ? 0 : Math.round(M.vs * 100)}"></label>
- <label class="chk"><input type="checkbox" id="s_k" ${M.shake === false ? '' : 'checked'}>Screen shake</label></div>`;
-function settingsOn() {
-  $('s_m').oninput = (e) => {
-    M.vm = e.target.value / 100;
-    M.music = M.vm > 0;
-    levels();
-  };
-  $('s_s').oninput = (e) => {
-    M.vs = e.target.value / 100;
-    M.mute = !M.vs;
-    levels();
-  };
-  $('s_s').onchange = () => {
-    save();
-    sfx.gather('std');
-  };
-  $('s_m').onchange = save;
-  $('s_k').onchange = (e) => {
-    M.shake = e.target.checked;
-    save();
-  };
-}
-function openSettings() {
-  mode = 'form';
-  panel(
-    `<h2>Settings</h2>${settings()}<div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button></div>`,
-    1,
-  );
-  settingsOn();
-  $('s_ok').onclick = home;
-  $('s_tut').onclick = tutorial.replay;
 }
 // Asks for a second tap before a new run replaces a saved one
 function begin(btn, go) {
@@ -315,10 +281,11 @@ function pause() {
     last = performance.now();
     panel('');
   };
-  $('b_q').onclick = () => {
-    home();
-    levels();
-  };
+  $('b_q').onclick = () =>
+    pages.turn(() => {
+      home();
+      levels();
+    });
 }
 $('pause').onclick = pause;
 document.addEventListener('visibilitychange', () => {
@@ -327,21 +294,35 @@ document.addEventListener('visibilitychange', () => {
 $('home').onclick = () => {
   if (mode === 'day' && !G.boss && G.got >= G.quota) endDay(true);
 };
+// Only touches the page when something has changed, because every change makes the browser do its layout again
+const shownHud = {};
 function hud() {
   if (!G) return;
   hint();
   const b = G.boss,
-    p = 1 - Math.max(0, G.t) / G.T;
-  $('hbees').textContent = R.bees;
-  $('hgoal').textContent = b ? fmt(G.got) : `${fmt(G.got)}/${fmt(G.quota)}`;
-  $('fill').setAttribute('y', 36 - 25 * Math.min(1, b ? 1 : G.got / G.quota));
-  $('sunpos').style.left = `calc(22px + (100% - 44px)*${p.toFixed(4)})`;
-  $('boss').hidden = !b;
+    change = (k, v, how) => shownHud[k] !== v && how((shownHud[k] = v)),
+    text = (id) => (v) => ($(id).textContent = v),
+    hide = (id, v) => $(id).hidden !== v && ($(id).hidden = v);
+  change('bees', R.bees, text('hbees'));
+  change('goal', b ? fmt(G.got) : `${fmt(G.got)}/${fmt(G.quota)}`, text('hgoal'));
+  change('jar', (36 - 25 * Math.min(1, b ? 1 : G.got / G.quota)).toFixed(1), (v) =>
+    $('fill').setAttribute('y', v),
+  );
+  change(
+    'sun',
+    ((1 - Math.max(0, G.t) / G.T) * 100).toFixed(1),
+    (v) => ($('sunpos').style.transform = `translateX(${v}%)`),
+  );
+  hide('boss', !b);
   if (b) {
-    $('bname').textContent = bossName(b);
-    $('bbar').style.width = Math.max(0, (b.hp / b.max) * 100) + '%';
+    change('name', bossName(b), text('bname'));
+    change(
+      'health',
+      Math.max(0, b.hp / b.max).toFixed(3),
+      (v) => ($('bbar').style.transform = `scaleX(${v})`),
+    );
   }
-  $('home').hidden = !(mode === 'day' && !b && G.got >= G.quota);
-  $('dash').style.setProperty('--p', 1 - G.cd / G.s.cd);
-  $('dash').classList.toggle('two', !!G.ex);
+  hide('home', !(mode === 'day' && !b && G.got >= G.quota));
+  change('dash', (1 - Math.max(0, G.cd) / G.s.cd).toFixed(2), (v) => $('dash').style.setProperty('--p', v));
+  change('extra', !!G.ex, (v) => $('dash').classList.toggle('two', v));
 }

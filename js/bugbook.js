@@ -158,7 +158,7 @@ const BUGS = {
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
 function meet(k, beaten = 0) {
-  if (!BUGS[k]) return; // the Weaver's grandchildren don't get a page
+  if (!BUGS[k]) return; // the Weaver's grand arachnids don't get a page
   M.bugs ??= {};
   if (!(k in M.bugs)) {
     M.bugs[k] = 0;
@@ -182,23 +182,16 @@ function checkBugs() {
 // "New in the bug book" for the note at the end of a day
 const bugNews = () => (G?.news?.length ? ` New in the bug book: ${G.news.join(' and ')}.` : '');
 
-const mugs = {};
-function mug(k) {
-  const known = met(k),
-    id = k + known + (k === 'bee' ? dressedAs : '');
-  return (mugs[id] ??= (() => {
-    const { model, view } = BUGS[k],
-      c = lowpoly.bake(170, model(0.6, 0), { yaw: 0.85, pitch: 0.18, ...view });
-    if (!known) {
-      // only an outline until they have met
-      const q = c.getContext('2d');
-      q.globalCompositeOperation = 'source-in';
-      q.fillStyle = '#0a2b26';
-      q.fillRect(0, 0, 170, 170);
-    }
-    return c.toDataURL();
-  })());
-}
+const mug = (k) => bakery.get('mug', k, met(k), k === 'bee' ? JSON.stringify(M.wear) : '{}');
+if (typeof importScripts === 'undefined')
+  for (const k in BUGS)
+    bakery.want(
+      true,
+      'mug',
+      k,
+      k === 'bee' || Number.isFinite(SAVED?.bugs?.[k]),
+      k === 'bee' ? JSON.stringify(OUTFITS.worn(SAVED)) : '{}',
+    );
 function bugBook() {
   const all = Object.keys(BUGS);
   return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div><div class="book">${all

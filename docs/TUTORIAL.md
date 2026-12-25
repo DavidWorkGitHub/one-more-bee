@@ -25,7 +25,7 @@ Edit the `TUTORIAL` list in [`js/tutorial-steps.js`](../js/tutorial-steps.js). R
 | --- | --- |
 | `js/main.js`, `start()` | `tutorial.launch()` decides whether to run |
 | `js/main.js`, `loop()` | `tutorial.frozen()`, `tutorial.hold(dt)` and `tutorial.update()` |
-| `js/ui.js`, `openSettings()` | The Replay tutorial button calls `tutorial.replay()` |
+| `js/settings.js`, `openSettings()` | The Replay tutorial button calls `tutorial.replay()` |
 | `js/achievements.js`, `hint()` | The older day 1 hints stay quiet while it runs |
 | `js/state.js` | `tutorial: ''` in the saved progress |
 

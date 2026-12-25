@@ -2,7 +2,13 @@
 
 const cv = $('cv'),
   g = cv.getContext('2d'),
-  still = matchMedia('(prefers-reduced-motion:reduce)');
+  reduced = matchMedia('(prefers-reduced-motion:reduce)'),
+  // true when things should hold still, either from the device or from the settings page
+  still = {
+    get matches() {
+      return reduced.matches || M.calm;
+    },
+  };
 let W = 800,
   H = 500,
   D = 1,
@@ -86,89 +92,27 @@ function leaf(c, x, y, a, l, w, A, B) {
   c.stroke();
   c.restore();
 }
+// Everything below is drawn by recipes.js, ahead of time where possible
 const FS = {};
-for (const k in KIND)
-  if (BIOME.at(-1).fl.includes(k)) {
-    // the north is a long way off, so its flowers can wait until the game is open
-    let made;
-    Object.defineProperty(FS, k, { get: () => (made ??= SCENERY.flower(KIND[k])) });
-    loading.after(() => FS[k]);
-  } else
-    loading.add(() => {
-      FS[k] = SCENERY.flower(KIND[k]);
-    });
-// Creatures are low-poly models from models.js, drawn once per wing beat and then copied
-const frames = (size, view, list) =>
-  list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
-const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
-const swarmFrames = (outfit) =>
-  frames(
-    136,
-    { yaw: 0.5, zoom: 0.255, up: 0.36, bright: 1.18, outline: 1.3 },
-    flaps((flap) => MODELS.swarm(flap, outfit)),
-  );
+for (const k in KIND) Object.defineProperty(FS, k, { get: () => bakery.get('flower', k)[0] });
 const beeS = [];
-loading.add(() => {
-  beeS.push(...swarmFrames());
-  loading.bees(beeS);
-});
-// Enemies are not on the title screen, so they are drawn just after it opens.
-// Asking for one that is not ready yet draws it on the spot
-const lazy = (make) => {
-  let made;
-  const get = () => (made ??= make());
-  loading.after(get);
-  return get;
-};
-const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp))),
-  flyS = lazy(() => frames(208, { zoom: 0.27 }, flaps(MODELS.dragonfly))),
-  // two steps each, for the whole shell and the cracked one
-  [beetleS, crackedS] = [false, true].map((cracked) =>
-    lazy(() => frames(208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(cracked, -1), MODELS.beetle(cracked, 1)])),
-  ),
-  hornetS = lazy(() => frames(380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet))),
-  weaverS = lazy(() => frames(400, { zoom: 0.212, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)])),
-  mothS = lazy(() => frames(220, { zoom: 0.25, up: 0.42 }, flaps(MODELS.moth))),
-  // the snowball turns a little in each picture
-  rollerS = lazy(() =>
-    frames(
-      220,
-      { zoom: 0.25, up: 0.14, over: 0.1, pitch: 0.16 },
-      [0, 0.35, 0.7, 1.05].map((a) => MODELS.roller(true, a)),
-    ),
-  ),
-  looseS = lazy(() =>
-    frames(208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]),
-  ),
-  rimeS = lazy(() => frames(420, { zoom: 0.21, up: 0.5 }, flaps(MODELS.rime))),
-  mantisS = lazy(() =>
-    frames(420, { zoom: 0.2, up: 0.62 }, [
-      MODELS.mantis(0, 0),
-      MODELS.mantis(0, 1),
-      MODELS.mantis(1),
-      MODELS.mantis(2),
-    ]),
-  ),
-  sargeS = lazy(() => frames(380, { zoom: 0.24, up: 0.42 }, flaps(MODELS.sarge))),
-  toadS = lazy(() => frames(440, { zoom: 0.185, up: 0.32, over: -0.3 }, [0, 1, 2, 3].map(MODELS.toad))),
-  // three sizes of snowball, none at all, and two steps for each
-  kingS = lazy(() =>
-    frames(
-      440,
-      { zoom: 0.17, up: 0.36, over: 0.12 },
-      [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
-    ),
-  ),
-  bearS = lazy(() =>
-    frames(460, { zoom: 0.18, up: 0.45 }, [
-      MODELS.bear(0, -1),
-      MODELS.bear(0, 1),
-      MODELS.bear(1),
-      MODELS.bear(2),
-    ]),
-  ),
-  queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)));
-
+const sprite = (name) => () => bakery.get('frames', name);
+const waspS = sprite('wasp'),
+  flyS = sprite('fly'),
+  beetleS = sprite('beetle'),
+  crackedS = sprite('cracked'),
+  mothS = sprite('moth'),
+  rollerS = sprite('roller'),
+  looseS = sprite('loose'),
+  hornetS = sprite('hornet'),
+  weaverS = sprite('weaver'),
+  mantisS = sprite('mantis'),
+  sargeS = sprite('sarge'),
+  queenS = sprite('queen'),
+  rimeS = sprite('rime'),
+  toadS = sprite('toad'),
+  kingS = sprite('king'),
+  bearS = sprite('bear');
 // Which picture of a boss to show, going by what it is doing
 function bossPic(b, now) {
   const beat = (set, ms) => set[Math.floor(now / ms) % set.length];
@@ -326,9 +270,8 @@ function pondAt(c, x, y, r, n, frozen) {
   SCENERY.put(c, 'reeds', x - r * 0.78, y - r * 0.55, 26);
   SCENERY.put(c, 'rock' + (n ? '.night' : ''), x - r * 1.02, y + r * 0.32, 20);
 }
-function field(c) {
-  const b = biome(),
-    k = b.from,
+function field(c, b = biome()) {
+  const k = b.from,
     n = k === 9,
     L = LOOK[k],
     { put, mesh, mix, rgb, frond, tri } = SCENERY,
@@ -792,18 +735,26 @@ function scene(c) {
   }
 }
 
-// The title's scenery is drawn while the game loads. The maps and the evening version follow once it is open,
-// in the order they are likely to be needed
 const TITLE =
   'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink bush.green bush.lime tuft.1'
     .replace('tuft.1', CHRISTMAS ? 'tuft.snow xmas gift.red gift.blue gift.green' : 'tuft.1')
     .split(' ');
-for (const name of TITLE) loading.add(() => SCENERY.get(titled(name), 'side'));
-for (const k in LOOK) {
+
+// ==== What the loading screen has to get ready ====
+// First what the title screen needs, then the rest of the game in the order it is likely to turn up
+bakery.want(true, 'swarm', JSON.stringify(OUTFITS.worn(SAVED))).then(loading.bees);
+for (const name of TITLE) bakery.want(true, 'scene', titled(name), 'side', false);
+for (const k of BIOME[0].fl) bakery.want(true, 'flower', k);
+for (const k in KIND) bakery.want(false, 'flower', k);
+for (const k in LOOK)
   for (const name of [...LOOK[k].trees, LOOK[k].bush, LOOK[k].rock, 'tuft.' + k, ...LOOK[k].own])
-    loading.after(() => SCENERY.get(name));
-  if (k === '1') for (const name of TITLE) loading.after(() => SCENERY.get(titled(name), 'side', true));
-}
+    bakery.want(false, 'scene', name, 'field', false);
+bakery.want(false, 'scene', 'reeds', 'field', false);
+for (const name of TITLE) bakery.want(false, 'scene', titled(name), 'side', true);
+for (const name in FRAMES) bakery.want(false, 'frames', name);
+for (const k in CRATES) bakery.want(false, 'crate', k);
+for (const slot in OUTFITS.SHOP)
+  for (const k in OUTFITS.SHOP[slot].items) bakery.want(false, 'thumb', slot, k);
 
 // The faceted dark green behind the menus, as one tile that repeats
 loading.add(() => {

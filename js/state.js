@@ -1,5 +1,13 @@
 // Saved progress (M), the current run (R) and the current day (G).
 
+// What is in this browser from last time, or null. main.js checks it before any of it is used
+const SAVED = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(KEY));
+  } catch {
+    return null;
+  }
+})();
 let M = {
     jelly: 0,
     up: {},
@@ -14,6 +22,15 @@ let M = {
     vs: 1,
     vm: 1,
     shake: true,
+    vib: true,
+    nums: true,
+    calm: false, // less movement
+    left: false, // the dash button on the left
+    quick: false, // crates go straight to the prize
+    pages: true, // the honeycomb wave between menus
+    fps: false,
+    gfx: 'auto', // or 'high' or 'fast'
+    codes: [], // the codes already used
     tutorial: '',
     combs: 25, // enough for a first hat
     own: [], // things bought in the shop, such as 'hat.party'

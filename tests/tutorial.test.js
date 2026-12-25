@@ -216,6 +216,7 @@ const TESTS = {
     };
     await open({ up: {}, runs: 6, queens: ['honey'], queen: 'honey', tutorial: 'done', run });
     el('#b_set').click();
+    await until('the settings page', () => el('#s_tut'));
     el('#s_tut').click();
     await shows('This is your swarm');
     await open(); // closed in the middle of the replay
@@ -224,6 +225,7 @@ const TESTS = {
       js('M.run.day') === 7 && js('M.runs') === 6 && !js('tutorial.active'),
     );
     el('#b_set').click();
+    await until('the settings page', () => el('#s_tut'));
     el('#s_tut').click();
     await shows('This is your swarm');
     el('.tut-skip').click();
@@ -232,6 +234,7 @@ const TESTS = {
       js('mode') === 'home' && js('M.run.day') === 7 && js('M.runs') === 6,
     );
     el('#b_set').click();
+    await until('the settings page', () => el('#s_tut'));
     el('#s_tut').click();
     await shows('This is your swarm');
     await playTo();

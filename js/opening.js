@@ -175,11 +175,7 @@ const opening = (() => {
         9,
       );
     }
-    const thump = (power, ms) => {
-      if (M.shake === false) return;
-      pad.buzz(power, ms);
-      navigator.vibrate?.(Math.round(ms * 0.6));
-    };
+    const thump = rumble;
     const jolt = (n) => (shake = M.shake === false ? 0 : Math.max(shake, n));
 
     // ---- Pieces that fly ----
@@ -815,7 +811,7 @@ const opening = (() => {
     fit();
     reel?.cards.forEach(card);
     if (reel) reel.speed = 0;
-    if (calm) go('won');
+    if (calm || M.quick) go('won');
     else {
       $('b_skip').focus({ preventScroll: true });
       go('drop');

@@ -1,0 +1,289 @@
+// The settings page, the codes, and moving a save to another device. The pause menu shows the same switches.
+
+// ==== Codes ====
+// Each one works once for each player. They are kept scrambled, so reading this file doesn't give them away.
+// To add one, run scramble('yourcode') in the browser's console and put the answer here
+const GIFTS = { '1r9g7xh0vta': { combs: 10000 } };
+function scramble(text) {
+  let a = 0xdeadbeef,
+    b = 0x41c6ce57;
+  for (const ch of text.toLowerCase().replace(/[^a-z0-9]/g, '')) {
+    const c = ch.codePointAt(0);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// Returns what to tell the player, or nothing when a present opens instead
+function redeem(text) {
+  const id = scramble(text),
+    gift = Object.hasOwn(GIFTS, id) && GIFTS[id];
+  if (!gift) return "That code doesn't work. Check the spelling and try again.";
+  if (M.codes.includes(id)) return 'You have already used that code.';
+  // Saved first, so closing the page can't lose it
+  M.codes.push(id);
+  M.combs += gift.combs;
+  save();
+  opening.show({
+    label: 'Opening your present',
+    box: {
+      model: (open, pull, near) => giftModel(open, pull, near, '#ffb81f', '#fff3cf'),
+      view: giftView,
+      col: '#ffb81f',
+      trim: '#fff3cf',
+      verb: 'Pull the ribbon',
+      turns: 3,
+      soft: true,
+    },
+    prizes: [
+      {
+        rank: 4,
+        col: '#ffc021',
+        kicker: 'Code accepted',
+        name: combCount(gift.combs),
+        html: `<p>You have ${M.combs.toLocaleString('en-GB')} now.</p>`,
+        look: { model: combModel, zoom: 0.27, up: 0 },
+        buttons: [
+          [
+            'b_wear',
+            'Go to the shop',
+            () => {
+              opening.close();
+              shop();
+            },
+            1,
+          ],
+          [
+            'b_done',
+            'Back to settings',
+            () => {
+              opening.close();
+              openSettings();
+            },
+          ],
+        ],
+      },
+    ],
+  });
+}
+
+// ==== Moving a save ====
+const PACK = 'BEES1-';
+const packSave = () =>
+  PACK + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ ...M, log: [] }))));
+function unpackSave(text) {
+  try {
+    const raw = atob(text.trim().slice(PACK.length).replace(/\s/g, '')),
+      o = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+    return Number.isFinite(o?.combs) && Array.isArray(o.queens) ? o : null;
+  } catch {
+    return null;
+  }
+}
+// Puts a different save in place and starts again from it
+function swapSave(o) {
+  try {
+    if (o) localStorage.setItem(KEY, JSON.stringify(o));
+    else localStorage.removeItem(KEY);
+  } catch {}
+  location.reload();
+}
+
+// ==== How the game looks and feels ====
+// [name in the save, what it is called, what it does]
+const SWITCHES = [
+  ['shake', 'Screen shake'],
+  ['vib', 'Vibration', 'On phones and controllers'],
+  ['nums', 'Floating numbers', 'Pollen and damage, as they happen'],
+  ['calm', 'Less movement', 'Stops swaying, flashes and page effects'],
+  ['left', 'Dash button on the left', 'For touch screens'],
+  ['quick', 'Quick crates', 'Skips to the prize'],
+  ['pages', 'Honeycomb between pages', 'Without it, pages switch at once'],
+  ['fps', 'Show frame rate'],
+];
+const LOOKS = { auto: 'Auto', high: 'Sharpest', fast: 'Fastest' };
+const picture = {
+  // How sharp the game is drawn. Auto starts at full and steps down only if this device can't keep up
+  step: 0,
+  STEPS: [1, 0.75, 0.55],
+  gaps: [],
+  before: 0,
+  settled: false,
+  get sharp() {
+    return M.gfx === 'high' ? 1 : this.STEPS[M.gfx === 'fast' ? 2 : this.step];
+  },
+  // Slower devices also get fewer drifting specks
+  get light() {
+    return this.sharp < 1;
+  },
+  watch(ms) {
+    if (M.gfx !== 'auto' || this.settled || ms > 250) return;
+    this.gaps.push(ms);
+    if (this.gaps.length < 100) return;
+    const mid = this.gaps.sort((a, b) => a - b)[50];
+    this.gaps = [];
+    if (this.before && mid > this.before * 0.88) {
+      // that didn't help, so whatever holds it back isn't the drawing. Go back to the sharper picture
+      this.step--;
+      this.settled = true;
+      paint();
+    } else if (mid > 22 && this.step < 2) {
+      this.before = mid;
+      this.step++;
+      paint();
+    } else this.before = 0;
+  },
+};
+let ticks = 0,
+  since = 0;
+function frameRate(now) {
+  if (!M.fps) return;
+  ticks++;
+  if (now - since < 500) return;
+  $('fps').textContent = Math.round((ticks * 1000) / (now - since)) + ' fps';
+  since = now;
+  ticks = 0;
+}
+function applySettings() {
+  document.body.classList.toggle('calm', M.calm);
+  document.body.classList.toggle('lefty', M.left);
+  $('fps').hidden = !M.fps;
+}
+// A short buzz in the controller or the phone, whichever is being used
+function rumble(strong, ms) {
+  if (!M.vib) return;
+  if (pad.using()) pad.buzz(strong, ms);
+  else navigator.vibrate?.(Math.round(ms * 0.6));
+}
+
+// ==== The page ====
+const sliders = () => `<div class="set">
+ <label>Music<input type="range" id="s_m" min="0" max="100" value="${M.music === false ? 0 : Math.round(M.vm * 100)}"></label>
+ <label>Sounds<input type="range" id="s_s" min="0" max="100" value="${M.mute ? 0 : Math.round(M.vs * 100)}"></label></div>`;
+const switches = () =>
+  `<div class="set">${SWITCHES.map(
+    ([k, name, about]) =>
+      `<label class="chk"><input type="checkbox" id="s_${k}" ${M[k] ? 'checked' : ''}><span>${name}${about ? `<small>${about}</small>` : ''}</span></label>`,
+  ).join('')}</div>`;
+const looks = () =>
+  `<div class="chips" role="group" aria-label="Graphics">${Object.entries(LOOKS)
+    .map(([k, name]) => `<button id="s_g_${k}" aria-pressed="${M.gfx === k}">${name}</button>`)
+    .join('')}</div><p class="tip">Auto keeps the picture sharp, unless the game starts to lag.</p>`;
+const canFill = () => document.fullscreenEnabled && !matchMedia('(display-mode: standalone)').matches;
+// The pause menu keeps the longer list folded away
+const settings = () =>
+  `${sliders()}<button id="s_all" aria-expanded="false">More settings</button><div id="s_rest" hidden>${switches()}<h3>Graphics</h3>${looks()}</div>`;
+
+function settingsOn() {
+  $('s_m').oninput = (e) => {
+    M.vm = e.target.value / 100;
+    M.music = M.vm > 0;
+    levels();
+  };
+  $('s_s').oninput = (e) => {
+    M.vs = e.target.value / 100;
+    M.mute = !M.vs;
+    levels();
+  };
+  $('s_s').onchange = () => {
+    save();
+    sfx.gather('std');
+  };
+  $('s_m').onchange = save;
+  for (const [k] of SWITCHES)
+    $('s_' + k).onchange = (e) => {
+      M[k] = e.target.checked;
+      save();
+      applySettings();
+      if (k === 'vib' && M.vib) rumble(0.7, 160);
+    };
+  for (const k in LOOKS)
+    $('s_g_' + k).onclick = () => {
+      M.gfx = k;
+      Object.assign(picture, { step: 0, before: 0, settled: false, gaps: [] });
+      for (const n in LOOKS) $('s_g_' + n).setAttribute('aria-pressed', n === k);
+      save();
+      paint();
+    };
+  if ($('s_all'))
+    $('s_all').onclick = () => {
+      const open = $('s_rest').hidden;
+      $('s_rest').hidden = !open;
+      $('s_all').setAttribute('aria-expanded', open);
+      $('s_all').textContent = open ? 'Fewer settings' : 'More settings';
+    };
+}
+function openSettings() {
+  mode = 'form';
+  panel(
+    `<h2>Settings</h2><div class="cog">
+ <section><h3>Sound</h3>${sliders()}<h3>Graphics</h3>${looks()}${canFill() ? `<button id="s_full">${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</button>` : ''}</section>
+ <section><h3>Play</h3>${switches()}</section>
+ <section><h3><label for="s_code">Codes</label></h3><p class="tip">Type a code to get what is inside. A copied save goes here too.</p><div class="row slot"><input id="s_code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your code"><button id="s_use">Use</button></div><p id="s_said" role="status"></p></section>
+ <section><h3>Your save</h3><p class="tip">It stays in this browser. Copy it to carry on with another device.</p><div class="row"><button id="s_copy">Copy my save</button><button id="s_wipe">Erase everything</button></div><textarea id="s_out" readonly hidden rows="3" aria-label="Your save"></textarea><p id="s_done" role="status"></p></section></div>
+ <div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button><span class="tip">Version ${VERSION}</span></div>`,
+    1,
+  );
+  settingsOn();
+  $('s_ok').onclick = () => pages.turn(home);
+  $('s_tut').onclick = tutorial.replay;
+  if ($('s_full'))
+    $('s_full').onclick = async () => {
+      try {
+        await (document.fullscreenElement
+          ? document.exitFullscreen()
+          : document.documentElement.requestFullscreen());
+      } catch {}
+      if ($('s_full'))
+        $('s_full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen';
+    };
+  let sure = null; // a save that is waiting for a second tap
+  const said = $('s_said'),
+    code = $('s_code'),
+    use = () => {
+      const text = code.value.trim();
+      if (sure) return swapSave(sure);
+      if (!text) return code.focus();
+      if (text.startsWith(PACK)) {
+        sure = unpackSave(text);
+        said.textContent = sure
+          ? `This save has ${combCount(sure.combs)} and ${plural(sure.wins || 0, 'win')}. It replaces the one in this browser.`
+          : 'Part of that save is missing. Copy the whole thing and try again.';
+        if (sure) $('s_use').textContent = 'Replace';
+        return;
+      }
+      said.textContent = redeem(text) || '';
+    };
+  code.oninput = () => {
+    sure = null;
+    said.textContent = '';
+    $('s_use').textContent = 'Use';
+  };
+  code.onkeydown = (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // or the same key press would also press Skip on the present
+    use();
+  };
+  $('s_use').onclick = use;
+  $('s_copy').onclick = async () => {
+    const out = $('s_out');
+    out.value = packSave();
+    try {
+      await navigator.clipboard.writeText(out.value);
+      $('s_done').textContent = 'Copied. Paste it into Codes on the other device.';
+    } catch {
+      out.hidden = false;
+      out.focus();
+      out.select();
+      $('s_done').textContent = 'Copy the text above and paste it into Codes on the other device.';
+    }
+  };
+  $('s_wipe').onclick = (e) => {
+    if (e.target.dataset.sure) return swapSave(null);
+    e.target.dataset.sure = 1;
+    e.target.textContent = 'Tap again to erase';
+    $('s_done').textContent = 'This removes your skins, honeycombs, upgrades and runs for good.';
+  };
+}

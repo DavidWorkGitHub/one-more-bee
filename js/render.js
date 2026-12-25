@@ -5,6 +5,7 @@ function paint() {
   W = r.width || 800;
   H = r.height || 500;
   D = Math.min(2, devicePixelRatio || 1);
+  D = Math.min(D, Math.max(0.75, D * picture.sharp));
   cv.width = W * D;
   cv.height = H * D;
   const ow = WW,
@@ -35,24 +36,39 @@ function paint() {
     G.tx = G.x;
     G.ty = G.y;
   }
-  back = document.createElement('canvas');
-  back.width = cv.width;
-  back.height = cv.height;
-  const c = back.getContext('2d');
-  if (G) {
-    c.scale(D * Z, D * Z);
-    field(c);
-  } else {
+  if (G) ({ img: back, solid } = map());
+  else {
+    back = sheet();
+    const c = back.getContext('2d');
     c.scale(D, D);
     scene(c);
   }
+}
+const sheet = () => Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height });
+// The ground, trees and rocks of an area. The last two are kept, so a day in the same place starts at once.
+// The upgrade menu asks for the next one early
+const maps = new Map();
+function map() {
+  const b = biome(),
+    name = [b.from, cv.width, cv.height, W].join();
+  if (!maps.has(name)) {
+    const img = sheet(),
+      c = img.getContext('2d'),
+      was = solid;
+    c.scale(D * Z, D * Z);
+    field(c, b);
+    if (maps.size > 1) maps.delete(maps.keys().next().value);
+    maps.set(name, { img, solid });
+    solid = was;
+  }
+  return maps.get(name);
 }
 const wrap = (v, m) => ((v % m) + m) % m;
 function ambient(now) {
   const b = biome().from,
     t = still.matches ? 0 : now / 1000,
     w = R.winter > 0 || b === 11,
-    n = b === 11 ? 60 : w ? 46 : 26;
+    n = (b === 11 ? 60 : w ? 46 : 26) >> (picture.light ? 1 : 0);
   for (let i = 0; i < n; i++) {
     const x = wrap(i * 137.5 + t * (w ? 14 : b === 6 ? 26 : 12) + Math.sin(t + i) * 18, WW),
       y = wrap(i * 91.3 + t * (w ? 38 : b === 6 ? 30 : -9) * (1 + (i % 3) * 0.3), WH);
@@ -222,7 +238,7 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   ambient(now);
-  if (!still.matches && biome().from !== 9 && wx() !== 'mist')
+  if (!still.matches && !picture.light && biome().from !== 9 && wx() !== 'mist')
     for (let i = 0; i < 3; i++)
       g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
   weather(t);

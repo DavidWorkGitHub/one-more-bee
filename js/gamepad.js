@@ -213,9 +213,8 @@ const pad = (() => {
     using: () => using,
     // what the button for dashing, flying home or pausing is called on this controller
     name: (what) => names[{ dash: 0, home: HOME, pause: 4 }[what]],
-    // A short buzz. The screen shake setting turns it off
+    // Called by rumble in settings.js, which knows whether the player wants it
     buzz(strong, ms) {
-      if (!using || M.shake === false) return;
       all()[0]
         ?.vibrationActuator?.playEffect?.('dual-rumble', {
           duration: ms,

@@ -383,6 +383,15 @@ const OUTFITS = (() => {
     WINGS = {};
   // What the bees have on. Without an argument, that is what the player has chosen
   const wearing = (slot, set = M.wear) => (SHOP[slot].items[set?.[slot]] ? set[slot] : SHOP[slot].free);
+  // What somebody with this save has on, leaving out anything they don't own
+  const worn = (save) => {
+    const out = {};
+    for (const slot in SHOP) {
+      const k = save?.wear?.[slot];
+      if (k === SHOP[slot].free || (k && save.own?.includes?.(slot + '.' + k))) out[slot] = k;
+    }
+    return out;
+  };
   // The same, in the form models.js wants
   const look = (set) => {
     const hat = wearing('hat', set);
@@ -511,6 +520,7 @@ const OUTFITS = (() => {
     TRAILS,
     OPEN,
     wearing,
+    worn,
     look,
     shed,
     drawTrail,

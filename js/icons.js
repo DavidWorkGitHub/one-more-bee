@@ -241,8 +241,8 @@ const ICONS = (() => {
   const mini = (tris, x, y, s) => ({ tris, x, y, s });
   const list = {
     bee: [
-      () => MODELS.bee(0.6, OUTFITS.look()),
-      () => (OUTFITS.wearing('hat') === 'none' ? BUG : { ...BUG, zoom: 0.262, up: 0.34 }),
+      () => MODELS.bee(0.6, OUTFITS.look(dressedIn)),
+      () => (OUTFITS.wearing('hat', dressedIn) === 'none' ? BUG : { ...BUG, zoom: 0.262, up: 0.34 }),
     ],
     queen: [() => MODELS.royal(0.6), { ...BUG, up: 0.16 }],
     wasp: [() => MODELS.wasp(0.7), { ...BUG, zoom: 0.31, up: 0.14 }],
@@ -656,8 +656,11 @@ const ICONS = (() => {
   };
   const FIRST = 'hive comb face_honey face_war face_nurse bee sting wing jarI flower queen'.split(' ');
 
-  // Draws one icon. Creatures inside an icon get their own view, so they always look their best
-  function paint(name, size = 168) {
+  // Draws one icon. Creatures inside an icon get their own view, so they always look their best.
+  // wear is only for the bee, which has on whatever the player's bees do
+  let dressedIn = {};
+  function paint(name, size = 168, wear = M.wear) {
+    dressedIn = wear;
     const [model, at, extras = []] = list[name],
       view = typeof at === 'function' ? at() : at,
       canvas = lowpoly.bake(size, model(), view),
@@ -669,10 +672,10 @@ const ICONS = (() => {
     }
     return canvas;
   }
-  function redraw(name) {
-    document.getElementById(name).innerHTML =
-      `<image href="${paint(name).toDataURL()}" width="60" height="60"/>`;
-  }
+  const put = (name, url) =>
+    (document.getElementById(name).innerHTML = `<image href="${url}" width="60" height="60"/>`);
+  const redraw = (name) =>
+    put(name, bakery.get('icon', name, name === 'bee' ? JSON.stringify(M.wear) : '{}'));
   // Adds an empty symbol for every icon, then fills them in, starting with the ones on the title screen
   function install() {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
@@ -681,9 +684,14 @@ const ICONS = (() => {
     defs.style.cssText = 'position:absolute;width:0;height:0';
     defs.innerHTML = names.map((n) => `<symbol id="${n}" viewBox="0 0 60 60"></symbol>`).join('');
     document.body.append(defs);
-    for (const n of names) loading.add(() => redraw(n));
-    loading.add(() => (ICONS.ready = true));
+    Promise.all(
+      names.map((n) =>
+        bakery
+          .want(true, 'icon', n, n === 'bee' ? JSON.stringify(OUTFITS.worn(SAVED)) : '{}')
+          .then((url) => put(n, url)),
+      ),
+    ).then(() => (ICONS.ready = true));
   }
   return { names: Object.keys(list), paint, redraw, install, ready: false };
 })();
-ICONS.install();
+if (typeof importScripts === 'undefined') ICONS.install(); // a worker has no page to put them on

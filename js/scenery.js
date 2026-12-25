@@ -540,27 +540,36 @@ const SCENERY = (() => {
     }
   }
   const done = {};
+  const plain = (name) => name.replace('snow:', '');
+  const lookOf = (name, view) => list[plain(name)][1]?.[view] ?? VIEW[view];
+  // Draws one thing. recipes.js calls this, and everything else asks for the finished picture with get
+  function draw(name, view, night) {
+    const [model, , size = 300] = list[plain(name)],
+      m = lowpoly.builder();
+    model(m);
+    if (name !== plain(name)) frost(m.tris);
+    const img = lowpoly.bake(size, m.tris, { outline: size / 110, ...lookOf(name, view) });
+    if (night) {
+      const g = img.getContext('2d'),
+        shape = lowpoly.copy(img);
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = '#8a7fd0';
+      g.fillRect(0, 0, size, size);
+      g.globalCompositeOperation = 'destination-in';
+      g.drawImage(shape, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+    }
+    return img;
+  }
   // Returns the finished picture and where on it the ground is
   function get(name, view = 'field', night = false) {
     return (done[name + view + night] ??= (() => {
-      const cold = name.startsWith('snow:'),
-        [model, own, size = 300] = list[name.replace('snow:', '')],
-        look = own?.[view] ?? VIEW[view],
-        m = lowpoly.builder();
-      model(m);
-      if (cold) frost(m.tris);
-      const img = lowpoly.bake(size, m.tris, { outline: size / 110, ...look });
-      if (night) {
-        const g = img.getContext('2d');
-        const shape = lowpoly.copy(img);
-        g.globalCompositeOperation = 'multiply';
-        g.fillStyle = '#8a7fd0';
-        g.fillRect(0, 0, size, size);
-        g.globalCompositeOperation = 'destination-in';
-        g.drawImage(shape, 0, 0);
-        g.globalCompositeOperation = 'source-over';
-      }
-      return { img, zoom: look.zoom, ground: 0.5 + look.up * Math.cos(look.pitch) * look.zoom };
+      const { zoom, up, pitch } = lookOf(name, view);
+      return {
+        img: bakery.get('scene', name, view, night)[0],
+        zoom,
+        ground: 0.5 + up * Math.cos(pitch) * zoom,
+      };
     })());
   }
   // Stands something on the ground at x, y. unit is how many pixels one model unit covers
@@ -732,5 +741,5 @@ const SCENERY = (() => {
     return lowpoly.bake(200, m.tris, { yaw: -0.05, pitch: 0.16, zoom: 0.3, bright: 1.12, outline: 2.4 });
   }
 
-  return { put, get, blob, mesh, tri, frond, flower, mix, rgb, ring };
+  return { put, get, draw, blob, mesh, tri, frond, flower, mix, rgb, ring };
 })();

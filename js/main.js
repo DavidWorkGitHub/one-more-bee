@@ -72,7 +72,8 @@ addEventListener('blur', () => {
 
 let last = performance.now();
 function loop(now) {
-  const dt = Math.min(0.04, Math.max(0, (now - last) / 1000));
+  const gap = now - last,
+    dt = Math.min(0.04, Math.max(0, gap / 1000));
   last = now;
   pad.update(now, dt);
   // a tiny freeze on big hits makes them land harder
@@ -81,7 +82,11 @@ function loop(now) {
     step(dt);
     tutorial.hold(dt);
   }
-  if (mode === 'day') hud();
+  frameRate(now);
+  if (mode === 'day') {
+    hud();
+    picture.watch(gap);
+  }
   if (!opening.on) draw(now);
   tutorial.update();
   requestAnimationFrame(loop);
@@ -94,6 +99,9 @@ function load(o) {
   M.queens = M.queens.filter((q) => QUEENS[q]);
   if (!M.queens.length) M.queens = ['honey'];
   if (!M.queens.includes(M.queen)) M.queen = 'honey';
+  if (!LOOKS[M.gfx]) M.gfx = 'auto';
+  // the shake switch used to turn off vibration as well
+  if (o.vib === undefined && o.shake === false) M.vib = false;
   checkOutfits();
   checkBugs();
   checkCrates();
@@ -110,11 +118,8 @@ function load(o) {
     M.run = r;
 }
 function start() {
-  let o = null;
-  try {
-    o = JSON.parse(localStorage.getItem(KEY));
-  } catch {}
-  if (o) load(o);
+  if (SAVED) load(SAVED);
+  applySettings();
   dress();
   checkQuests();
   tutorial.launch();

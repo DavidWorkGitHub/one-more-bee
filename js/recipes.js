@@ -1,0 +1,145 @@
+// Everything that can be drawn ahead of time. Both the page and the background workers use this list, so a picture
+// comes out the same wherever it was drawn. Each recipe returns a list of canvases.
+
+const frames = (size, view, list) =>
+  list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
+const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
+
+// The pictures each creature needs: size in pixels, camera, and a model for every frame
+const FRAMES = {
+  wasp: () => [208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp)],
+  fly: () => [208, { zoom: 0.27 }, flaps(MODELS.dragonfly)],
+  // two steps each, for the whole shell and the cracked one
+  beetle: () => [208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(false, -1), MODELS.beetle(false, 1)]],
+  cracked: () => [208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(true, -1), MODELS.beetle(true, 1)]],
+  hornet: () => [380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet)],
+  weaver: () => [400, { zoom: 0.212, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)]],
+  mantis: () => [
+    420,
+    { zoom: 0.2, up: 0.62 },
+    [MODELS.mantis(0, 0), MODELS.mantis(0, 1), MODELS.mantis(1), MODELS.mantis(2)],
+  ],
+  sarge: () => [380, { zoom: 0.24, up: 0.42 }, flaps(MODELS.sarge)],
+  queen: () => [400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)],
+  moth: () => [220, { zoom: 0.25, up: 0.42 }, flaps(MODELS.moth)],
+  // the snowball turns a little in each picture
+  roller: () => [
+    220,
+    { zoom: 0.25, up: 0.14, over: 0.1, pitch: 0.16 },
+    [0, 0.35, 0.7, 1.05].map((a) => MODELS.roller(true, a)),
+  ],
+  loose: () => [208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]],
+  rime: () => [420, { zoom: 0.21, up: 0.5 }, flaps(MODELS.rime)],
+  toad: () => [440, { zoom: 0.185, up: 0.32, over: -0.3 }, [0, 1, 2, 3].map(MODELS.toad)],
+  // no snowball at all, then three sizes of it, with two steps for each
+  king: () => [
+    440,
+    { zoom: 0.17, up: 0.36, over: 0.12 },
+    [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
+  ],
+  bear: () => [
+    460,
+    { zoom: 0.18, up: 0.45 },
+    [MODELS.bear(0, -1), MODELS.bear(0, 1), MODELS.bear(1), MODELS.bear(2)],
+  ],
+};
+
+const RECIPES = {
+  flower: (k) => [SCENERY.flower(KIND[k])],
+  scene: (name, view, night) => [SCENERY.draw(name, view, night)],
+  frames: (name) => frames(...FRAMES[name]()),
+  // the swarm, wearing what the player has on. wear is text, so it can be part of a name
+  swarm: (wear) => {
+    const outfit = OUTFITS.look(JSON.parse(wear));
+    return frames(
+      136,
+      { yaw: 0.5, zoom: 0.255, up: 0.36, bright: 1.18, outline: 1.3 },
+      flaps((flap) => MODELS.swarm(flap, outfit)),
+    );
+  },
+  icon: (name, wear) => [ICONS.paint(name, 168, JSON.parse(wear))],
+  crate: (k) => [lowpoly.bake(150, crateModel(k), { yaw: -0.5, ...crateView })],
+  gift: () => [lowpoly.bake(120, giftModel(), { yaw: -0.5, ...giftView, zoom: 0.36 })],
+  // a page of the bug book. Creatures that have not been met are only an outline
+  mug: (k, known, wear) => {
+    const { model, view } = BUGS[k],
+      tris = k === 'bee' ? MODELS.bee(0.6, OUTFITS.look(JSON.parse(wear))) : model(0.6, 0),
+      c = lowpoly.bake(170, tris, { yaw: 0.85, pitch: 0.18, ...view });
+    if (!known) {
+      const q = c.getContext('2d');
+      q.globalCompositeOperation = 'source-in';
+      q.fillStyle = '#0a2b26';
+      q.fillRect(0, 0, 170, 170);
+    }
+    return [c];
+  },
+  // one thing in the shop
+  thumb: (slot, k) => {
+    const size = 120,
+      bake = (tris, view) => [lowpoly.bake(size, tris, { bright: 1.12, ...view })];
+    if (slot === 'coat')
+      return bake(MODELS.swarm(0.7, OUTFITS.look({ coat: k })), { yaw: 0.6, zoom: 0.31, up: 0.12 });
+    if (slot === 'wings')
+      return bake(MODELS.swarm(0.95, OUTFITS.look({ wings: k })), { yaw: 0.6, zoom: 0.27, up: 0.42 });
+    if (slot === 'face' && OUTFITS.FACES[k]) {
+      const m = lowpoly.builder();
+      m.ball(1, 0.96, 1, 8, 6, '#ffc021');
+      MODELS.parts.bigEyes(m, 1);
+      OUTFITS.FACES[k](m);
+      return bake(m.tris, { yaw: 1.2, pitch: 0.12, zoom: 0.31, up: 0.16 });
+    }
+    if (slot === 'hat' && OUTFITS.HATS[k]) {
+      const m = lowpoly.builder();
+      OUTFITS.HATS[k](m);
+      const ys = m.tris.flatMap((t) => t.p.map((p) => p[1])),
+        [low, high] = [Math.min(...ys), Math.max(...ys)];
+      return bake(m.tris, {
+        yaw: 0.7,
+        pitch: 0.22,
+        zoom: Math.min(0.31, 0.8 / Math.max(2.3, high - low + 0.7)),
+        up: (low + high) / 2,
+      });
+    }
+    return [flatThumb(size, slot === 'trail' && OUTFITS.TRAILS[k])];
+  },
+};
+// Trails are flat drawings. Without one it is a circle with a line through it, for "none"
+function flatThumb(size, art) {
+  const c = document.createElement('canvas'),
+    q = c.getContext('2d');
+  c.width = c.height = size;
+  q.translate(size / 2, size / 2);
+  if (typeof art === 'function')
+    for (const [x, y, s, a] of [
+      [-26, 18, 2.3, 0.3],
+      [20, -22, 3.1, -0.4],
+      [26, 24, 2, 0.8],
+    ]) {
+      q.save();
+      q.translate(x, y);
+      q.rotate(a);
+      q.scale(s, s);
+      art(q, x > 20 ? 0 : 1);
+      q.restore();
+    }
+  else if (art?.ribbon)
+    art.ribbon.forEach((col, i) => {
+      q.strokeStyle = col;
+      q.lineWidth = 10;
+      q.beginPath();
+      for (const x of [-46, -16, 14, 46])
+        q.lineTo(x, (i - (art.ribbon.length - 1) / 2) * 9 + (x < 0 ? 8 : -8) * (Math.abs(x) > 30 ? 0.4 : 1));
+      q.stroke();
+    });
+  else {
+    // nothing chosen
+    q.strokeStyle = 'rgba(255,243,207,.7)';
+    q.lineWidth = 7;
+    q.beginPath();
+    q.arc(0, 0, 32, 0, 7);
+    q.moveTo(-22, 22);
+    q.lineTo(22, -22);
+    q.stroke();
+  }
+  return c;
+}

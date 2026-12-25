@@ -110,8 +110,13 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
+| [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |
+| [`js/pages.js`](js/pages.js) | The honeycomb wave between menu pages |
 | [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the title and the studio logo |
-| [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
+| [`js/loading.js`](js/loading.js) | The loading screen |
+| [`js/bakery.js`](js/bakery.js) | Draws every picture ahead of time, sharing the work between processor cores |
+| [`js/recipes.js`](js/recipes.js) | How each of those pictures is made |
+| [`js/worker.js`](js/worker.js) | Draws pictures in the background for the bakery |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/outfits.js`](js/outfits.js) | Hats, glasses, wings, colours and trails, with their prices and rarities |
@@ -126,7 +131,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
 | [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |
-| [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and prepares the creatures |
+| [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and lists what the loading screen has to draw |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
 | [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |

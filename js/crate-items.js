@@ -84,7 +84,7 @@ const CRATES = {
       face.fangs=Fangs=common coat.toad=Toad skin=common trail.stingers=Stingers=common
       hat.captain=Captain's cap=rare face.tash=Sarge's moustache=rare coat.cloak=King's cloak=rare
       wings.mantis=Mantis wings=rare trail.tongue=Long tongue=rare hat.bear=Bear hat=epic
-      hat.spider=Grandchild=epic coat.vespera=Vespera's colours=epic wings.rime=Frost moth wings=epic
+      hat.spider=Grand arachnid=epic coat.vespera=Vespera's colours=epic wings.rime=Frost moth wings=epic
       hat.barnaby=Baby Barnaby=legendary hat.trophy=Golden trophy=mythic`,
   },
   frost: {

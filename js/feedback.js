@@ -60,7 +60,7 @@ function feedback() {
     save();
   };
   $('ov').oninput = () => mode === 'form' && read();
-  $('fb_back').onclick = home;
+  $('fb_back').onclick = () => pages.turn(home);
   $('fb_copy').onclick = async () => {
     read();
     const out = $('fb_out');

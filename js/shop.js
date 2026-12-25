@@ -33,10 +33,7 @@ function dropComb() {
   do {
     x = rnd(WW - 50, 50);
     y = rnd(WH - 50, 112);
-  } while (
-    n++ < 20 &&
-    (blocked(x, y) || Math.hypot(x - G.x, y - G.y) < 150 || (x > WW - 150 / Z && y > WH - 155 / Z))
-  );
+  } while (n++ < 20 && (blocked(x, y) || Math.hypot(x - G.x, y - G.y) < 150 || underDash(x, y)));
   G.combs.push({ x, y, age: 0 });
 }
 function drawCombs(now) {
@@ -60,16 +57,16 @@ function bank(extra = 0) {
   R.combs = (R.combs || 0) + n;
   return n;
 }
-const combCount = (n) => `${fmt(n)} ${n === 1 ? 'honeycomb' : 'honeycombs'}`;
+const combCount = (n) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'honeycomb' : 'honeycombs'}`;
 
 // ==== Outfits ====
 // Draws the swarm and the bee icon again in whatever the player is wearing
-let dressedAs = '{}';
+let dressedAs = '';
 function dress() {
   const now = JSON.stringify(M.wear);
   if (now === dressedAs) return;
   dressedAs = now;
-  beeS.splice(0, beeS.length, ...swarmFrames(OUTFITS.look()));
+  beeS.splice(0, beeS.length, ...bakery.get('swarm', now));
   ICONS.redraw('bee');
   OUTFITS.clear();
 }
@@ -82,9 +79,7 @@ function checkOutfits() {
       return Object.hasOwn(SHOP, slot) && Object.hasOwn(SHOP[slot].items, k);
     };
   M.own = [...new Set(M.own.filter(real))];
-  const wear = {};
-  for (const slot in SHOP) if (owns(slot, M.wear[slot])) wear[slot] = M.wear[slot];
-  M.wear = wear;
+  M.wear = OUTFITS.worn(M);
 }
 const owns = (slot, k) => k === OUTFITS.SHOP[slot].free || M.own.includes(slot + '.' + k);
 
@@ -93,116 +88,7 @@ let trying = {}, // what the bee in the window has on
   asked = null, // the thing the player last tapped: [slot, item]
   tab = 'outfits', // or 'crates'
   rack = 'hat'; // or another slot, or 'quests'
-const thumbs = {};
-function thumb(slot, k) {
-  return (thumbs[slot + '.' + k] ??= (() => {
-    const size = 120,
-      bake = (tris, view) => lowpoly.bake(size, tris, { bright: 1.12, ...view }).toDataURL();
-    if (slot === 'coat' || (slot === 'wings' && k !== 'bee'))
-      return bake(MODELS.swarm(slot === 'wings' ? 0.95 : 0.7, OUTFITS.look({ [slot]: k })), {
-        yaw: 0.6,
-        zoom: slot === 'wings' ? 0.27 : 0.31,
-        up: slot === 'wings' ? 0.42 : 0.12,
-      });
-    if (slot === 'wings') return bake(MODELS.swarm(0.95), { yaw: 0.6, zoom: 0.27, up: 0.42 });
-    if (slot === 'face' && OUTFITS.FACES[k]) {
-      const m = lowpoly.builder();
-      m.ball(1, 0.96, 1, 8, 6, '#ffc021');
-      MODELS.parts.bigEyes(m, 1);
-      OUTFITS.FACES[k](m);
-      return bake(m.tris, { yaw: 1.2, pitch: 0.12, zoom: 0.31, up: 0.16 });
-    }
-    if (slot === 'hat' && OUTFITS.HATS[k]) {
-      const m = lowpoly.builder();
-      OUTFITS.HATS[k](m);
-      const ys = m.tris.flatMap((t) => t.p.map((p) => p[1])),
-        [low, high] = [Math.min(...ys), Math.max(...ys)];
-      return bake(m.tris, {
-        yaw: 0.7,
-        pitch: 0.22,
-        zoom: Math.min(0.31, 0.8 / Math.max(2.3, high - low + 0.7)),
-        up: (low + high) / 2,
-      });
-    }
-    const c = document.createElement('canvas'),
-      q = c.getContext('2d'),
-      art = OUTFITS.TRAILS[k];
-    c.width = c.height = size;
-    q.translate(size / 2, size / 2);
-    if (slot === 'trail' && typeof art === 'function')
-      for (const [x, y, s, a] of [
-        [-26, 18, 2.3, 0.3],
-        [20, -22, 3.1, -0.4],
-        [26, 24, 2, 0.8],
-      ]) {
-        q.save();
-        q.translate(x, y);
-        q.rotate(a);
-        q.scale(s, s);
-        art(q, x > 20 ? 0 : 1);
-        q.restore();
-      }
-    else if (art?.ribbon)
-      art.ribbon.forEach((col, i) => {
-        q.strokeStyle = col;
-        q.lineWidth = 10;
-        q.beginPath();
-        for (const x of [-46, -16, 14, 46])
-          q.lineTo(
-            x,
-            (i - (art.ribbon.length - 1) / 2) * 9 + (x < 0 ? 8 : -8) * (Math.abs(x) > 30 ? 0.4 : 1),
-          );
-        q.stroke();
-      });
-    else {
-      // nothing chosen
-      q.strokeStyle = 'rgba(255,243,207,.7)';
-      q.lineWidth = 7;
-      q.beginPath();
-      q.arc(0, 0, 32, 0, 7);
-      q.moveTo(-22, 22);
-      q.lineTo(22, -22);
-      q.stroke();
-    }
-    return c.toDataURL();
-  })());
-}
-// Switches the page behind a wave of honeycomb cells
-let wiping = false;
-function wipe(swap) {
-  if (still.matches) return swap();
-  if (wiping) return;
-  wiping = true;
-  const w = innerWidth,
-    h = innerHeight,
-    r = Math.max(46, Math.min(84, w / 11)), // from the middle of a cell to a corner
-    dx = r * 1.732,
-    dy = r * 1.5,
-    cells = [];
-  for (let j = 0; j * dy < h + r * 2; j++)
-    for (let i = 0; i * dx < w + dx * 1.5; i++) {
-      const x = i * dx + (j % 2 ? dx / 2 : 0) - dx / 2,
-        y = j * dy - r / 2,
-        late = Math.round(((x + y * 0.5) / (w + h * 0.5)) * 260);
-      cells.push(
-        `<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${(dx + 2).toFixed(0)}px;height:${(r * 2 + 2).toFixed(0)}px;--w:${late}ms;--c:${['#ffc021', '#ffd257', '#f5a81c'][(i + j * 2) % 3]}"></i>`,
-      );
-    }
-  const box = document.createElement('div');
-  box.className = 'wipe';
-  box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = cells.join('');
-  document.body.append(box);
-  sfx.sweep();
-  setTimeout(() => {
-    if ($('t_crates')) swap(); // unless the player has left the shop
-    box.classList.add('out');
-  }, 520);
-  setTimeout(() => {
-    box.remove();
-    wiping = false;
-  }, 1080);
-}
+const thumb = (slot, k) => bakery.get('thumb', slot, k);
 
 function openShop() {
   mode = 'form';
@@ -233,7 +119,7 @@ function shop() {
   for (const k of ['outfits', 'crates'])
     $('t_' + k).onclick = () => {
       if (tab === k) return;
-      wipe(() => {
+      pages.turn(() => {
         tab = k;
         asked = null;
         trying = { ...M.wear };
@@ -241,7 +127,7 @@ function shop() {
         $('ov').scrollTop = 0;
       });
     };
-  $('b_shut').onclick = home;
+  $('b_shut').onclick = () => pages.turn(home);
   if (tab === 'crates') cratesOn();
   else outfitsOn();
 }

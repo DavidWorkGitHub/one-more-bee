@@ -115,9 +115,7 @@ function crateModel(k, open = 0, turn = 0, near = 0) {
   return m.tris;
 }
 const crateView = { zoom: 0.33, up: 0.56, pitch: 0.32, bright: 1.1 };
-const cratePics = {};
-const cratePic = (k) =>
-  (cratePics[k] ??= lowpoly.bake(150, crateModel(k), { yaw: -0.5, ...crateView }).toDataURL());
+const cratePic = (k) => bakery.get('crate', k);
 
 // ==== The page in the shop ====
 let picked = 'meadow';

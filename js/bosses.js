@@ -143,7 +143,7 @@ function moveBoss(b, dt) {
     b.deck = [];
     say(b.x, b.y - 64, kind.roar, '#ff8a7a');
     G.shake = 0.35;
-    pad.buzz(0.8, 200);
+    rumble(0.8, 200);
     sfx.growl();
   }
   if (b.rage) b.vol += dt;

@@ -128,6 +128,13 @@
     );
   };
 })();
+if (typeof importScripts === 'undefined')
+  for (const [slot, k] of [
+    ['hat', 'antlers'],
+    ['coat', 'candy'],
+    ['trail', 'lights'],
+  ])
+    bakery.want(false, 'thumb', slot, k);
 const LIGHTS = ['#ff5a4a', '#ffd23a', '#5fd07a', '#5cb4f0', '#ff8fd0'];
 
 // ==== The title screen ====
@@ -256,9 +263,8 @@ function giftModel(open = 0, pull = 0, near = 1, col = '#d8352c', band = '#ffd23
   return m.tris;
 }
 const giftView = { zoom: 0.31, up: 0.82, pitch: 0.34, bright: 1.1 };
-let giftPic_;
-const giftPic = () =>
-  (giftPic_ ??= lowpoly.bake(120, giftModel(), { yaw: -0.5, ...giftView, zoom: 0.36 }).toDataURL());
+const giftPic = () => bakery.get('gift');
+if (CHRISTMAS && typeof importScripts === 'undefined') bakery.want(true, 'gift');
 // New players finish a run first, so it doesn't get in the way of the tutorial
 const giftWaiting = () => CHRISTMAS > 0 && M.gift !== CHRISTMAS && M.runs > 0;
 

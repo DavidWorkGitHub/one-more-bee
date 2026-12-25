@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.9
+
+**Smoother**
+
+- Every picture in the game is now drawn while the loading screen is up, on several processor cores where the browser allows it. It opens about a second later, and hardly stutters afterwards. In a test at a quarter of normal speed, 23 to 29 short freezes after opening went down to one at most.
+- Days start faster, because the next map is drawn while you choose an upgrade.
+- If a device can't keep up, the picture gets a little less sharp by itself.
+
+**Settings**
+
+- New switches for vibration, floating numbers, less movement, a Dash button on the left, quick crates, the honeycomb between pages and the frame rate.
+- A choice of Auto, Sharpest or Fastest graphics, and full screen.
+- A box for codes. Each code works once.
+- Copy your save to another device, or erase it.
+- The pause menu has the same switches.
+
+**Also new**
+
+- The yellow honeycomb wave now runs between all the menu pages, not only the two tabs in the shop.
+- The spider hat is now called Grand arachnid.
+
 ## 2.8
 
 **More bosses, and tougher ones**
