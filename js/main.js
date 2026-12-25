@@ -68,7 +68,9 @@ function loop(now) {
   pad.update(now, dt);
   joy.update();
   // a tiny freeze on big hits makes them land harder
-  if (mode === 'day' && G.stop > 0) G.stop -= dt;
+  if (cutscene.on) {
+    // the day waits for the scene to finish
+  } else if (mode === 'day' && G.stop > 0) G.stop -= dt;
   else if (mode === 'day' && !tutorial.frozen()) {
     step(dt);
     tutorial.hold(dt);
@@ -78,7 +80,7 @@ function loop(now) {
     hud();
     picture.watch(gap);
   }
-  if (!opening.on) draw(now);
+  if (!opening.on && !cutscene.on) draw(now);
   tutorial.update();
   requestAnimationFrame(loop);
 }

@@ -37,6 +37,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
 - **5 areas** with their own flowers, scenery and music
 - **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and they get angry at half health
+- **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
@@ -53,6 +54,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
 
 | Open a crate | Win a skin |
 | --- | --- |
@@ -110,6 +113,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/bossacts.js`](js/bossacts.js) | Every clip of every boss: walking, striking, resting and more |
+| [`js/cutscene.js`](js/cutscene.js) | The scene before each boss |
 | [`js/bossanim.js`](js/bossanim.js) | Plays those clips, and shows bosses arrive, get hit and be sent flying |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
 | [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |

@@ -194,6 +194,7 @@ const pad = (() => {
     lastMode = mode;
     if (!using) return;
     const hit = (i) => pressed[i] && !was[i] && now > quiet;
+    if (cutscene.on) return pressed.some((_, i) => hit(i)) && cutscene.skip();
     if (mode === 'day' && !tutorial.frozen()) play(x, y, hit);
     else menu(x, y, scroll, hit, now, dt);
   }

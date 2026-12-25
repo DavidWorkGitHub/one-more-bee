@@ -268,7 +268,7 @@ function panel(h, dim) {
   if (!d) $('home').hidden = $('hint').hidden = true;
 }
 function pause() {
-  if (mode !== 'day' || G.boss?.gone !== undefined) return;
+  if (mode !== 'day' || cutscene.on || G.boss?.gone !== undefined) return;
   mode = 'pause';
   panel(
     `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,

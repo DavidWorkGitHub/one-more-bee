@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.13
+
+**Boss intros**
+
+- Every boss now makes an entrance: a short scene of its own, and then its name in huge letters with flames, lightning and stones that forget to fall.
+- Some of them are very serious about it. The Giant Hornet meets the inside of your screen, a bush turns out not to be a bush, and Barnaby's snowball has plans of its own.
+- Any key, button or tap skips one. After three times a boss only shows its name, and Settings can switch the intros off. With less movement on, only the name is shown.
+
+**Nine boss themes**
+
+- Each boss has music of its own: a broken music box for the Weaver, fast drums for Snip, a march for Sarge, a slow swamp tune for Gulp and more. It starts the moment the name lands, and speeds up when the boss gets angry.
+
 ## 2.12
 
 **A joystick for phones**

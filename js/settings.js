@@ -125,6 +125,7 @@ const SWITCHES = [
   ['calm', 'Less movement', 'Stops swaying, flashes and page effects'],
   ['left', 'Dash button on the left', 'The joystick swaps sides too'],
   ['quick', 'Quick crates', 'Skips to the prize'],
+  ['scenes', 'Boss intros', 'Any key or tap skips one'],
   ['pages', 'Honeycomb between pages', 'Without it, pages switch at once'],
   ['fps', 'Show frame rate'],
 ];

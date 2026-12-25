@@ -113,7 +113,7 @@ const joy = (() => {
 
   // Every frame, before the game moves on
   function update() {
-    const on = mode === 'day' && joystick();
+    const on = mode === 'day' && !cutscene.on && joystick();
     document.body.classList.toggle('thumbs', joystick());
     if (box.hidden === on) box.hidden = !on;
     if (mode !== 'day' && held) drop();

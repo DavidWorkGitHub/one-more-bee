@@ -7,7 +7,8 @@
 //   once    plays through one time, and then keeps repeating its last few pictures (hold)
 //   fit     is stretched to last exactly as long as the attack does
 //   gait    moves on with the ground covered, so feet never slide
-//   yaw     which way the camera looks, for turning on the spot
+//   yaw     turns all the way round
+//   cam     moves the camera: gives yaw and pitch for how far along the clip is
 
 // Picture size and camera for each boss, shared with the still pictures in recipes.js.
 // room makes space around the edges for the wider poses
@@ -106,11 +107,31 @@ const ACTS = (() => {
       MODELS.king(BALLS[size], 0, { arms: 0.85 + 0.15 * wave(p, 2), nod: 0.22 + 0.05 * wave(p), lean: 0.06 }),
   });
 
+  // The camera swings round and looks up at the boss, for the card with its name. The last six pictures repeat
+  const HERO = 16;
+  const hero = (make) => ({
+    n: HERO,
+    ms: 62,
+    once: true,
+    hold: 6,
+    cam: (i) => {
+      const q = quick(Math.min(1, i / (HERO - 7)));
+      return { yaw: 2.1 - 1.45 * q, pitch: 0.5 - 0.62 * q };
+    },
+    // q grows from 0 to 1 as it strikes the pose, and w goes round while it holds it
+    make: (_, i) => make(quick(Math.min(1, i / (HERO - 7))), Math.max(0, i - (HERO - 6)) / 6),
+  });
+  const heroic = (model, arch = 0.1) =>
+    hero((q, w) =>
+      model(0.72 + 0.32 * Math.cos(w * TAU) * q, { arch: arch * q, nod: 0.26 * q, dangle: 0.1 * q }),
+    );
+
   return {
-    hornet: flier(MODELS.hornet),
-    sarge: flier(MODELS.sarge, { sting: undefined }),
-    queen: flier(MODELS.vespera),
+    hornet: flier(MODELS.hornet, { hero: heroic(MODELS.hornet, 0.5) }),
+    sarge: flier(MODELS.sarge, { sting: undefined, hero: heroic(MODELS.sarge, -0.1) }),
+    queen: flier(MODELS.vespera, { hero: heroic(MODELS.vespera, 0.3) }),
     rime: flier(MODELS.rime, {
+      hero: heroic(MODELS.rime, 0.15),
       sting: undefined,
       // big slow wings that push the air
       move: { n: 10, ms: 40, make: (p) => MODELS.rime(beat(p), { arch: 0.08 * wave(p), dangle: 0.08 }) },
@@ -126,6 +147,9 @@ const ACTS = (() => {
       },
     }),
     weaver: {
+      hero: hero((q, w) =>
+        weaver({ raise: 0.95 * q, beat: w, low: -0.1 * q, nod: 0.24 * q, sway: 0.05 * wave(w) }),
+      ),
       move: {
         n: 10,
         gait: 46,
@@ -168,6 +192,9 @@ const ACTS = (() => {
       },
     },
     mantis: {
+      hero: hero((q, w) =>
+        mantis({ arm: q, guard: 0.12 * wave(w), lean: 0.12 * q, low: 0.04 + 0.02 * wave(w), nod: 0.08 * q }),
+      ),
       move: {
         n: 10,
         gait: 44,
@@ -227,6 +254,7 @@ const ACTS = (() => {
       },
     },
     toad: {
+      hero: hero((q, w) => toad({ puff: q * (0.7 + 0.3 * wave(w)), breath: 1.2 * q, crouch: -0.6 * q })),
       // sits there, and now and then blinks
       move: {
         n: 14,
@@ -286,6 +314,7 @@ const ACTS = (() => {
       },
     },
     king: {
+      hero: hero((q, w) => MODELS.king(0, 0, { arms: q, nod: 0.24 * q + 0.04 * wave(w), lean: 0.1 * q })),
       move1: rolling(1),
       move2: rolling(2),
       move3: rolling(3),
@@ -311,6 +340,15 @@ const ACTS = (() => {
       },
     },
     bear: {
+      hero: hero((q, w) =>
+        bear({
+          up: 0.95 * q,
+          hand: 0.6 * q,
+          paw: 0.05,
+          jaw: q * (0.95 + 0.1 * wave(w, 2)),
+          nod: 0.16 * q + 0.05 * wave(w),
+        }),
+      ),
       move: {
         n: 10,
         gait: 62,

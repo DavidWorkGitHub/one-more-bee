@@ -28,6 +28,8 @@ let M = {
     steer: 'float', // the joystick on touch screens. See touch.js
     left: false, // the dash button on the left
     quick: false, // crates go straight to the prize
+    scenes: true, // the scene before a boss
+    shows: {}, // how often each of them has been shown
     pages: true, // the honeycomb wave between menus
     fps: false,
     gfx: 'auto', // or 'high' or 'fast'

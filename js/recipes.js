@@ -49,7 +49,7 @@ const RECIPES = {
   frames: (name) => frames(...FRAMES[name]()),
   // one picture out of a clip in bossacts.js
   act: (kind, name, i) => {
-    const { n, make, once, fit, yaw } = ACTS[kind][name],
+    const { n, make, once, fit, yaw, cam } = ACTS[kind][name],
       [size, view, room] = SHOT[kind],
       p = i / (once || fit ? n - 1 : n);
     return [
@@ -59,6 +59,7 @@ const RECIPES = {
         up: 0.05,
         ...view,
         zoom: view.zoom / room,
+        ...cam?.(i),
       }),
     ];
   },

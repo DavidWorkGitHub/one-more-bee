@@ -215,7 +215,10 @@ const DRUM = {
 // Melodies are scale steps, one character group per eighth note. "-" holds, "." rests.
 const MAJ = [0, 2, 4, 5, 7, 9, 11],
   MIN = [0, 2, 3, 5, 7, 8, 10],
-  DOR = [0, 2, 3, 5, 7, 9, 10];
+  DOR = [0, 2, 3, 5, 7, 9, 10],
+  HAR = [0, 2, 3, 5, 7, 8, 11], // minor, with a sting in it
+  PHR = [0, 1, 3, 5, 7, 8, 10], // dark and heavy
+  MIX = [0, 2, 4, 5, 7, 9, 10]; // relaxed, and a little bit rude
 const T_TITLE =
     '4 - - 2 4 5|7 - - 5 4 -|5 - 3 5 7 -|6 - - 4 - -|4 - - 2 4 5|6 - 4 6 9 -|7 - 5 7 - 5|8 - - 6 - -|7 - 9 10 - 9|8 - 6 8 - -|9 - 6 4 - 6|7 - 5 - - -|5 - 7 9 - 7|8 - 9 8 6 4|7 - - 4 - 2|0 - - . . .',
   C_TITLE = [0, 5, 3, 4, 0, 2, 3, 4, 3, 4, 2, 5, 3, 4, 0, 0];
@@ -225,9 +228,34 @@ const T_DAY =
 const T_LOW =
     '0 - 2 - 4 - 2 .|5 - 4 2 0 - . .|3 - 5 - 7 - 5 .|4 - - 2 1 - . .|0 - 2 - 4 - 7 .|6 - 4 - 2 - 4 .|5 - 7 5 4 - 2 .|1 - 2 - 4 - . .|7 - 5 - 7 - 8 .|9 - 7 - 4 - . .|7 - 9 7 5 - 4 .|6 - 4 - 1 - . .|3 - 5 7 10 - 9 .|9 - 7 - 4 - 2 .|4 - 2 - 1 - -1 .|0 - - - . . . .',
   C_LOW = [0, 5, 3, 4, 0, 2, 5, 4, 3, 0, 5, 4, 3, 0, 4, 0];
-const T_BOSS =
-    '0 . 0 7 . 6 4 .|0 . 0 4 . 3 2 .|5 . 5 9 . 7 5 .|6 . 8 . 6 . 4 .|0 . 0 7 . 8 9 .|7 . 4 . 2 . 0 .|3 . 5 7 . 5 3 .|4 6 8 6 4 . . .',
-  C_BOSS = [0, 0, 5, 6, 0, 0, 3, 4];
+// Every boss has a theme of its own
+const T_QUEEN =
+    '0 . 0 7 . 6 4 .|0 . 0 4 . 3 2 .|5 . 5 9 . 7 5 .|6 . 8 . 6 . 4 .|0 . 0 7 . 8 9 .|7 . 4 . 2 . 0 .|3 . 5 7 . 5 3 .|4 6 8 6 4 . . .|11 - - 9 7 - 8 9|8 - - 6 4 - . .|9 - - 7 5 - 7 5|4 - 6 8 11 - . .|7 . 7 9 . 8 7 .|6 . 4 . 8 . 6 .|5 . 7 . 9 . 10 .|11 . 8 . 6 . 4 .',
+  C_QUEEN = [0, 0, 5, 6, 0, 0, 3, 4, 0, 4, 5, 4, 0, 4, 3, 4];
+const T_HORNET =
+    '0 1 2 1 0 1 2 4|3 2 1 2 0 . 0 .|0 1 2 1 0 1 2 4|5 4 3 4 2 . 2 .|7 6 5 6 4 5 6 7|8 7 6 7 5 . 4 .|3 4 5 3 4 5 6 4|7 . 6 . 4 . . .|7 . 7 6 7 . 9 .|8 . 7 . 5 . . .|6 . 6 5 6 . 8 .|7 . 6 . 4 . . .|5 6 7 5 6 7 8 6|7 8 9 7 8 9 10 8|11 . 9 . 7 . 6 .|4 6 4 3 1 . . .',
+  C_HORNET = [0, 4, 0, 5, 0, 5, 3, 4, 0, 5, 4, 0, 3, 5, 0, 4];
+const T_WEAVER =
+    '4 - 2 4 - 2|7 - 6 4 - .|5 - 3 5 - 3|6 - 4 1 - .|4 - 2 4 - 7|9 - 8 7 - 5|4 - 3 2 - 1|0 - - . . .|7 - 9 11 - 9|8 - 6 4 - .|7 - 9 11 - 12|11 - - 8 - .|9 - 7 5 - 7|8 - 6 4 - 6|7 - 4 3 - 1|0 - - . . .',
+  C_WEAVER = [0, 0, 3, 4, 0, 3, 4, 0, 0, 4, 0, 4, 3, 4, 4, 0];
+const T_MANTIS =
+    '0 - - 2 3 - 4 -|6 - 4 3 2 - . .|0 - - 2 3 - 4 6|7 - - 6 4 - . .|9 - 7 6 7 - 4 -|6 4 3 2 3 - . .|4 - 3 2 0 2 3 4|0 - - - . . . .|7 . 7 . 9 - 7 6|7 - - 4 - . 3 4|6 . 6 . 7 - 6 4|3 - - 2 - . . .|4 6 7 9 7 6 4 3|4 6 4 3 2 3 2 0|3 - 4 - 6 - 7 -|4 - - - . . . .',
+  C_MANTIS = [0, 0, 0, 4, 3, 6, 4, 0, 0, 0, 6, 3, 0, 3, 6, 4];
+const T_SARGE =
+    '0 . 0 0 4 . 4 .|7 . 4 . 2 - . .|5 . 5 5 4 . 3 .|4 - 2 - 0 - . .|0 . 0 0 4 . 4 .|7 . 9 . 11 - . .|9 8 7 5 4 . 1 .|0 . 4 . 7 . . .|9 . 9 9 8 . 7 .|8 . 6 . 4 - . .|7 . 7 7 6 . 5 .|6 . 4 . 2 - . .|5 . 5 7 9 . 7 .|4 . 4 7 9 . 7 .|8 . 7 . 6 . 5 .|4 4 4 . 4 . . .',
+  C_SARGE = [0, 0, 3, 0, 0, 5, 4, 0, 5, 4, 0, 4, 3, 0, 1, 4];
+const T_RIME =
+    '7 - - 4 - - 5 -|6 - - 4 2 - . .|5 - - 2 - - 3 -|4 - - - 1 - . .|7 - - 9 - - 8 -|11 - 9 - 8 - 6 -|5 - 4 - 2 - 1 -|0 - - - . . . .|9 - - 7 - - 8 -|9 - 11 - 9 - . .|8 - - 6 - - 7 -|8 - 10 - 8 - . .|7 - 8 - 9 - 11 -|13 - 11 - 9 - 8 -|7 - 5 - 6 - 4 -|4 - - - . . . .',
+  C_RIME = [0, 4, 3, 4, 0, 6, 3, 0, 5, 0, 4, 6, 0, 3, 3, 4];
+const T_TOAD =
+    '0 . . 0 2 . 0 .|4 . 2 . 0 . . .|0 . . 0 3 . 4 .|6 . 4 . 2 . . .|7 . . 7 6 . 4 .|5 . 4 . 2 . . .|3 . 2 . 1 . -1 .|0 . . . 0 . . .|4 . . 4 5 . 6 .|7 . . . . . 4 .|5 . . 5 4 . 2 .|3 . . . . . . .|6 . . 6 5 . 4 .|2 . 4 . 2 . 0 .|-1 . 1 . 2 . 1 .|0 . 0 . . . . .',
+  C_TOAD = [0, 0, 3, 6, 0, 3, 6, 0, 0, 0, 3, 3, 6, 0, 4, 0];
+const T_KING =
+    '4 4 5 4 2 . 0 .|4 4 5 4 2 . . .|3 3 4 3 1 . -1 .|0 . 2 . 4 . . .|7 7 8 7 4 . 2 .|5 5 6 5 3 . . .|4 . 3 . 2 . 1 .|0 . 0 . 0 . . .|7 . 9 . 11 . 9 .|8 9 8 7 6 . . .|6 . 8 . 10 . 8 .|7 8 7 6 5 . . .|5 . 7 . 9 . 7 .|4 . 7 . 9 . 7 .|6 6 7 6 5 . 4 .|4 . 4 . 4 . . .',
+  C_KING = [0, 0, 4, 0, 0, 3, 4, 0, 0, 4, 4, 3, 3, 0, 1, 4];
+const T_BEAR =
+    '0 - - . 0 . 1 .|0 - - . -2 - . .|0 - - . 0 . 3 .|2 . 1 . 0 - . .|4 - - . 4 . 5 .|4 - 3 - 1 - . .|0 . 1 . 3 . 4 .|5 - 4 - 1 - . .|7 - - . 7 . 8 .|7 - 5 - 4 - . .|5 - - . 5 . 7 .|5 - 4 - 3 - . .|4 . 5 . 7 . 8 .|9 - 8 - 7 - . .|5 . 4 . 3 . 1 .|0 - - - . . . .',
+  C_BEAR = [0, 0, 0, 1, 4, 1, 0, 1, 0, 3, 5, 3, 0, 5, 1, 0];
 // Jingle Bells, written by James Pierpont in 1857
 const T_XMAS =
     '2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|2 - 1 - 1 - 2 -|1 - - - 4 - - -|2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|4 - 4 - 3 - 1 -|0 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -3|-3 - 2 - 1 - 0 -|-2 - - - - - . .|-2 - 3 - 2 - 1 -|-1 - - - - - . .|4 - 4 - 3 - 1 -|2 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -|-3 - 2 - 1 - 0 -|-2 - - - - - -2 -|-2 - 3 - 2 - 1 -|4 - 4 - 4 - 4 -|5 - 4 - 3 - 1 -|0 - - - 4 - - -',
@@ -356,21 +384,167 @@ const SONG = {
     up: 12,
     dr: { k: 'x . . . . . x .', j: 'x . x . x . x .' },
   },
-  boss: {
+  // The bosses, by name. See T_QUEEN and the others above
+  queen: {
     bpm: 152,
     key: 52,
     sc: MIN,
-    tune: T_BOSS,
-    ch: C_BOSS,
+    tune: T_QUEEN,
+    ch: C_QUEEN,
     lead: 'brass',
     lv: 0.24,
     arp: 'pluck',
     av: 0.05,
     ap: '0 2 0 2 1 2 1 2',
     bp: '0 0 7 0 0 0 7 0',
-    pad: 0.03,
+    pad: 0.038,
     up: 12,
     dr: { k: 'x . . x x . . .', s: '. . x . . . x .', t: '. . . . . . x x', h: 'x x x x x x x x' },
+  },
+  hornet: {
+    bpm: 166,
+    key: 54,
+    sc: HAR,
+    tune: T_HORNET,
+    ch: C_HORNET,
+    lead: 'reed',
+    lv: 0.26,
+    arp: 'pluck',
+    av: 0.045,
+    ap: '0 . 2 . 1 . 2 .',
+    bp: '0 0 . 0 0 0 . 7',
+    pad: 0.024,
+    up: 12,
+    dr: { k: 'x . . x . . x .', s: '. . x . . . x .', h: 'x x x x x x x x' },
+  },
+  // a waltz, as if from a very old music box
+  weaver: {
+    bpm: 138,
+    key: 57,
+    sc: HAR,
+    tune: T_WEAVER,
+    ch: C_WEAVER,
+    lead: 'box',
+    lv: 0.21,
+    arp: 'pluck',
+    av: 0.055,
+    ap: '. 1 2 . 1 2',
+    bp: '0 . . 4 . .',
+    pad: 0.034,
+    up: 12,
+    dr: { k: 'x . . . . .', w: '. . x . . x', h: '. x x . x x' },
+  },
+  mantis: {
+    bpm: 144,
+    key: 57,
+    sc: MIN,
+    tune: T_MANTIS,
+    ch: C_MANTIS,
+    lead: 'whistle',
+    lv: 0.22,
+    arp: 'marimba',
+    av: 0.045,
+    ap: '0 . . 2 . . 1 .',
+    bp: '0 . . 0 . . 4 .',
+    pad: 0.03,
+    up: 12,
+    dr: { t: 'x . . x . . x x', k: 'x . . . x . . .', w: '. . x . . x . .' },
+  },
+  // quick march
+  sarge: {
+    bpm: 126,
+    key: 58,
+    sc: MAJ,
+    tune: T_SARGE,
+    ch: C_SARGE,
+    lead: 'brass',
+    lv: 0.24,
+    arp: 'reed',
+    av: 0.03,
+    ap: '. 1 . 2 . 1 . 2',
+    bp: '0 . 4 . 0 . 4 .',
+    pad: 0.018,
+    dr: { k: 'x . . . x . . .', s: '. . x x . x x x', h: 'x . x . x . x .' },
+  },
+  rime: {
+    bpm: 132,
+    key: 62,
+    sc: DOR,
+    tune: T_RIME,
+    ch: C_RIME,
+    lead: 'box',
+    lv: 0.22,
+    arp: 'marimba',
+    av: 0.05,
+    ap: '0 1 2 3 2 1 2 1',
+    bp: '0 . . 0 . . 4 .',
+    pad: 0.05,
+    dr: { k: 'x . . x . . x .', j: 'x x x x x x x x', t: '. . . . x . . x' },
+  },
+  // slow, wet and very pleased with itself
+  toad: {
+    bpm: 104,
+    key: 48,
+    sc: MIX,
+    tune: T_TOAD,
+    ch: C_TOAD,
+    lead: 'reed',
+    lv: 0.3,
+    arp: 'pluck',
+    av: 0.045,
+    ap: '. . 1 . . 2 . 1',
+    bp: '0 . 0 . 4 . 0 4',
+    pad: 0.016,
+    up: 12,
+    dr: { k: 'x . . . . . x .', s: '. . . . x . . .', w: '. . x . . . . x' },
+  },
+  king: {
+    bpm: 156,
+    key: 60,
+    sc: MAJ,
+    tune: T_KING,
+    ch: C_KING,
+    lead: 'whistle',
+    lv: 0.22,
+    arp: 'reed',
+    av: 0.035,
+    ap: '. 1 . 2 . 1 . 2',
+    bp: '0 . 4 . 0 . 4 .',
+    pad: 0.016,
+    dr: { k: 'x . . . x . . .', j: '. x . x . x . x', s: '. . x . . . x .' },
+  },
+  // the ground shakes on every beat
+  bear: {
+    bpm: 116,
+    key: 45,
+    sc: PHR,
+    tune: T_BEAR,
+    ch: C_BEAR,
+    lead: 'brass',
+    lv: 0.32,
+    arp: 'pluck',
+    av: 0.05,
+    ap: '0 . 0 2 0 . 1 .',
+    bp: '0 . 0 . 0 0 . 0',
+    pad: 0.045,
+    up: 12,
+    dr: { k: 'x . . . x . . .', t: 'x . . x . . x x', s: '. . . . x . . .', h: 'x . x . x . x .' },
+  },
+  // nearly nothing, while a boss is on its way
+  hush: {
+    bpm: 66,
+    key: 40,
+    sc: MIN,
+    tune: '. . . . . . . .',
+    ch: [0],
+    lead: 'box',
+    lv: 0,
+    arp: 'pluck',
+    av: 0,
+    ap: '. . . . . . . .',
+    bp: '0 . . . . . . .',
+    pad: 0.03,
+    dr: { k: 'x . x . . . . .' },
   },
 };
 for (const k in SONG) {
@@ -385,7 +559,9 @@ let now_ = null;
 const wantSong = () =>
   mode === 'day' || mode === 'pause'
     ? G && G.boss
-      ? 'boss'
+      ? cutscene.quiet
+        ? 'hush'
+        : G.boss.kind
       : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night', 11: 'snow' }[biome().from]
     : mode === 'home'
       ? CHRISTMAS
@@ -446,7 +622,8 @@ function pump(ahead = 0.28) {
   }
   if (now_.t < t) now_.t = t + 0.05;
   while (now_.t < t + ahead) {
-    const rush = mode === 'day' && G && !G.boss && G.t < 8 ? 1.18 : 1,
+    // quicker at the end of a day, and when a boss loses its temper
+    const rush = mode !== 'day' || !G ? 1 : G.boss ? (G.boss.rage ? 1.1 : 1) : G.t < 8 ? 1.18 : 1,
       len = 30 / (now_.s.bpm * rush);
     playStep(now_, now_.t, len);
     now_.i++;
@@ -654,6 +831,102 @@ const sfx = Object.fromEntries(
         [0.07, 3700],
       ])
         voice(bus.fx, t + d, f, 0.12, 0.035, [['sine', 1, 1]]);
+    },
+    // ---- the scenes before a boss ----
+    // the name lands
+    slam(t) {
+      voice(bus.fx, t, 88, 0.95, 0.8, [['sine', 1, 1]], { slide: 30 });
+      hiss(bus.fx, t, 0.34, 0.5, 'lowpass', 2600, 180, 0.7);
+      for (const [n, v] of [
+        [38, 0.24],
+        [45, 0.2],
+        [50, 0.17],
+        [57, 0.1],
+      ])
+        INS.brass(bus.fx, t + 0.015, midi(n), 0.95, v);
+      hiss(bus.fx, t + 0.02, 1.3, 0.1, 'highpass', 6500, 3500);
+    },
+    // power gathering underneath it
+    charge(t) {
+      voice(
+        bus.fx,
+        t,
+        70,
+        1.5,
+        0.16,
+        [
+          ['sawtooth', 1, 0.7],
+          ['sawtooth', 1.01, 0.7],
+        ],
+        { a: 0.5, lp: 700, slide: 150 },
+      );
+      hiss(bus.fx, t, 1.5, 0.12, 'bandpass', 300, 1500, 1.2, 0.6);
+    },
+    flyby(t) {
+      voice(
+        bus.fx,
+        t,
+        172,
+        0.95,
+        0.12,
+        [
+          ['sawtooth', 1, 1],
+          ['sawtooth', 1.03, 0.6],
+        ],
+        { a: 0.45, lp: 1300, vib: 0.05, slide: 260 },
+      );
+    },
+    squeak(t) {
+      for (let i = 0; i < 3; i++)
+        voice(bus.fx, t + i * 0.2, 1250 - i * 170, 0.17, 0.09, [['triangle', 1, 1]], {
+          vib: 0.05,
+          slide: 830 - i * 130,
+        });
+    },
+    thunder(t) {
+      hiss(bus.fx, t, 1.5, 0.5, 'lowpass', 900, 90, 0.7);
+      voice(bus.fx, t, 58, 1.2, 0.4, [['sine', 1, 1]], { slide: 28 });
+    },
+    rumble(t) {
+      for (let i = 0; i < 5; i++)
+        voice(
+          bus.fx,
+          t + i * 0.13,
+          70 - i * 4,
+          0.2,
+          0.34,
+          [
+            ['sawtooth', 1, 0.6],
+            ['sine', 1, 1],
+          ],
+          { lp: 320, slide: 44 },
+        );
+    },
+    burp(t) {
+      for (let i = 0; i < 9; i++)
+        voice(bus.fx, t + i * 0.045, 118 - i * 3 + (i % 2) * 16, 0.07, 0.36, [['sawtooth', 1, 1]], {
+          lp: 620,
+          slide: 74,
+        });
+    },
+    pour(t) {
+      for (let i = 0; i < 8; i++)
+        voice(bus.fx, t + i * 0.085, 700 + ((i * 7) % 5) * 130, 0.07, 0.05, [['sine', 1, 1]], {
+          slide: 1300,
+        });
+      hiss(bus.fx, t, 0.8, 0.05, 'highpass', 4200, 3600);
+    },
+    boing(t) {
+      voice(bus.fx, t, 150, 0.4, 0.32, [['triangle', 1, 1]], { vib: 0.09, slide: 420 });
+    },
+    // boots in step
+    march(t) {
+      for (let i = 0; i < 2; i++) DRUM.s(bus.fx, t + i * 0.13);
+      DRUM.k(bus.fx, t);
+    },
+    ice(t) {
+      seq('box', [91, 86, 88, 83, 79], 0.07, 0.07);
+      hiss(bus.fx, t, 0.8, 0.06, 'highpass', 5000, 9000);
     },
     // ---- bigger bosses ----
     slash(t) {

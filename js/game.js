@@ -135,6 +135,7 @@ function startDay() {
   for (let i = 0; i < 7; i++) flower();
   panel('');
   hud();
+  if (b && M.scenes) cutscene.play(G.boss.kind, () => (last = performance.now()));
 }
 // Is this spot behind the Dash button or the joystick? Their sides are up to the player
 const underDash = (x, y) =>
