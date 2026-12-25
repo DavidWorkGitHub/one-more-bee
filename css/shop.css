@@ -747,3 +747,49 @@ body:has(#boss:not([hidden])) #toast {
     height: 16px;
   }
 }
+/* a save code, one word to a plate */
+.plate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 4px;
+  align-items: center;
+  margin: 10px 0;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.plate b {
+  padding: 5px 13px 8px;
+  font:
+    400 21px/1.2 Caprasimo,
+    Georgia,
+    serif;
+  color: #3a1c08;
+  clip-path: var(--chop);
+  background: linear-gradient(#ffd257 48%, #ffc021 0);
+}
+/* there for copying, but it would only be in the way on screen */
+.plate i {
+  width: 0;
+  overflow: hidden;
+  font-style: normal;
+}
+.row.small button {
+  padding: 7px 14px 10px;
+  font-size: 15px;
+}
+.cog.two {
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+.which ul {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+  line-height: 1.7;
+}
+/* a save code is long, so the button goes below the box */
+.slot.wide {
+  flex-wrap: wrap;
+}
+.slot.wide input {
+  flex: 1 1 100%;
+}

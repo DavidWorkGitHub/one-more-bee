@@ -177,6 +177,7 @@ function home() {
   R = null;
   G = null;
   if (fresh) paint();
+  if (onlineFirst()) return;
   const run = M.run,
     m = META[sel],
     l = mu(sel),

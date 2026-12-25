@@ -43,16 +43,24 @@ let M = {
     tally: {}, // counts for the challenge skins
     north: 0, // 1 once the player has reached the Frozen north
     gift: 0, // the year of the last Christmas present opened
+    asked: false, // whether the game has mentioned saving online
     run: null,
   },
   R = null,
   G = null,
   mode = 'home',
   note = '';
-function save() {
+// What a new player starts with
+const FRESH = JSON.parse(JSON.stringify(M));
+function store() {
+  if (online.frozen) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(M));
   } catch {}
+}
+function save() {
+  store();
+  online.nudge();
 }
 const keep = (ph) => {
   R.phase = ph;

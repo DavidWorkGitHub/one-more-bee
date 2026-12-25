@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.17
+
+Online saves are built and tested, but not switched on yet.
+
+**Save online**
+
+- Settings can keep your save online as well, so you can carry on with another phone or computer. There is no account: you get a code of four words and a number, and typing it in on another device brings your bees there.
+- No name, no email address and no password. Only the game's progress is stored, under a scrambled form of the code. Settings and feedback stay on the device.
+- It keeps itself up to date while you play. Without internet the game plays on as usual and catches up later.
+- If you have played on two devices at the same time, you choose which save to keep. Nothing is replaced without asking.
+- You can stop using it on a device, or delete the online save for good, at any time.
+- Copying a save as text still works, and needs no internet at all.
+
 ## 2.16
 
 **Fixes for phones**

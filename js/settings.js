@@ -112,6 +112,7 @@ function unpackSave(text) {
 }
 // Puts a different save in place and starts again from it
 function swapSave(o) {
+  online.freeze();
   try {
     if (o) localStorage.setItem(KEY, JSON.stringify(o));
     else localStorage.removeItem(KEY);
@@ -272,12 +273,13 @@ function openSettings() {
     `<h2>Settings</h2><div class="cog">
  <section><h3>Sound</h3>${sliders()}<h3>Graphics</h3>${looks()}${canFill() ? `<button id="s_full">${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</button>` : ''}</section>
  <section>${canTouch() ? `<h3>Touch steering</h3><div id="s_steer">${steers()}</div>` : ''}<h3>Play</h3>${switches()}</section>
- <section><h3><label for="s_code">Codes</label></h3><p class="tip">Type a code to get what is inside. A copied save goes here too.</p><div class="row slot"><input id="s_code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your code"><button id="s_use">Use</button></div><p id="s_said" role="status"></p></section>
- <section><h3>Your save</h3><p class="tip">It stays in this browser. Copy it to carry on with another device.</p><div class="row"><button id="s_copy">Copy my save</button><button id="s_wipe">Erase everything</button></div><textarea id="s_out" readonly hidden rows="3" aria-label="Your save"></textarea><p id="s_done" role="status"></p></section></div>
+ <section><h3><label for="s_code">Codes</label></h3><p class="tip">Type a code to get what is inside. ${online.ready() ? 'Save codes and copied saves go' : 'A copied save goes'} here too.</p><div class="row slot"><input id="s_code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your code"><button id="s_use">Use</button></div><p id="s_said" role="status"></p></section>
+ <section>${saveSection()}</section></div>
  <div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button><span class="tip">Version ${VERSION}</span></div>`,
     1,
   );
   settingsOn();
+  saveSectionOn();
   $('s_ok').onclick = () => pages.turn(home);
   $('s_tut').onclick = tutorial.replay;
   if ($('s_full'))
@@ -297,6 +299,7 @@ function openSettings() {
       const text = code.value.trim();
       if (sure) return swapSave(sure);
       if (!text) return code.focus();
+      if (online.ready() && online.read(text)) return findPage(text);
       if (text.startsWith(PACK)) {
         sure = unpackSave(text);
         said.textContent = sure
@@ -332,9 +335,15 @@ function openSettings() {
     }
   };
   $('s_wipe').onclick = (e) => {
-    if (e.target.dataset.sure) return swapSave(null);
+    const l = online.link();
+    if (e.target.dataset.sure) {
+      online.leave();
+      return swapSave(null);
+    }
     e.target.dataset.sure = 1;
     e.target.textContent = 'Tap again to erase';
-    $('s_done').textContent = 'This removes your skins, honeycombs, upgrades and runs for good.';
+    $('s_done').textContent = l
+      ? 'This removes everything from this device. The online save stays, so write the code down if you want it back.'
+      : 'This removes your skins, honeycombs, upgrades and runs for good.';
   };
 }

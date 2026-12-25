@@ -115,7 +115,10 @@ function load(o) {
 // Leaving the page while a beaten boss is still flying off counts as the win it is
 addEventListener('pagehide', () => mode === 'day' && G?.boss?.gone !== undefined && endDay(true));
 function start() {
-  if (SAVED) load(SAVED);
+  const newer = online.first(),
+    from = newer || SAVED;
+  if (from) load(from);
+  if (newer) store();
   applySettings();
   dress();
   checkQuests(true);
@@ -125,5 +128,6 @@ function start() {
   const ro = new ResizeObserver(paint);
   ro.observe($('stage'));
   requestAnimationFrame(loop);
+  online.nudge();
 }
 loading.finish(start);

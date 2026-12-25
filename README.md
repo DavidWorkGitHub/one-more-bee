@@ -109,6 +109,9 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | --- | --- |
 | [`js/config.js`](js/config.js) | Balance numbers, upgrades, queens, flowers and areas |
 | [`js/state.js`](js/state.js) | Saved progress, the current run and the current day |
+| [`js/online.js`](js/online.js) | Keeps the save online as well, and sorts out two devices |
+| [`js/onlinepage.js`](js/onlinepage.js) | The save code pages |
+| [`server/saves.sql`](server/saves.sql) | The database for online saves: one table and three functions |
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
 | [`js/story.js`](js/story.js) | The characters and everything they say |
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
@@ -159,10 +162,14 @@ Players can press **Give feedback** in the game to copy a message with their ans
 - **Graphics:** the creatures, scenery, flowers and icons are 3D models built from balls, tubes and plates. A renderer of about 280 lines handles perspective, depth, lighting and see-through wings. Each model is drawn once to an off-screen canvas, so each frame mostly copies finished images.
 - **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
+- **Saving online:** optional, and switched off until `ONLINE` in `js/config.js` points to a Supabase project. There are no accounts. A player gets a code of four random words and a number, about 45 bits, and the database only stores a SHA-256 hash of it next to the save. The table can't be reached from outside. Three Postgres functions are the only way in, and each one needs the hash of a single save.
+- **Two devices:** every change has a number, and the database turns down a change that was based on an older one. If only one device has changed, the game carries on with that one. If both have, the player chooses. It never waits for the network, so it plays the same without internet.
 
 ### Change the difficulty
 
 Edit `BAL` at the top of `js/config.js`. For example, `quotaGrow` sets how quickly pollen targets rise, and `boss10` sets the Hornet Queen's health.
+
+To switch on online saves, create a Supabase project, run [`server/saves.sql`](server/saves.sql) in its SQL editor, and put the project's address and publishable key in `ONLINE` in `js/config.js`. Never put a secret key there.
 
 When you release a change, update `VERSION` in `js/config.js` and the `?v=` numbers in `index.html` and `playtest.html`. This makes browsers fetch the new files, and lets the playtest page compare versions.
 
