@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/title.png" alt="One More Bee title screen: a woven straw hive in a flower meadow"></p>
+<p align="center"><img src="docs/title.png" alt="One More Bee title screen: a low-poly hive in a flower meadow"></p>
 
 <h1 align="center">One More Bee</h1>
 
@@ -83,12 +83,13 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Boss attacks |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
-| [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the studio logo |
+| [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the title and the studio logo |
 | [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
-| [`js/art.js`](js/art.js) | Draws the flowers, trees, hive and backgrounds, and prepares the creatures |
+| [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |
+| [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and prepares the creatures |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
 | [`js/achievements.js`](js/achievements.js) | Achievements and first-run hints |
@@ -99,7 +100,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/main.js`](js/main.js) | Input, the game loop and start-up |
 | [`js/playtest.js`](js/playtest.js) | Reads feedback messages and charts the results |
 
-- **Graphics:** the creatures and icons are 3D models built from balls, tubes and plates. A renderer of about 250 lines handles perspective, depth, lighting and see-through wings. Each model is drawn once to an off-screen canvas, so each frame mostly copies finished images.
+- **Graphics:** the creatures, scenery, flowers and icons are 3D models built from balls, tubes and plates. A renderer of about 280 lines handles perspective, depth, lighting and see-through wings. Each model is drawn once to an off-screen canvas, so each frame mostly copies finished images.
 - **Music:** songs are stored as short strings of scale steps. A scheduler plays them on synthesised instruments, switches tune by area and speeds up near sunset.
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
 

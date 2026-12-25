@@ -326,7 +326,7 @@ kbd {
   justify-content: space-between;
 }
 .hero {
-  min-height: max(50vh, 350px);
+  min-height: max(58vh, 400px); /* the title scene in art.js uses the same number */
   padding: clamp(22px, 5vw, 54px) max(18px, 5vw) 34px;
   color: #0b332d;
   display: flex;
@@ -1076,10 +1076,10 @@ h3 {
 .hero > p {
   max-width: 30em;
 }
-#tapm {
-  background: rgba(255, 243, 207, 0.88);
-  border-radius: 14px;
-  padding: 3px 13px;
+/* text over the scene needs its own backing to stay readable */
+.hero > p:not(:empty) {
+  background: rgba(255, 243, 207, 0.92);
+  padding: 5px 14px;
 }
 @media (max-width: 520px) {
   .said {

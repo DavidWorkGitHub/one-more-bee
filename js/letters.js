@@ -1,4 +1,4 @@
-// Chunky low-poly lettering, used for the studio logo and the game's title.
+// Chunky low-poly lettering for the studio logo and the game's title.
 // Each letter is a cut-out shape with a bevelled face and a solid side, returned as one SVG.
 
 const letters = (() => {
@@ -181,8 +181,39 @@ const letters = (() => {
         ],
         'D Squared Studios',
       ),
-    svg,
-    line,
-    COL,
+    title: () =>
+      svg(
+        [
+          ...line('ONE MORE', {
+            y: 44,
+            s: 0.74,
+            gap: 10,
+            cols: [COL.cream],
+            wobble: [
+              [-7, 3],
+              [5, -5],
+              [-4, 4],
+              [0, 0],
+              [6, -3],
+              [-6, 5],
+              [5, -4],
+              [-5, 4],
+            ],
+          }),
+          ...line('BEE', {
+            x: 6,
+            y: 176,
+            s: 1.62,
+            gap: 8,
+            cols: [COL.honey],
+            wobble: [
+              [-7, 2],
+              [4, -3],
+              [-4, 2],
+            ],
+          }),
+        ],
+        'One More Bee',
+      ),
   };
 })();

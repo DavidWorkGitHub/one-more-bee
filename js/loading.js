@@ -24,7 +24,7 @@ const loading = (() => {
   function run() {
     timer = 0;
     if (broken) return;
-    const stop = performance.now() + 40;
+    const stop = performance.now() + 90;
     while (jobs.length && performance.now() < stop) {
       const job = jobs.shift();
       try {
@@ -52,7 +52,7 @@ const loading = (() => {
     box.remove();
     // one at a time, well spread out, so the title screen stays smooth
     for (const job of extras) {
-      await wait(120);
+      await wait(50);
       job();
     }
   }

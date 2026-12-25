@@ -89,6 +89,24 @@ const lowpoly = (() => {
         col,
       );
     };
+    // A round shape that stands up, from [height, radius] pairs
+    m.lathe = (rows, seg, col) =>
+      m.tube(
+        rows.map(([y]) => [0, y, 0]),
+        rows.map(([, r]) => r),
+        seg,
+        col,
+      );
+    // A plain block between two corners
+    m.box = ([x, y, z], [X, Y, Z], col) => {
+      const c = each(col);
+      quad([x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z], c(0));
+      quad([x, y, z], [X, y, z], [X, Y, z], [x, Y, z], c(1));
+      quad([x, Y, z], [X, Y, z], [X, Y, Z], [x, Y, Z], c(2));
+      quad([x, y, z], [X, y, z], [X, y, Z], [x, y, Z], c(3));
+      quad([x, y, z], [x, Y, z], [x, Y, Z], [x, y, Z], c(4));
+      quad([X, y, z], [X, Y, z], [X, Y, Z], [X, y, Z], c(5));
+    };
     // A thin flat shape lying on its side, from [x, z] points. Used for wings
     m.plate = (pts, h, col) => {
       const top = pts.map(([x, z]) => [x, h, z]),
@@ -237,5 +255,12 @@ const lowpoly = (() => {
     draw(canvas, tris, { outline: size / 72, ...view });
     return canvas;
   }
-  return { builder, bake };
+  function copy(canvas) {
+    const c = document.createElement('canvas');
+    c.width = canvas.width;
+    c.height = canvas.height;
+    c.getContext('2d').drawImage(canvas, 0, 0);
+    return c;
+  }
+  return { builder, bake, copy };
 })();

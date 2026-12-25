@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '1.9',
+  VERSION = '2.0',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -140,13 +140,13 @@ const KIND = {
   cosmos: [8, 60, 22, '#ffb3d4', '#e0357f', 1, '#ffe27a', '#d98200', 12],
   aster: [16, 58, 9, '#c9a4ff', '#6a35c4', 2, '#ffd84a', '#c96f00', 14],
   poppy: [5, 54, 34, '#ff7355', '#c41f1a', 1, '#4a3550', '#160a1c', 15],
-  sunflower: [17, 64, 11, '#ffd93b', '#f08a00', 2, '#8a4a14', '#3d1b05', 25],
+  sunflower: [17, 64, 11, '#ff9d33', '#d95a00', 2, '#8a4a14', '#3d1b05', 25],
   mallow: [6, 58, 27, '#ffffff', '#f79ac0', 1, '#ffe27a', '#c96f00', 11],
   dahlia: [11, 60, 15, '#ff9d5c', '#b8261f', 3, '#ffd84a', '#b85a00', 9],
   heather: [10, 54, 15, '#f3b6e6', '#a13a92', 2, '#fff0b0', '#c96f00', 12],
   moon: [6, 62, 24, '#f2fbff', '#7fb4ea', 1, '#fff6b8', '#e0b13a', 13],
   night: [9, 58, 16, '#ffb8e6', '#8a3fc0', 2, '#fff6b8', '#e0b13a', 12],
-  gold: [14, 66, 14, '#fff3a0', '#ffae00', 3, '#ff9a1f', '#a84a00', 17],
+  gold: [14, 66, 14, '#ffd84a', '#f59300', 3, '#ff9a1f', '#a84a00', 17],
   bell: [5, 60, 27, '#8fe8ff', '#1c62d6', 2, '#ffffff', '#9fd0ff', 13],
 };
 const BIOME = [

@@ -1,0 +1,249 @@
+/* The cut-stone look: corners are sliced off, and flat bands of light and shade make each surface look faceted.
+   Loaded last. Colours still come from the other files; this one only adds the shape and the shading. */
+
+:root {
+  --cut: 13px;
+  --stone: linear-gradient(rgba(255, 255, 255, 0.34) 4px, transparent 0),
+    linear-gradient(transparent calc(100% - 7px), rgba(0, 0, 0, 0.3) 0),
+    linear-gradient(112deg, rgba(255, 255, 255, 0.13) 30%, transparent calc(30% + 0.6px)),
+    linear-gradient(-62deg, rgba(0, 0, 0, 0.09) 24%, transparent calc(24% + 0.6px));
+  --slab: linear-gradient(rgba(255, 255, 255, 0.09) 3px, transparent 0),
+    linear-gradient(transparent calc(100% - 4px), rgba(0, 0, 0, 0.24) 0),
+    linear-gradient(112deg, rgba(255, 255, 255, 0.045) 30%, transparent calc(30% + 0.6px));
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --chop: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+/* ==== Shapes ==== */
+button,
+.go,
+.pick span,
+.pan,
+.card,
+.q,
+.det,
+.route,
+.daily,
+.dares button,
+.tags span,
+.hero .said,
+.tut-panel,
+#hud > *,
+#hint,
+#toast,
+.hero > p {
+  border-radius: 0;
+  clip-path: var(--chop);
+}
+.pan,
+.daily {
+  --cut: 24px;
+}
+.card,
+.q,
+.tut-panel,
+#toast {
+  --cut: 17px;
+}
+.tags span,
+.hero > p {
+  --cut: 8px;
+}
+#dash,
+#dash span {
+  --cut: 29%;
+  border-radius: 0;
+  clip-path: var(--chop);
+}
+.comb button {
+  clip-path: var(--hex);
+}
+.q svg,
+.said svg,
+.route svg,
+.badge svg {
+  border-radius: 0;
+  clip-path: var(--hex);
+}
+.q svg {
+  height: 84px;
+  padding: 11px;
+}
+.said svg {
+  height: 60px;
+  padding: 7px;
+}
+.badge svg,
+.route svg {
+  height: 60px;
+  padding: 11px;
+}
+
+/* a clipped label is drawn above the invisible input it belongs to, so lift the input back on top */
+.pick input {
+  z-index: 1;
+}
+
+/* ==== Light and shade ==== */
+button,
+.go,
+.route,
+.pick span,
+.pick input:checked + span,
+.hero .row button:not(.go),
+.daily .row button:not(.go),
+.det button:not(:disabled),
+.comb .own,
+.comb .sel,
+.tut-panel .tut-next {
+  background-image: var(--stone);
+}
+.comb button {
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.2) 33%, transparent calc(33% + 0.6px)),
+    linear-gradient(-60deg, rgba(0, 0, 0, 0.16) 33%, transparent calc(33% + 0.6px));
+}
+.card,
+.q,
+.q.on,
+.det,
+.dares button,
+.dares button[aria-pressed='true'],
+.daily,
+.hero .said,
+#hud > *,
+#toast,
+#hint,
+.tut-panel {
+  background-image: var(--slab);
+}
+.deck,
+.pan,
+.next {
+  background-image: var(--facets, none);
+  background-size: 720px;
+}
+.card .art {
+  background-image: linear-gradient(118deg, rgba(255, 255, 255, 0.2) 38%, transparent calc(38% + 0.6px)),
+    linear-gradient(-52deg, rgba(0, 0, 0, 0.09) 34%, transparent calc(34% + 0.6px));
+}
+.q svg,
+.badge.got svg,
+.said svg {
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.24) 40%, transparent calc(40% + 0.6px));
+}
+/* cut corners would slice off a shadow, so the dark band along the bottom takes its place */
+.go,
+.route,
+#toast,
+.tut-panel {
+  box-shadow: none;
+}
+.go {
+  padding: 13px 32px 17px;
+}
+.go:active,
+.route:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+/* the focus ring sits inside, where the cut corners can't hide it */
+button:focus-visible,
+.pick input:focus-visible + span {
+  outline: 3px solid currentColor;
+  outline-offset: -8px;
+}
+.tut-panel button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ==== Small parts ==== */
+.pip i {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.days i,
+.meter,
+#boss div,
+#sky i,
+kbd {
+  border-radius: 2px;
+}
+.days i {
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.days .y,
+.days .n,
+.meter i,
+#boss i {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.36) 38%, transparent 0);
+}
+input:not([type='radio']),
+textarea {
+  border-radius: 4px;
+}
+
+/* ==== The title ==== */
+.logo {
+  position: relative;
+  width: min(410px, 78vw);
+}
+.logo .letters {
+  display: block;
+  width: 100%;
+}
+.logo svg:last-child {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  width: 29%;
+  height: auto;
+  aspect-ratio: 1;
+  animation: hover 2.4s ease-in-out infinite alternate;
+}
+@keyframes hover {
+  from {
+    transform: translateY(5%) rotate(3deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(-5deg);
+  }
+}
+@media (max-width: 520px) {
+  .logo {
+    width: min(280px, 76vw);
+  }
+  .route svg {
+    height: 52px;
+  }
+  .said svg {
+    height: 49px;
+  }
+}
+/* a phone held sideways: keep the Start button on the screen */
+@media (max-height: 480px) {
+  .logo {
+    width: 178px;
+  }
+  .hero {
+    padding-top: 12px;
+    padding-bottom: 14px;
+    gap: 7px;
+  }
+  .hero .row {
+    margin-top: 2px;
+  }
+}

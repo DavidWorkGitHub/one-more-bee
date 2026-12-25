@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0
+
+**A new look for everything**
+
+- **Creatures:** long, sharp, faceted bodies with big cartoon faces and six little boots. The Weaver has her glasses and hair bun, and Vespera has her crown and lashes.
+- **Maps:** all four areas are rebuilt in low-poly, with faceted ground, a worn path, a line of trees and scenery of their own. The spring meadow has a pond and blossom trees, the summer field has hay bales and wheat, the autumn heath has pumpkins and a fallen log, and the night garden has glowing crystals and mushrooms.
+- **Flowers:** all 12 kinds are redrawn. Golden flowers are a deeper gold, so they are easier to spot.
+- **Main menu:** a 3D title, a new scene with a low-poly hive, and buttons, cards and panels that look like cut stone.
+
+**Also changed**
+
+- Flowers no longer grow on top of bales, logs and other big scenery.
+- The text on the title screen has a backing, so it is readable over the trees.
+- On a phone held sideways, the Start button stays on the screen.
+
+Nothing about the balance has changed.
+
 ## 1.9
 
 - A loading screen when the game opens, with the D² Studios logo over a bar that fills with honey. It never shows between days.

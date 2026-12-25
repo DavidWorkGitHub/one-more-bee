@@ -24,14 +24,7 @@ const ICONS = (() => {
         r = radii[i % radii.length];
       return [Math.cos(a) * r, Math.sin(a) * r];
     });
-  // round shapes that stand up, from [height, radius] pairs
-  const lathe = (m, rows, seg, col) =>
-    m.tube(
-      rows.map(([y]) => [0, y, 0]),
-      rows.map(([, r]) => r),
-      seg,
-      col,
-    );
+  const lathe = (m, rows, seg, col) => m.lathe(rows, seg, col);
 
   // ==== Props ====
   function jar(m) {
@@ -641,7 +634,7 @@ const ICONS = (() => {
   const FIRST = 'hive face_honey face_war face_nurse bee sting wing jarI flower queen'.split(' ');
 
   // Draws one icon. Creatures inside an icon get their own view, so they always look their best
-  function paint(name, size = 192) {
+  function paint(name, size = 168) {
     const [model, view, extras = []] = list[name],
       canvas = lowpoly.bake(size, model(), view),
       g = canvas.getContext('2d');

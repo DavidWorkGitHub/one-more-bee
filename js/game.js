@@ -123,7 +123,7 @@ function flower() {
     (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) ||
       // keep clear of the Dash button in the corner
       (x > WW - 140 / Z && y > WH - 145 / Z) ||
-      (pond && Math.hypot(pond.x - x, (pond.y - y) * 1.25) < pond.r))
+      blocked(x, y))
   );
   const r = Math.random(),
     k = r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 && !G.boss ? 'bell' : 'std',

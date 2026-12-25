@@ -150,6 +150,7 @@ function draft() {
 
 // ==== Hive (home) ====
 let sel = 'start';
+const logo = letters.title();
 function home() {
   const fresh = mode !== 'home' || !back || $('ov').hidden;
   mode = 'home';
@@ -161,7 +162,7 @@ function home() {
     l = mu(sel),
     c = m[3] * (l + 1),
     mx = l >= m[4];
-  panel(`<div class="hero"><h1>One More Bee</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
+  panel(`<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
  ${greeting()}
  <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_ch">Challenges</button><button id="b_set">Settings</button></div></div>
