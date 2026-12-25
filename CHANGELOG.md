@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3
+
+**The bug book**
+
+- A page for every creature you have met, on the main menu. Each one has its 3D model to turn around, a few words about it, how to beat it and how many times you have.
+- Creatures you haven't met are only a shadow. When you meet a new one, the note at the end of the day tells you.
+- A new achievement, Bug collector, for filling every page.
+
 ## 2.2
 
 **Controller support**

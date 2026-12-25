@@ -42,7 +42,12 @@ const viewer = (() => {
       drawn = now;
       stale = false;
       const flap = moving ? 0.55 + 0.45 * Math.sin(now / 55) : 0.55;
-      lowpoly.draw(canvas, model(flap), { pitch: 0.18, outline: canvas.width / 130, ...view, yaw });
+      lowpoly.draw(canvas, model(flap, moving ? now : 0), {
+        pitch: 0.18,
+        outline: canvas.width / 130,
+        ...view,
+        yaw,
+      });
       view.after?.(canvas.getContext('2d'), moving ? now : 700);
     };
     requestAnimationFrame(frame);

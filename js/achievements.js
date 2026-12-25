@@ -17,6 +17,7 @@ const ACH = {
   dare: ['shield', 'Daredevil', 'Win a challenge run with 3 or more rules'],
   daily: ['sun', 'Daily visitor', 'Finish a daily challenge'],
   far: ['speed', 'Off the map', 'Clear day 15 by flying on after a win'],
+  book: ['target', 'Bug collector', 'Fill every page of the bug book'],
   winter: ['wing', 'Winter bees', 'Win a run in Winter 1 or later'],
 };
 const toasts = [];

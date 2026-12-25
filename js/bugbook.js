@@ -1,0 +1,148 @@
+// The bug book: a page for every creature the player has met, with its model to turn around.
+// M.bugs holds how many of each kind have been beaten. Being listed at all means it has been met.
+
+const BUGS = {
+  bee: {
+    name: 'Your bees',
+    where: 'At home in the hive',
+    about: 'Small, round and very brave. They run on pollen and stubbornness.',
+    tip: 'A bigger swarm gathers faster and hits harder, so look after every single one.',
+    col: '#ffcf57',
+    model: (flap) => MODELS.bee(flap, OUTFITS.look()),
+    view: { zoom: 0.262, up: 0.3 },
+  },
+  wasp: {
+    name: 'Wasp',
+    where: 'From day 1',
+    about: 'Thinks the meadow belongs to it. Has never planted a single flower.',
+    tip: 'Dash straight through it. After a bite it needs a moment to get ready again, so hit back quickly.',
+    col: '#ff9d5c',
+    model: (flap) => MODELS.wasp(flap),
+    view: { zoom: 0.265, up: 0.26 },
+  },
+  beetle: {
+    name: 'Beetle',
+    where: 'From day 3',
+    about: 'Built like a tank, and about as good at turning round.',
+    tip: 'The first dash only cracks its shell. Then dash again. Each bite costs you two bees.',
+    col: '#6fd0bd',
+    model: (_, now) => MODELS.beetle(Math.floor(now / 2600) % 2 === 1, Math.sin(now / 150)),
+    view: { zoom: 0.27, up: 0.1 },
+  },
+  fly: {
+    name: 'Dragonfly',
+    where: 'From day 6',
+    about: 'Fast, pretty and terrible at parking.',
+    tip: 'It hovers, then darts in a straight line. Step out of the purple stripe and sting it while it stops.',
+    col: '#d9a2f5',
+    model: (flap) => MODELS.dragonfly(flap),
+    view: { zoom: 0.232, up: 0.02 },
+  },
+  hornet: {
+    name: 'Giant hornet',
+    where: 'Day 5 boss',
+    about: 'Ate a whole picnic once. Then the basket. Then the blanket.',
+    tip: 'A red stripe shows where it will charge. Slip out of the way, then dash into its side as it slows down.',
+    col: '#ff8a6a',
+    boss: true,
+    model: (flap) => MODELS.hornet(flap),
+    view: { zoom: 0.23, up: 0.34 },
+  },
+  weaver: {
+    name: 'The Weaver',
+    where: 'Day 5 boss',
+    about: 'Knits webs, pours the tea and eats the guests. In that order.',
+    tip: 'Webs slow you down, but a dash cuts through them. When a circle appears, that is where she will land.',
+    col: '#b99ae0',
+    boss: true,
+    model: (_, now) => MODELS.weaver(now / 420),
+    view: { zoom: 0.205, up: 0.05 },
+  },
+  queen: {
+    name: 'Vespera',
+    where: 'Day 10 boss',
+    about: 'Queen of the hornets. Wears the crown to bed, in case anyone asks.',
+    tip: 'At half health she loses her temper and fires rings of stingers. Dash through them to knock them away.',
+    col: '#f58ab8',
+    boss: true,
+    model: (flap) => MODELS.vespera(flap),
+    view: { zoom: 0.21, up: 0.34 },
+  },
+};
+const met = (k) => k === 'bee' || k in (M.bugs ?? {});
+// Called when an enemy arrives, and again when it is beaten
+function meet(k, beaten = 0) {
+  M.bugs ??= {};
+  if (!(k in M.bugs)) {
+    M.bugs[k] = 0;
+    if (G) (G.news ??= []).push(BUGS[k].name);
+  }
+  M.bugs[k] += beaten;
+  if (Object.keys(BUGS).every(met)) earn('book');
+}
+// Saves from before the book existed: fill in what the player must have seen already
+function checkBugs() {
+  const old = M.bugs || {};
+  M.bugs = {};
+  for (const k in BUGS)
+    if (k !== 'bee' && Number.isFinite(old[k])) M.bugs[k] = Math.max(0, Math.floor(old[k]));
+  if (M.runs > 0) M.bugs.wasp ??= 0;
+  if (M.best >= 3) M.bugs.beetle ??= 0;
+  if (M.best >= 6) M.bugs.fly ??= 0;
+  if (M.ach?.crown) M.bugs.queen ??= 0;
+}
+// "New in the bug book" for the note at the end of a day
+const bugNews = () => (G?.news?.length ? ` New in the bug book: ${G.news.join(' and ')}.` : '');
+
+const mugs = {};
+function mug(k) {
+  const known = met(k),
+    id = k + known + (k === 'bee' ? dressedAs : '');
+  return (mugs[id] ??= (() => {
+    const { model, view } = BUGS[k],
+      c = lowpoly.bake(170, model(0.6, 0), { yaw: 0.85, pitch: 0.18, ...view });
+    if (!known) {
+      // only an outline until they have met
+      const q = c.getContext('2d');
+      q.globalCompositeOperation = 'source-in';
+      q.fillStyle = '#0a2b26';
+      q.fillRect(0, 0, 170, 170);
+    }
+    return c.toDataURL();
+  })());
+}
+function bugBook() {
+  const all = Object.keys(BUGS);
+  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div><div class="book">${all
+    .map((k) => {
+      const b = BUGS[k];
+      return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
+    })
+    .join('')}</div></section>`;
+}
+function bugBookOn() {
+  for (const k in BUGS) if (met(k)) $('g_' + k).onclick = () => openBug(k);
+}
+function openBug(k) {
+  mode = 'form';
+  const b = BUGS[k],
+    known = Object.keys(BUGS).filter(met),
+    at = known.indexOf(k),
+    n = M.bugs?.[k] || 0;
+  panel(
+    `<div class="page"><div class="fitting"><canvas id="bugv" width="440" height="440" style="--f:${b.col}" role="img" aria-label="${b.name}, turning around"></canvas></div>
+ <div class="facts"><h2>${b.name}</h2><p>${b.where}.${k === 'bee' ? '' : n ? ` Beaten ${n === 1 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : ' Not beaten yet.'}</p><p class="quip">${b.about}</p>
+ <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + (k === 'weaver' || k === 'queen' ? 'her' : 'it')}</h3><p>${b.tip}</p>
+ <div class="row">${known.length > 1 ? '<button id="b_prev" aria-label="Previous creature">Previous</button><button id="b_next" aria-label="Next creature">Next</button>' : ''}<button class="go" id="b_shut">Close the book</button></div></div></div>`,
+    1,
+  );
+  viewer.show($('bugv'), (flap, now) => b.model(flap, now), b.view);
+  const turn = (d) => () => openBug(known[(at + d + known.length) % known.length]);
+  if ($('b_prev')) $('b_prev').onclick = turn(-1);
+  if ($('b_next')) $('b_next').onclick = turn(1);
+  $('b_shut').onclick = () => {
+    home();
+    $('g_' + k).scrollIntoView({ block: 'center' });
+    $('g_' + k).focus({ preventScroll: true });
+  };
+}

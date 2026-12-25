@@ -102,6 +102,7 @@ function startDay() {
       web: 0.6,
     };
     taunt(G.boss);
+    meet(G.boss.kind);
   }
   mode = 'day';
   paint();
@@ -424,6 +425,7 @@ function step(dt) {
   for (const w of G.ws) {
     if (w.born > 0) {
       w.born -= dt;
+      if (w.born <= 0) meet(w.k);
       continue;
     }
     w.cd -= dt;
@@ -464,6 +466,7 @@ function step(dt) {
     }
     if (w.hp <= 0) {
       R.kills++;
+      meet(w.k, 1);
       if (u('chain')) G.cd = 0;
       if (u('plague') && w.pz > 0)
         for (const o of G.ws)
@@ -516,6 +519,7 @@ function step(dt) {
     }
     if (b.hp <= 0) {
       R.bosses++;
+      meet(b.kind, 1);
       return endDay(true);
     }
   }
@@ -593,7 +597,7 @@ function endDay(ok, why) {
     R.bees += 5;
     note += ' Five bees joined you after the fight.';
   }
-  note += routeReward();
+  note += routeReward() + bugNews();
   nextDay();
 }
 function nextDay() {

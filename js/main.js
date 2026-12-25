@@ -95,6 +95,7 @@ function load(o) {
   if (!M.queens.length) M.queens = ['honey'];
   if (!M.queens.includes(M.queen)) M.queen = 'honey';
   checkOutfits();
+  checkBugs();
   const r = o.run;
   if (
     r &&

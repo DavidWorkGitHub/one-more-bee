@@ -39,7 +39,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
 - **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
-- **16 achievements** that pay royal jelly
+- **17 achievements** that pay royal jelly
+- **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, colours and dash trails for your bees. Prices are fixed and it's all just for looks
 - **Winter levels** that raise the difficulty after each win
 
@@ -48,6 +49,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
+
+![The bug book, open at the giant hornet](docs/bugbook.png)
 
 ![The Weaver, a giant spider, about to leap](docs/weaver.png)
 
@@ -92,6 +95,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/outfits.js`](js/outfits.js) | Hats, colours and trails, with their prices |
 | [`js/shop.js`](js/shop.js) | Honeycombs on the map, and the shop that takes them |
+| [`js/bugbook.js`](js/bugbook.js) | The bug book and what it says about each creature |
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
 | [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |

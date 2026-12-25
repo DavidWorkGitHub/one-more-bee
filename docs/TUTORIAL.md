@@ -61,4 +61,4 @@ To act as a new player, open a private window.
 - [ ] **Exit part-way:** close on step 4 and reopen. It starts again from step 1. Close on the upgrade screen and reopen. It says Welcome back and carries on.
 - [ ] **Pause:** press Esc during a step. The pop-up hides, and returns when you resume.
 - [ ] **Screens:** try a phone upright and sideways, and resize a desktop window mid-step.
-- [ ] **Input:** try mouse, touch, and keyboard only (arrows, Space, H, Enter).
+- [ ] **Input:** try mouse, touch, a controller, and keyboard only (arrows, Space, H, Enter).
