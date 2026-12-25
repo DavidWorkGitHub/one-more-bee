@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9
+
+- A loading screen when the game opens, with the D² Studios logo over a bar that fills with honey. It never shows between days.
+- The bar shows real progress: it fills as the flowers, creatures and icons are drawn.
+- If part of the game doesn't arrive, the screen says so instead of staying blank.
+- The page no longer freezes for a moment while it opens.
+
 ## 1.8
 
 **New look**

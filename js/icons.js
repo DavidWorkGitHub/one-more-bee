@@ -1,4 +1,4 @@
-// Every icon and portrait, as low-poly models. They are drawn once, in the background, just after the page opens.
+// Every icon and portrait, as low-poly models. They are drawn once, while the game loads.
 // Each one fills an SVG symbol with the same name, so anywhere can show it with ic('name').
 
 const ICONS = (() => {
@@ -661,11 +661,11 @@ const ICONS = (() => {
     defs.innerHTML = names.map((n) => `<symbol id="${n}" viewBox="0 0 60 60"></symbol>`).join('');
     document.body.append(defs);
     for (const n of names)
-      lowpoly.later(() => {
+      loading.add(() => {
         document.getElementById(n).innerHTML =
           `<image href="${paint(n).toDataURL()}" width="60" height="60"/>`;
       });
-    lowpoly.later(() => (ICONS.ready = true));
+    loading.add(() => (ICONS.ready = true));
   }
   return { names: Object.keys(list), paint, install, ready: false };
 })();

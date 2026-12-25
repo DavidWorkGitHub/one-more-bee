@@ -237,16 +237,5 @@ const lowpoly = (() => {
     draw(canvas, tris, { outline: size / 72, ...view });
     return canvas;
   }
-  // Work that can wait: done in short bursts, so the title screen appears at once and never stutters
-  const jobs = [];
-  function run() {
-    const stop = performance.now() + 8;
-    while (jobs.length && performance.now() < stop) jobs.shift()();
-    if (jobs.length) setTimeout(run);
-  }
-  function later(job) {
-    jobs.push(job);
-    if (jobs.length === 1) setTimeout(run);
-  }
-  return { builder, bake, later };
+  return { builder, bake };
 })();

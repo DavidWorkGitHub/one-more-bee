@@ -83,6 +83,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Boss attacks |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
+| [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the studio logo |
+| [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
@@ -109,4 +111,4 @@ When you release a change, update `VERSION` in `js/config.js` and the `?v=` numb
 
 ## Credits
 
-A game by [David](https://github.com/DavidWorkGitHub). Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
+A game by [David](https://github.com/DavidWorkGitHub), D² Studios. Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).

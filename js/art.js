@@ -125,21 +125,30 @@ function blossom(c, k) {
 }
 const FS = {};
 for (const k in KIND)
-  FS[k] = mk(200, (x) => {
-    x.translate(100, 100);
-    x.scale(1.15, 1.15);
-    blossom(x, k);
+  loading.add(() => {
+    FS[k] = mk(200, (x) => {
+      x.translate(100, 100);
+      x.scale(1.15, 1.15);
+      blossom(x, k);
+    });
   });
 // Creatures are low-poly models from models.js, drawn once per wing beat and then copied
 const frames = (size, view, list) =>
   list.map((tris) => lowpoly.bake(size, tris, { yaw: 0.85, pitch: 0.22, up: 0.05, ...view }));
 const flaps = (model) => [0.1, 0.55, 1].map((a) => model(a));
-const beeS = frames(120, { yaw: 0.5, zoom: 0.3, up: 0.1, bright: 1.18, outline: 1.2 }, flaps(MODELS.swarm));
-// Enemies are drawn in the background after the page opens, or straight away if one turns up first
-const lazy = (make) => {
+const beeS = [];
+loading.add(() => {
+  beeS.push(
+    ...frames(120, { yaw: 0.5, zoom: 0.3, up: 0.1, bright: 1.18, outline: 1.2 }, flaps(MODELS.swarm)),
+  );
+  loading.bees(beeS);
+});
+// Enemies are drawn while the game loads. Bosses can wait until after, since the first one is on day 5.
+// Asking for one that is not ready yet draws it on the spot
+const lazy = (make, queue = loading.add) => {
   let made;
   const get = () => (made ??= make());
-  lowpoly.later(get);
+  queue(get);
   return get;
 };
 const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp))),
@@ -148,9 +157,12 @@ const waspS = lazy(() => frames(208, { zoom: 0.27, up: 0.38 }, flaps(MODELS.wasp
   [beetleS, crackedS] = [false, true].map((cracked) =>
     lazy(() => frames(208, { zoom: 0.3, up: 0.02 }, [MODELS.beetle(cracked, -1), MODELS.beetle(cracked, 1)])),
   ),
-  hornetS = lazy(() => frames(380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet))),
-  weaverS = lazy(() => frames(400, { zoom: 0.226, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)])),
-  queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)));
+  hornetS = lazy(() => frames(380, { zoom: 0.248, up: 0.42 }, flaps(MODELS.hornet)), loading.after),
+  weaverS = lazy(
+    () => frames(400, { zoom: 0.226, over: 0.2 }, [MODELS.weaver(0), MODELS.weaver(1)]),
+    loading.after,
+  ),
+  queenS = lazy(() => frames(400, { zoom: 0.238, up: 0.42 }, flaps(MODELS.vespera)), loading.after);
 const wet = (x, y) => pond && Math.hypot(pond.x - x, (pond.y - y) * 1.25) < pond.r + 16;
 const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function mush(c, x, y, s, A, B) {

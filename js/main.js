@@ -117,4 +117,4 @@ function start() {
   ro.observe($('stage'));
   requestAnimationFrame(loop);
 }
-start();
+loading.finish(start);

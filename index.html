@@ -16,10 +16,48 @@
     <meta property="og:image" content="https://davidworkgithub.github.io/one-more-bee/docs/title.png" />
     <link rel="icon" href="assets/icon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/touch-icon.png" />
-    <link rel="stylesheet" href="css/style.css?v=1.8" />
-    <link rel="stylesheet" href="css/tutorial.css?v=1.8" />
+    <link rel="stylesheet" href="css/style.css?v=1.9" />
+    <link rel="stylesheet" href="css/tutorial.css?v=1.9" />
+    <link rel="stylesheet" href="css/loading.css?v=1.9" />
   </head>
   <body>
+    <div id="loading">
+      <div id="studio"></div>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-label="Loading One More Bee"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <svg viewBox="0 0 340 60" aria-hidden="true">
+          <path d="M14 0H326L340 14V46L326 60H14L0 46V14Z" fill="#23120a" />
+          <clipPath id="lc"><path d="M17 7H323L333 17V43L323 53H17L7 43V17Z" /></clipPath>
+          <g clip-path="url(#lc)">
+            <path d="M0 0H340V60H0Z" fill="#dff3ee" />
+            <path d="M0 40L60 34L130 42L210 35L280 42L340 36V60H0Z" fill="#b9dcd6" />
+            <g id="honey">
+              <path d="M-20 0H336L346 12L338 24L349 36L336 47L343 60H-20Z" fill="#ffc021" />
+              <path
+                d="M-20 0H336L343 9L300 18L262 11L215 21L170 12L120 20L74 11L30 19L-20 12Z"
+                fill="#ffdf6e"
+              />
+              <path
+                d="M-20 60V44L24 36L70 45L118 35L166 46L212 37L258 46L300 36L338 45L343 60Z"
+                fill="#f09a10"
+              />
+              <path d="M70 45L118 35L122 60H60ZM212 37L258 46L250 60H204Z" fill="#d97f06" />
+              <path d="M120 20L170 12L150 29ZM262 11L300 18L276 28ZM30 19L74 11L56 27Z" fill="#ffd34d" />
+            </g>
+            <path d="M0 7H340V13L250 16L150 12L0 17Z" fill="#fff" opacity=".45" />
+          </g>
+        </svg>
+        <i></i>
+      </div>
+      <p class="big">Waking the bees</p>
+      <noscript>This game needs JavaScript to run.</noscript>
+    </div>
     <div id="stage">
       <canvas
         id="cv"
@@ -70,24 +108,29 @@
     <div id="ov"></div>
     <div id="toast" role="status" hidden></div>
 
-    <script src="js/config.js?v=1.8"></script>
-    <script src="js/state.js?v=1.8"></script>
-    <script src="js/story.js?v=1.8"></script>
-    <script src="js/routes.js?v=1.8"></script>
-    <script src="js/audio.js?v=1.8"></script>
-    <script src="js/bosses.js?v=1.8"></script>
-    <script src="js/game.js?v=1.8"></script>
-    <script src="js/ui.js?v=1.8"></script>
-    <script src="js/achievements.js?v=1.8"></script>
-    <script src="js/challenge.js?v=1.8"></script>
-    <script src="js/feedback.js?v=1.8"></script>
-    <script src="js/lowpoly.js?v=1.8"></script>
-    <script src="js/models.js?v=1.8"></script>
-    <script src="js/icons.js?v=1.8"></script>
-    <script src="js/art.js?v=1.8"></script>
-    <script src="js/render.js?v=1.8"></script>
-    <script src="js/tutorial-steps.js?v=1.8"></script>
-    <script src="js/tutorial.js?v=1.8"></script>
-    <script src="js/main.js?v=1.8"></script>
+    <script src="js/letters.js?v=1.9"></script>
+    <script
+      src="js/loading.js?v=1.9"
+      onerror="document.querySelector('#loading p').textContent = 'The game did not load. Please refresh the page.'"
+    ></script>
+    <script src="js/config.js?v=1.9"></script>
+    <script src="js/state.js?v=1.9"></script>
+    <script src="js/story.js?v=1.9"></script>
+    <script src="js/routes.js?v=1.9"></script>
+    <script src="js/audio.js?v=1.9"></script>
+    <script src="js/bosses.js?v=1.9"></script>
+    <script src="js/game.js?v=1.9"></script>
+    <script src="js/ui.js?v=1.9"></script>
+    <script src="js/achievements.js?v=1.9"></script>
+    <script src="js/challenge.js?v=1.9"></script>
+    <script src="js/feedback.js?v=1.9"></script>
+    <script src="js/lowpoly.js?v=1.9"></script>
+    <script src="js/models.js?v=1.9"></script>
+    <script src="js/art.js?v=1.9"></script>
+    <script src="js/icons.js?v=1.9"></script>
+    <script src="js/render.js?v=1.9"></script>
+    <script src="js/tutorial-steps.js?v=1.9"></script>
+    <script src="js/tutorial.js?v=1.9"></script>
+    <script src="js/main.js?v=1.9"></script>
   </body>
 </html>
