@@ -60,36 +60,50 @@ function cashIn(k) {
 }
 
 // ==== The model ====
-function crateModel(k, open = 0) {
+const shade = (hex, by) =>
+  '#' +
+  SCENERY.rgb(hex)
+    .map((v) =>
+      Math.round(v * by)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('');
+// open lifts the lid. turn and near place the key: near 0 is out of sight, and each turn is a sixth of the way round
+function crateModel(k, open = 0, turn = 0, near = 0) {
   const { col, trim } = CRATES[k],
     m = lowpoly.builder(),
-    dark =
-      '#' +
-      SCENERY.rgb(col)
-        .map((v) =>
-          Math.round(v * 0.72)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join(''),
-    planks = (i) => (i % 2 ? dark : col);
+    dark = shade(col, 0.72);
   for (let i = 0; i < 3; i++)
     m.box([-1, 0.02 + i * 0.3, -0.72], [1, 0.29 + i * 0.3, 0.72], i % 2 ? dark : col);
-  if (open) m.box([-0.92, 0.7, -0.64], [0.92, 0.88, 0.64], '#fff6c4');
+  if (open) m.box([-0.84, 0.7, -0.56], [0.84, 0.91, 0.56], '#fff6c4');
   for (const x of [-1, 1])
     for (const z of [-1, 1])
       m.box([x * 0.92 - 0.13, -0.04, z * 0.66 - 0.12], [x * 0.92 + 0.13, 0.95, z * 0.66 + 0.12], trim);
   m.at({ y: 0.94, z: -0.74, rx: -open * 1.9 }, () => {
-    m.box([-1.06, 0, -0.04], [1.06, 0.16, 1.52], planks(0));
-    m.box([-0.9, 0.14, 0.08], [0.9, 0.34, 1.4], planks(1));
+    m.box([-1.06, 0, -0.04], [1.06, 0.16, 1.52], col);
+    m.box([-0.9, 0.14, 0.08], [0.9, 0.34, 1.4], dark);
     for (const x of [-0.62, 0.62]) m.box([x - 0.12, -0.02, -0.07], [x + 0.12, 0.38, 1.55], trim);
   });
-  // a honeycomb lock
-  if (!open)
-    m.at({ y: 0.88, z: 0.78 }, () => {
+  // a honeycomb lock, and the key that fits it
+  if (open < 0.4)
+    m.at({ y: 0.88, z: 0.78, rz: -turn * 0.35 }, () => {
       const hex = SCENERY.ring(6, 0.33).map(([x, y]) => [y, x]);
       m.gem(hex, '#ffd23a', { h: 0.06, thick: 0.08, flat: 0.7, side: '#c97a10' });
       m.at({ z: 0.14 }, () => m.gem(SCENERY.ring(6, 0.11), '#3a1c06', { h: 0.02, thick: 0.02 }));
+      if (near)
+        m.at({ z: 0.1 + (1 - near) * 1.6, rz: -turn * 0.7 }, () => {
+          m.tube(
+            [
+              [0, 0, 0],
+              [0, 0, 0.62],
+            ],
+            0.075,
+            6,
+            '#ffe07a',
+          );
+          m.at({ z: 0.88, ry: Math.PI / 2, rx: 0 }, () => m.hoop(0.25, 0.25, 0.085, 6, '#ffb81f'));
+        });
     });
   return m.tris;
 }
@@ -99,8 +113,7 @@ const cratePic = (k) =>
   (cratePics[k] ??= lowpoly.bake(150, crateModel(k), { yaw: -0.5, ...crateView }).toDataURL());
 
 // ==== The page in the shop ====
-let picked = 'meadow',
-  spinning = 0; // a number for the opening on screen, so a skipped one can't carry on
+let picked = 'meadow';
 const tierTag = (t) => `<em class="tier" style="--t:${OUTFITS.TIERS[t].col}">${OUTFITS.TIERS[t].name}</em>`;
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 function cratesPage() {
@@ -126,7 +139,7 @@ function cratesPage() {
   const need = !left.length
     ? ''
     : ready(picked)
-      ? `<button class="go" id="b_open">Open it</button>`
+      ? `<button class="go shine" id="b_open">Open it</button>`
       : `${nc ? '' : `<button class="go" id="b_crate" ${M.combs < c.crate ? 'disabled' : ''}>Buy crate, ${c.crate}</button>`}${nk ? '' : `<button class="go" id="b_key" ${M.combs < c.key ? 'disabled' : ''}>Buy key, ${c.key}</button>`}`;
   return `<div class="racks"><div class="rack crates">${list}</div>
  <div class="opened" id="stage2"><div class="cratebox"><canvas id="fit" width="400" height="400" style="--f:${c.col}" role="img" aria-label="${c.name}"></canvas></div>
@@ -148,7 +161,17 @@ function cratesPage() {
 }
 function cratesOn() {
   const c = CRATES[picked];
-  viewer.show($('fit'), () => crateModel(picked), { ...crateView, zoom: 0.31, turn: -0.5 });
+  // a crate that can be opened can hardly wait
+  const eager = ready(picked);
+  viewer.show(
+    $('fit'),
+    (_, now) => {
+      const t = (now / 1000) % 2.6,
+        hop = eager && now && t < 0.75 ? Math.sin((t / 0.75) * Math.PI) : 0;
+      return crateModel(picked, hop && 0.02 + hop * 0.07 * Math.abs(Math.sin(t * 22)));
+    },
+    { ...crateView, zoom: 0.31, turn: -0.5, sway: eager },
+  );
   for (const k in CRATES)
     $('k_' + k).onclick = () => {
       picked = k;
@@ -172,85 +195,81 @@ function cratesOn() {
 }
 
 // ==== Opening ====
-const REEL = { tiles: 48, win: 42, step: 128, ms: 5600 };
+// The cards on the reel are picked with the same chances as the prize, so nothing is made to look nearer than it was
+const REEL = { cards: 54, win: 45 };
 function openCrate() {
   const k = picked;
   if (!ready(k)) return;
   // The prize is chosen and saved before anything moves, so closing the page can't lose or change it
-  const strip = Array.from({ length: REEL.tiles }, () => draw1(k)),
-    prize = strip[REEL.win];
+  const strip = Array.from({ length: REEL.cards }, () => draw1(k)),
+    prize = strip[REEL.win],
+    { name, col, trim, items } = CRATES[k];
   M.crates[k]--;
   M.keys[k]--;
   M.own.push(prize);
   cashIn(k);
   save();
-  const run = ++spinning;
-  if (still.matches) return reveal(k, prize);
-  $('stage2').innerHTML =
-    `<div class="reel" id="reel" aria-hidden="true"><div class="strip" id="strip">${strip
-      .map(itemOf)
-      .map(
-        (x) =>
-          `<div class="tile" style="--t:${OUTFITS.TIERS[x.tier].col}">${x.tier === 'mythic' ? '<b class="huh">?</b>' : `<img src="${thumb(x.slot, x.k)}" alt="" width="76" height="76">`}<span>${x.tier === 'mythic' ? '???' : x.name}</span></div>`,
-      )
-      .join('')}</div><i class="mark"></i></div><div class="row mid"><button id="b_skip">Skip</button></div>`;
-  $('stage2').classList.add('busy');
-  document.querySelector('.crates').inert = true;
-  $('stage2').scrollIntoView({ block: 'center', behavior: 'smooth' });
-  $('b_skip').focus({ preventScroll: true });
-  sfx.unlock();
-  const end = REEL.win * REEL.step + (Math.random() - 0.5) * REEL.step * 0.66, // anywhere on the winning tile
-    begin = performance.now() + 250;
-  let last = -1;
-  const finish = () => {
-    if (run !== spinning || !$('reel')) return;
-    spinning++;
-    reveal(k, prize);
-  };
-  $('b_skip').onclick = $('reel').onclick = finish;
-  (function roll(now) {
-    const reel = $('reel');
-    if (run !== spinning || !reel) return;
-    const t = Math.max(0, Math.min(1, (now - begin) / REEL.ms)),
-      x = end * (1 - Math.pow(1 - t, 4.2)),
-      at = Math.floor((x + REEL.step / 2) / REEL.step);
-    $('strip').style.transform = `translate3d(${reel.clientWidth / 2 - REEL.step / 2 - x}px,0,0)`;
-    if (at !== last) {
-      last = at;
-      sfx.click2(t);
-    }
-    if (t < 1) return requestAnimationFrame(roll);
-    $('strip').children[REEL.win].classList.add('won');
-    setTimeout(finish, 750);
-  })(performance.now());
-}
-function reveal(k, id) {
-  const x = itemOf(id),
-    tier = OUTFITS.TIERS[x.tier],
-    rank = Object.keys(OUTFITS.TIERS).indexOf(x.tier);
-  sfx.prize(x.tier);
-  pad.buzz(0.4 + rank * 0.14, 120 + rank * 90);
-  shop(); // the page underneath, up to date
-  const again = ready(k);
-  $('stage2').classList.add('prize');
-  $('stage2').style.setProperty('--t', tier.col);
-  $('stage2').innerHTML =
-    `${still.matches ? '' : `<div class="shards" aria-hidden="true">${Array.from({ length: 10 + rank * 9 }, (_, i) => `<i style="--a:${(i * 137.5) % 360}deg;--d:${90 + ((i * 53) % 150)}px;--w:${(i % 5) * 40}ms"></i>`).join('')}</div>`}
- <div class="cratebox"><canvas id="fit" width="400" height="400" style="--f:${tier.col}" role="img" aria-label="${x.name}"></canvas></div>
- <div class="facts" role="status">${tierTag(x.tier)}<h2>${x.name}</h2><p>From the ${CRATES[k].name.toLowerCase()}.</p>
- <div class="row"><button class="go" id="b_wear">Wear it</button>${again ? `<button id="b_more">Open another</button>` : ''}<button id="b_done">${again ? 'Done' : 'Back to the crates'}</button></div></div>`;
-  viewer.show($('fit'), (flap) => MODELS.bee(flap, OUTFITS.look({ ...M.wear, [x.slot]: x.k })), {
-    zoom: 0.235,
-    up: 0.42,
-    after: (g, now) => OUTFITS.showTrail(g, now, { ...M.wear, [x.slot]: x.k }),
+  opening.show({
+    label: 'Opening the ' + name.toLowerCase(),
+    box: {
+      model: (open, turn, near) => crateModel(k, open, turn, near),
+      view: crateView,
+      col,
+      trim,
+      verb: 'Turn the key',
+      turns: 3,
+    },
+    reel: { cards: strip.map(itemOf), win: REEL.win, off: (Math.random() - 0.5) * 0.72 },
+    prizes: [
+      {
+        ...wonSkin(prize),
+        html: combMeter(items.length - inside(k).length, items.length),
+        buttons: [
+          wearButton(prize),
+          ...(ready(k) ? [['b_more', 'Open another', openCrate]] : []),
+          ['b_done', ready(k) ? 'Done' : 'Back to the crates', leaveOpening],
+        ],
+      },
+    ],
   });
-  $('b_wear').onclick = () => {
-    wear(x.slot, x.k);
-    sfx.pick();
-    shop();
-    $('b_shut').focus({ preventScroll: true });
+}
+const RANKING = Object.keys(OUTFITS.TIERS);
+// How a prize that can be worn is shown: your bee, already wearing it
+function wonSkin(id) {
+  const x = itemOf(id),
+    set = { ...M.wear, [x.slot]: x.k };
+  return {
+    rank: RANKING.indexOf(x.tier),
+    name: x.name,
+    look: {
+      model: (flap) => MODELS.bee(flap, OUTFITS.look(set)),
+      after: (g, now) => OUTFITS.showTrail(g, now, set),
+    },
   };
-  if (again) $('b_more').onclick = openCrate;
-  $('b_done').onclick = shop;
-  $('b_wear').focus({ preventScroll: true });
+}
+const wearButton = (id) => [
+  'b_wear',
+  'Wear it',
+  (b) => {
+    const { slot, k } = itemOf(id);
+    wear(slot, k);
+    sfx.pick();
+    b.textContent = 'Wearing it';
+    b.disabled = true;
+    b.nextElementSibling?.focus({ preventScroll: true });
+  },
+  1,
+];
+// One cell of comb for each thing in the crate. The newest fills with honey
+function combMeter(have, all) {
+  const cells = Array.from(
+    { length: all },
+    (_, i) => `<i class="cell ${i < have - 1 ? 'full' : i === have - 1 ? 'new' : ''}"></i>`,
+  ).join('');
+  return `<div class="cells" aria-hidden="true">${cells}</div><p>${have === all ? 'That was the last one. You have the whole crate!' : `${have} of ${all} found`}</p>`;
+}
+function leaveOpening() {
+  opening.close();
+  shop();
+  ($('b_open') || $('b_shut'))?.focus({ preventScroll: true });
 }

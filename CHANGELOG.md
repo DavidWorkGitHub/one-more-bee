@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.5
+
+**Opening a crate**
+
+- Crates now open full screen. The crate lands with a thud, you turn the key three times while light leaks out, and the lid bursts open.
+- The reel speeds past, then slows to a crawl with a heartbeat under the last few. The marker flicks as each prize goes by.
+- The prize climbs through the rarities with a chord for each, then your bee spins in wearing it. The rarer it is, the bigger the celebration. Legendary and mythic prizes get fireworks.
+- A row of honeycomb cells shows how much of the crate you have, and the newest one fills with honey.
+- All new sounds, and phones and controllers shake along. The Screen shake setting turns the shaking off.
+- You can skip at any point. With reduced motion switched on, it goes straight to the prize.
+
+**Christmas**
+
+- From 1 December to 6 January the title screen has snow, a tree, lights on the hive and Jingle Bells.
+- There is one free present a year: honeycombs, a crate with its key, and three skins that only come in presents. They are yours to keep all year.
+
+**Smoother**
+
+- Everything drawn in 3D is about 40% faster, which helps the shop, the bug book and loading.
+- 3D views use a smaller picture on slow devices.
+
 ## 2.4
 
 **Crates and secret skins**

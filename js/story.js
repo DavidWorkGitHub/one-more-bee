@@ -96,7 +96,15 @@ function eveningLine() {
 }
 const speech = (queen, line) =>
   `<div class="said">${ic('face_' + queen)}<p><b>${CAST[queen].name}</b>${line}</p></div>`;
-const greeting = () => (M.runs ? speech(M.queen, oneOf(CAST[M.queen].hi, M.runs)) : `<p>${PREMISE}</p>`);
+const PRESENT = {
+  honey: "Happy Christmas, little ones! There's a present under the tree for you.",
+  war: 'There is a present under the tree. For you. Open it before I change my mind.',
+  nurse: "I wrapped your present twice. The first time, the corners weren't straight.",
+};
+const greeting = () =>
+  M.runs
+    ? speech(M.queen, giftWaiting() ? PRESENT[M.queen] : oneOf(CAST[M.queen].hi, M.runs))
+    : `<p>${PREMISE}</p>`;
 function taunt(b) {
   // pa entries fade out over their life, so a longer one stays readable
   G.pa.push({ x: b.x, y: b.y + 96, t: oneOf(TAUNTS[b.kind], M.runs), c: '#ffd0bd', l: 2.6 });

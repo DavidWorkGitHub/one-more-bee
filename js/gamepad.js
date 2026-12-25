@@ -98,7 +98,7 @@ const pad = (() => {
     if (tut) list.push(...tut.querySelectorAll('button:not([hidden])'));
     if (!tutorial.frozen())
       list.push(...$('ov').querySelectorAll('button:not(:disabled), input:not(:disabled), textarea'));
-    return list.filter((el) => el.getClientRects().length);
+    return list.filter((el) => el.getClientRects().length && !el.closest('[inert]'));
   }
   function focus(el) {
     el.focus({ preventScroll: true, focusVisible: true });
@@ -132,12 +132,12 @@ const pad = (() => {
   }
   const first = (list) =>
     (tutorial.frozen() && list[0]) ||
-    ['.card', '.go', '.ware.on', '.route', 'button']
+    ['#b_turn', '.card', '.go', '.ware.on', '.route', 'button']
       .map((q) => list.find((el) => el.matches(q)))
       .find(Boolean);
   const back = () =>
     ({ pause: 'b_p', over: 'b_hive' })[mode] ||
-    's_ok b_skip b_done b_shut fb_back'.split(' ').find((id) => $(id));
+    's_ok b_skip b_done b_shut fb_back'.split(' ').find((id) => $(id)?.getClientRects().length);
   function menu(x, y, scroll, hit, now, dt) {
     const list = choices(),
       at = list.includes(document.activeElement) ? document.activeElement : null;

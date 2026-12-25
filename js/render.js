@@ -78,6 +78,7 @@ function draw(now) {
         y = spot.y + Math.sin(a * 1.3 + i) * s * r * 0.5;
       spr(beeS[Math.floor(now / 40 + i) % 3], x, y, 38 + (i % 4) * 8, Math.sin(a) > 0);
     }
+    if (CHRISTMAS) festive.draw(g, t);
     return;
   }
   g.setTransform(k, 0, 0, k, 0, 0);

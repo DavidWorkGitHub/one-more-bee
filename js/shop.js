@@ -214,7 +214,7 @@ function openShop() {
   shop();
 }
 function shop() {
-  spinning++;
+  if (opening.on) opening.close();
   const n = readyCount();
   panel(
     `<div class="row sp"><h2>Shop</h2><div class="tabs" role="tablist">${[
@@ -247,7 +247,7 @@ function shop() {
 }
 
 // ==== Outfits ====
-const RANK = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+const RANK = ['common', 'rare', 'epic', 'legendary', 'mythic', 'festive'];
 // Everything on one rack: what is for sale, then anything won from crates and challenges
 const onRack = (s) =>
   Object.entries(OUTFITS.SHOP[s].items)
@@ -256,7 +256,9 @@ const onRack = (s) =>
 function wares(s) {
   const { SHOP, TIERS } = OUTFITS,
     list = onRack(s),
-    more = Object.keys(SHOP[s].items).length - list.length;
+    more = Object.entries(SHOP[s].items).filter(
+      ([k, [, price, , from]]) => price === null && from !== 'christmas' && !owns(s, k),
+    ).length;
   return `<div class="rack">${list
     .map(([i, [name, price, tier]]) => {
       const worn = OUTFITS.wearing(s) === i,

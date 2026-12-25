@@ -21,6 +21,7 @@ let M = {
     crates: { meadow: 1 }, // one crate and one key to start with
     keys: { meadow: 1 },
     tally: {}, // counts for the challenge skins
+    gift: 0, // the year of the last Christmas present opened
     run: null,
   },
   R = null,

@@ -1,11 +1,20 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.4',
+  VERSION = '2.5',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
   DAYS = 10;
+// The year of the Christmas that is on now, or 0. It lasts from 1 December to 6 January
+const CHRISTMAS = (() => {
+  const d = new Date();
+  return d.getMonth() === 11
+    ? d.getFullYear()
+    : d.getMonth() === 0 && d.getDate() < 7
+      ? d.getFullYear() - 1
+      : 0;
+})();
 const ic = (i) => `<svg aria-hidden="true"><use href="#${i}"/></svg>`,
   fmt = (n) =>
     n < 1e4

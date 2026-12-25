@@ -388,8 +388,11 @@ function field(c) {
 
 // ==== Title scene ====
 let spot = { x: 600, y: 300 };
+// Snow lies on everything at Christmas, apart from what has its own snowy version
+const titled = (name) => (CHRISTMAS && !/^(cloud|tuft|gift|xmas)/.test(name) ? 'snow:' + name : name);
 function scene(c) {
   const n = mode === 'draft' || mode === 'over',
+    snowy = CHRISTMAS > 0,
     { put, mesh, mix, rgb, ring, tri } = SCENERY,
     // the menu starts at floor (see .hero in style.css), and the whole hive has to stand above it
     floor = Math.max(H * 0.58, 400),
@@ -398,8 +401,12 @@ function scene(c) {
       const v = Math.max(0, Math.min(0.999, t)) * (cols.length - 1);
       return mix(rgb(cols[v | 0]), rgb(cols[(v | 0) + 1]), v % 1);
     },
-    side = (name, x, y, unit, opt) => put(c, name, x, y, unit, { view: 'side', night: n, ...opt });
-  const sky = n ? ['#2a2468', '#6a3a8c', '#d86a8a', '#ffab72'] : ['#3fb4cc', '#7fd6d2', '#c9efd0', '#fff0b4'],
+    side = (name, x, y, unit, opt) => put(c, titled(name), x, y, unit, { view: 'side', night: n, ...opt });
+  const sky = n
+      ? ['#2a2468', '#6a3a8c', '#d86a8a', '#ffab72']
+      : snowy
+        ? ['#4f9fcb', '#93cbe2', '#d6ebf2', '#ffe6cf']
+        : ['#3fb4cc', '#7fd6d2', '#c9efd0', '#fff0b4'],
     cell = Math.max(46, Math.min(W / 12, 96));
   mesh(c, -10, -10, W + 20, gy * 1.2 + 10, cell, (x, y) => ramp(sky, y / (gy * 1.05)), 0.028, 3);
   // the sun: three cut discs in front of a glow
@@ -464,9 +471,21 @@ function scene(c) {
     c.restore();
     return line;
   };
-  const N = (day, dusk) => (n ? dusk : day);
-  hill(gy * 0.8, gy * 0.11, 3.7, N(['#b6e6cf', '#8fd2b4'], ['#a8588e', '#7d4488']), 9);
-  let f = hill(gy * 0.92, gy * 0.05, 0.6, N(['#8fd6a0', '#66bd84'], ['#7a4a90', '#4f3874']), 11);
+  const N = (day, dusk, snow, late) => (n ? (snowy && late) || dusk : (snowy && snow) || day);
+  hill(
+    gy * 0.8,
+    gy * 0.11,
+    3.7,
+    N(['#b6e6cf', '#8fd2b4'], ['#a8588e', '#7d4488'], ['#d3e8f3', '#a9cde2']),
+    9,
+  );
+  let f = hill(
+    gy * 0.92,
+    gy * 0.05,
+    0.6,
+    N(['#8fd6a0', '#66bd84'], ['#7a4a90', '#4f3874'], ['#e2f0f8', '#b4d3e6']),
+    11,
+  );
   // two even rows of pines
   const P = Math.round(W / (gy * 0.105));
   for (const [row, u] of [
@@ -484,7 +503,13 @@ function scene(c) {
       );
     }
   // the grove, tallest at the edges so it frames the title and the hive
-  f = hill(gy * 1.0, gy * 0.03, 2.5, N(['#9bdc62', '#5cb04c'], ['#565290', '#2f3d6c']), 12);
+  f = hill(
+    gy * 1.0,
+    gy * 0.03,
+    2.5,
+    N(['#9bdc62', '#5cb04c'], ['#565290', '#2f3d6c'], ['#f1f8fc', '#c3dcec'], ['#8a86bc', '#5a5c96']),
+    12,
+  );
   const big = Math.min(1.12, 0.66 + W / 1700);
   for (const [a, h, name] of [
     [0.33, 0.115, 'tree.green'],
@@ -511,7 +536,12 @@ function scene(c) {
     gy * 1.1,
     gy * 0.018,
     0.2,
-    N(['#8ed651', '#57b044', '#33843c', '#23683a'], ['#3f6a78', '#285060', '#1b3d50', '#142f44']),
+    N(
+      ['#8ed651', '#57b044', '#33843c', '#23683a'],
+      ['#3f6a78', '#285060', '#1b3d50', '#142f44'],
+      ['#ffffff', '#e9f4fa', '#c4ddec', '#a3c6de'],
+      ['#8f93c4', '#6c74ac', '#4d5890', '#3a4478'],
+    ),
     14,
     0.075,
   );
@@ -522,7 +552,9 @@ function scene(c) {
     hx = W * (W < 560 ? 0.76 : 0.78),
     base = floor - 14 - s * 0.5; // the legs reach half of s below the bench
   spot = { x: hx, y: base - s * 0.5 };
-  const ks = ['cosmos', 'daisy', 'poppy', 'aster', 'sunflower', 'mallow'],
+  const ks = snowy
+      ? ['poppy', 'daisy', 'poppy', 'mallow', 'poppy', 'daisy']
+      : ['cosmos', 'daisy', 'poppy', 'aster', 'sunflower', 'mallow'],
     bed = [],
     B = Math.max(4, Math.round(W / 170));
   for (let i = 0; i < B; i++)
@@ -538,11 +570,38 @@ function scene(c) {
         Math.min(92, W * 0.16) * z,
       ]),
     );
+  // the Christmas tree stands between the title and the hive
+  const treeX = W * (W < 700 ? 0.44 : 0.585),
+    treeY = gy * (W < 700 ? 1.2 : 1.26),
+    treeU = gy * (W < 700 ? 0.17 : 0.25);
   // leave a gap in the flowers, so the door and both legs of the bench can be seen
-  const clear = bed.filter(([X, , , d]) => Math.abs(X - hx) > s * 0.72 + d * 0.4);
+  const clear = bed.filter(
+    ([X, , , d]) =>
+      Math.abs(X - hx) > s * 0.72 + d * 0.4 && !(snowy && Math.abs(X - treeX) < treeU * 1.05 + d * 0.3),
+  );
+  if (snowy) {
+    festive.start();
+    const hidden = (x) =>
+      Math.abs(x - hx) < s * 0.82 ||
+      Math.abs(x - treeX) < treeU * 0.95 ||
+      clear.some(([X, , , d]) => Math.abs(x - X) < d * 0.5);
+    for (let i = 0; i < F; i++)
+      festive.wire(
+        c,
+        (i / F) * W,
+        gy * 1.035,
+        ((i + 1) / F) * W,
+        gy * 1.035,
+        gy * 0.045,
+        6,
+        Math.max(6, gy * 0.026),
+        hidden,
+      );
+  }
   let y = gy * 1.17,
     r = 0,
-    stood = false;
+    stood = false,
+    decked = false;
   while (y < H + 40) {
     const z = 0.6 + (y / gy - 1.13) * 1.25,
       step = 78 * z;
@@ -550,10 +609,36 @@ function scene(c) {
       stood = true;
       SCENERY.blob(c, hx + s * 0.05, base + s * 0.4, s * 0.92, s * 0.13, 'rgba(0,35,20,.32)');
       side('hive', hx, base, s, { shadow: 0 });
+      if (snowy)
+        for (const [up, half] of [
+          [0.34, 0.545],
+          [0.66, 0.47],
+          [0.93, 0.31],
+        ])
+          festive.wire(
+            c,
+            hx - s * half,
+            base - s * up,
+            hx + s * half,
+            base - s * up,
+            s * 0.09,
+            Math.round(half * 15),
+            s * 0.036,
+          );
       if (n) c.drawImage(glow, hx - s * 0.42, base - s * 0.48, s * 0.84, s * 0.84);
     }
+    if (snowy && !decked && y > treeY) {
+      decked = true;
+      side('xmas', treeX, treeY, treeU, { shadow: 0.95 });
+      for (const [name, dx, dy, u] of [
+        ['gift.blue', 0.72, 0.02, 0.3],
+        ['gift.red', -0.62, 0.12, 0.36],
+        ['gift.green', 0.3, 0.26, 0.26],
+      ])
+        side(name, treeX + dx * treeU, treeY + dy * treeU, u * treeU, { shadow: 1 });
+    }
     for (let x = (r % 2) * step * 0.5; x < W + step; x += step)
-      side('tuft.1', x, y, 23 * z, { shadow: 1.05 });
+      side(snowy ? 'tuft.snow' : 'tuft.1', x, y, 23 * z, { shadow: 1.05 });
     for (const [X, Y, k, d] of clear)
       if (Y + d * 0.62 >= y - 12 * z && Y + d * 0.62 < y + 14 * z) {
         const stem = rgb(n ? '#24594e' : '#2f8a3c');
@@ -587,14 +672,14 @@ function scene(c) {
 // The title's scenery is drawn while the game loads. The maps and the evening version follow once it is open,
 // in the order they are likely to be needed
 const TITLE =
-  'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink bush.green bush.lime tuft.1'.split(
-    ' ',
-  );
-for (const name of TITLE) loading.add(() => SCENERY.get(name, 'side'));
+  'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink bush.green bush.lime tuft.1'
+    .replace('tuft.1', CHRISTMAS ? 'tuft.snow xmas gift.red gift.blue gift.green' : 'tuft.1')
+    .split(' ');
+for (const name of TITLE) loading.add(() => SCENERY.get(titled(name), 'side'));
 for (const k in LOOK) {
   for (const name of [...LOOK[k].trees, LOOK[k].bush, LOOK[k].rock, 'tuft.' + k, ...LOOK[k].own])
     loading.after(() => SCENERY.get(name));
-  if (k === '1') for (const name of TITLE) loading.after(() => SCENERY.get(name, 'side', true));
+  if (k === '1') for (const name of TITLE) loading.after(() => SCENERY.get(titled(name), 'side', true));
 }
 
 // The faceted dark green behind the menus, as one tile that repeats

@@ -42,9 +42,10 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **17 achievements** that pay royal jelly
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
-- **5 crates with 85 skins inside,** from common to mythic. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
+- **5 crates with 85 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
 - **10 challenge skins,** and 7 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
+- **Christmas,** every December: snow, lights, sleigh bells and one free present
 
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
@@ -55,6 +56,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![The reel of prizes spinning past the marker](docs/crate.png) | ![A bee wearing its new prize](docs/prize.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
+
+![The title screen at Christmas, with snow, lights and a present](docs/christmas.png)
 
 ![The bug book, open at the giant hornet](docs/bugbook.png)
 
@@ -102,8 +105,10 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/outfits.js`](js/outfits.js) | Hats, glasses, wings, colours and trails, with their prices and rarities |
 | [`js/crate-items.js`](js/crate-items.js) | The five crates, and every skin that comes from a crate or a challenge |
 | [`js/crates.js`](js/crates.js) | Finding and opening crates, and the chances |
+| [`js/opening.js`](js/opening.js) | The full-screen opening for crates and presents |
 | [`js/quests.js`](js/quests.js) | The challenge skins and their riddles |
 | [`js/shop.js`](js/shop.js) | Honeycombs on the map, and the shop that takes them |
+| [`js/festive.js`](js/festive.js) | Christmas: the lights, the present and the skins inside |
 | [`js/bugbook.js`](js/bugbook.js) | The bug book and what it says about each creature |
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |

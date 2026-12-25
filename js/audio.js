@@ -44,7 +44,11 @@ function levels() {
   if (!bus) return;
   const t = ac.currentTime;
   bus.fx.gain.setTargetAtTime(M.mute ? 0 : 0.9 * M.vs, t, 0.05);
-  bus.mus.gain.setTargetAtTime(M.music === false ? 0 : (mode === 'pause' ? 0.3 : 0.62) * M.vm, t, 0.15);
+  bus.mus.gain.setTargetAtTime(
+    M.music === false ? 0 : (opening.on ? 0.13 : mode === 'pause' ? 0.3 : 0.62) * M.vm,
+    t,
+    0.15,
+  );
 }
 // one voice: a list of [wave, frequency multiple, level] shaped by attack and decay
 function voice(to, t, f, d, v, parts, { a = 0.004, lp = 0, slide = 0, vib = 0 } = {}) {
@@ -191,6 +195,7 @@ const DRUM = {
     hiss(o, t, 0.11, 0.12, 'bandpass', 1900, 1500, 0.7);
     voice(o, t, 210, 0.07, 0.1, [['triangle', 1, 1]], { slide: 140 });
   },
+  j: (o, t) => hiss(o, t, 0.07, 0.045, 'bandpass', 8200, 7600, 5), // sleigh bells
   h: (o, t) => hiss(o, t, 0.035, 0.05, 'highpass', 7500),
   w: (o, t) => voice(o, t, 880, 0.05, 0.1, [['sine', 1, 1]], { slide: 700 }),
   t: (o, t) =>
@@ -223,7 +228,26 @@ const T_LOW =
 const T_BOSS =
     '0 . 0 7 . 6 4 .|0 . 0 4 . 3 2 .|5 . 5 9 . 7 5 .|6 . 8 . 6 . 4 .|0 . 0 7 . 8 9 .|7 . 4 . 2 . 0 .|3 . 5 7 . 5 3 .|4 6 8 6 4 . . .',
   C_BOSS = [0, 0, 5, 6, 0, 0, 3, 4];
+// Jingle Bells, written by James Pierpont in 1857
+const T_XMAS =
+    '2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|2 - 1 - 1 - 2 -|1 - - - 4 - - -|2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|4 - 4 - 3 - 1 -|0 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -3|-3 - 2 - 1 - 0 -|-2 - - - - - . .|-2 - 3 - 2 - 1 -|-1 - - - - - . .|4 - 4 - 3 - 1 -|2 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -|-3 - 2 - 1 - 0 -|-2 - - - - - -2 -|-2 - 3 - 2 - 1 -|4 - 4 - 4 - 4 -|5 - 4 - 3 - 1 -|0 - - - 4 - - -',
+  C_XMAS = [0, 0, 0, 0, 3, 0, 1, 4, 0, 0, 0, 0, 3, 0, 4, 0, 0, 0, 0, 3, 1, 4, 4, 0, 0, 0, 0, 3, 1, 4, 4, 0];
 const SONG = {
+  xmas: {
+    bpm: 168,
+    key: 67,
+    sc: MAJ,
+    tune: T_XMAS,
+    ch: C_XMAS,
+    lead: 'box',
+    lv: 0.2,
+    arp: 'pluck',
+    av: 0.045,
+    ap: '. . 1 2 . . 1 2',
+    bp: '0 . . . 4 . . .',
+    pad: 0.03,
+    dr: { j: 'x . x . x . x .' },
+  },
   title: {
     bpm: 104,
     key: 67,
@@ -348,7 +372,9 @@ const wantSong = () =>
       ? 'boss'
       : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night' }[biome().from]
     : mode === 'home'
-      ? 'title'
+      ? CHRISTMAS
+        ? 'xmas'
+        : 'title'
       : 'rest';
 function playStep(p, t, len) {
   const s = p.s,
@@ -415,6 +441,7 @@ const on = () => ac && !M.mute && ac.state === 'running',
   seq = (ins, ns, gap, v, d = 0.3) =>
     ns.forEach((n, i) => INS[ins](bus.fx, ac.currentTime + i * gap, midi(n), d, v));
 const PENTA = [0, 2, 4, 7, 9];
+let rising = null; // the build-up under a spinning reel
 const sfx = Object.fromEntries(
   Object.entries({
     gather(t, k) {
@@ -442,15 +469,134 @@ const sfx = Object.fromEntries(
       seq('box', [84, 91], 0.07, 0.17);
       voice(bus.fx, t, midi(96), 0.18, 0.05, [['triangle', 1, 1]]);
     },
-    // ---- crates ----
-    unlock(t) {
-      hiss(bus.fx, t, 0.09, 0.3, 'bandpass', 1500, 700, 1.4);
-      voice(bus.fx, t + 0.09, 190, 0.2, 0.3, [['triangle', 1, 1]], { slide: 90 });
-      seq('box', [67, 74], 0.1, 0.12);
+    // ---- opening a crate ----
+    whoosh(t) {
+      hiss(bus.fx, t, 0.3, 0.42, 'bandpass', 2400, 320, 0.8, 0.2);
     },
-    // one tile passing the marker. It drops in pitch as the reel slows down
-    click2(t, k) {
-      voice(bus.fx, t, 1500 - 700 * k, 0.045, 0.1 + 0.08 * k, [['triangle', 1, 1]]);
+    land(t) {
+      voice(bus.fx, t, 96, 0.55, 0.75, [['sine', 1, 1]], { slide: 32 });
+      voice(bus.fx, t, 210, 0.1, 0.3, [['triangle', 1, 1]], { slide: 95 });
+      hiss(bus.fx, t, 0.2, 0.45, 'lowpass', 1400, 160, 0.7);
+      for (const [d, v] of [
+        [0.13, 0.13],
+        [0.21, 0.06],
+      ])
+        voice(bus.fx, t + d, 260, 0.05, v, [['triangle', 1, 1]], { slide: 140 });
+    },
+    keyin(t) {
+      for (const [d, f] of [
+        [0.06, 4300],
+        [0.13, 3400],
+      ])
+        hiss(bus.fx, t + d, 0.035, 0.28, 'bandpass', f, f * 0.8, 5);
+      voice(bus.fx, t + 0.13, 1250, 0.05, 0.08, [['triangle', 1, 1]], { slide: 900 });
+    },
+    // each turn of the key is a heavy ratchet and a higher note
+    notch(t, n) {
+      for (let i = 0; i < 3; i++) hiss(bus.fx, t + i * 0.034, 0.02, 0.3, 'bandpass', 3000 - i * 350, 2200, 4);
+      voice(bus.fx, t + 0.09, 170 + n * 12, 0.2, 0.55, [['triangle', 1, 1]], { slide: 62 });
+      hiss(bus.fx, t + 0.09, 0.09, 0.26, 'lowpass', 1800, 500, 0.8);
+      for (const k of [0, 7]) INS.box(bus.fx, t + 0.09, midi([67, 71, 74][n] + k), 0.3, 0.17 + n * 0.03);
+    },
+    // paper and ribbon, for presents
+    rustle(t) {
+      for (let i = 0; i < 4; i++) hiss(bus.fx, t + i * 0.05, 0.05, 0.12, 'highpass', 2600 + i * 500, 5200);
+    },
+    tug(t, n) {
+      hiss(bus.fx, t, 0.2, 0.26, 'bandpass', 900, 4200, 1.2, 0.05);
+      voice(bus.fx, t + 0.12, 200, 0.16, 0.3, [['triangle', 1, 1]], { slide: 90 });
+      for (const k of [0, 4, 7]) INS.box(bus.fx, t + 0.1 + k * 0.012, midi([72, 77, 79][n] + k), 0.3, 0.13);
+    },
+    strain(t) {
+      hiss(bus.fx, t, 0.12, 0.34, 'bandpass', 160, 900, 0.8, 0.36);
+      voice(bus.fx, t, 70, 0.1, 0.34, [['sawtooth', 1, 1]], { a: 0.36, lp: 420, slide: 190 });
+    },
+    burst(t) {
+      voice(bus.fx, t, 170, 0.8, 0.8, [['sine', 1, 1]], { slide: 28 });
+      hiss(bus.fx, t, 0.5, 0.42, 'bandpass', 500, 6000, 0.6);
+      hiss(bus.fx, t + 0.05, 1.3, 0.07, 'highpass', 6000, 9500);
+      seq('box', [67, 74, 79, 83, 86, 91, 95], 0.035, 0.15);
+      for (const n of [55, 62, 67]) INS.brass(bus.fx, t + 0.02, midi(n), 0.5, 0.17);
+    },
+    // one card passing the marker: a wooden click, a note for the rarer ones, and a heartbeat as it slows
+    reel(t, [slow, rank]) {
+      hiss(bus.fx, t, 0.016, 0.2 + 0.16 * slow, 'bandpass', 2700 - 900 * slow, 1700, 3);
+      voice(bus.fx, t, 760 - 330 * slow, 0.035 + 0.03 * slow, 0.11 + 0.14 * slow, [['triangle', 1, 1]], {
+        slide: 330,
+      });
+      if (rank)
+        INS.box(bus.fx, t, midi([0, 76, 81, 86, 93][rank]), 0.2, (0.02 + 0.09 * slow) * (rank > 2 ? 1.5 : 1));
+      if (slow > 0.6) voice(bus.fx, t, 82, 0.24, 0.45 * (slow - 0.35), [['sine', 1, 1]], { slide: 40 });
+    },
+    // tension that builds under the whole spin
+    swell(t, dur) {
+      const e = ac.createGain(),
+        f = ac.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(180, t);
+      f.frequency.exponentialRampToValueAtTime(1500, t + dur);
+      e.gain.setValueAtTime(0.0001, t);
+      e.gain.linearRampToValueAtTime(0.028, t + dur * 0.45);
+      e.gain.linearRampToValueAtTime(0.1, t + dur);
+      e.gain.linearRampToValueAtTime(0.0001, t + dur + 0.05);
+      f.connect(e).connect(bus.fx);
+      for (const [n, d] of [
+        [43, -7],
+        [43, 7],
+        [50, 0],
+        [55, 4],
+      ]) {
+        const o = ac.createOscillator();
+        o.type = 'sawtooth';
+        o.detune.setValueAtTime(d, t);
+        o.frequency.setValueAtTime(midi(n), t);
+        o.frequency.setValueAtTime(midi(n), t + dur * 0.6);
+        o.frequency.linearRampToValueAtTime(midi(n + 2), t + dur);
+        o.connect(f);
+        o.start(t);
+        o.stop(t + dur + 0.1);
+      }
+      rising = e;
+    },
+    hush(t) {
+      if (!rising) return;
+      rising.gain.cancelScheduledValues(t);
+      rising.gain.setTargetAtTime(0, t, 0.04);
+      rising = null;
+    },
+    snap(t) {
+      hiss(bus.fx, t, 0.05, 0.45, 'bandpass', 2600, 1200, 2);
+      voice(bus.fx, t, 300, 0.24, 0.42, [['triangle', 1, 1]], { slide: 70 });
+      voice(bus.fx, t, 66, 0.4, 0.4, [['sine', 1, 1]], { slide: 36 });
+    },
+    // climbing through the rarities, one chord each
+    climb(t, i) {
+      DRUM.k(bus.fx, t);
+      const root = [60, 62, 65, 69, 72][i];
+      for (const n of [0, 4, 7]) INS.brass(bus.fx, t, midi(root + n), 0.2, 0.13 + i * 0.025);
+      INS.box(bus.fx, t, midi(root + 24), 0.3, 0.16 + i * 0.02);
+      hiss(bus.fx, t, 0.12, 0.1 + i * 0.03, 'bandpass', 1800 + i * 500, 4200, 1);
+    },
+    jackpot(t, n) {
+      voice(bus.fx, t, 130, 0.5, 0.5 + n * 0.08, [['sine', 1, 1]], { slide: 34 });
+      hiss(bus.fx, t, 0.5 + n * 0.45, 0.07 + n * 0.018, 'highpass', 4200, 8800);
+      seq('box', [72, 76, 79, 84, 88, 91, 96, 100].slice(0, 4 + n), 0.07, 0.2);
+      for (const k of [60, 64, 67, 72]) INS.pad(bus.fx, t, midi(k), 0.8 + n * 0.5, 0.05 + n * 0.012);
+      if (n > 1) seq('whistle', [84, 88, 91, 96], 0.12, 0.09, 0.22);
+      if (n > 2) {
+        seq('brass', [67, 72, 76, 79, 76, 79, 84], 0.13, 0.3, 0.32);
+        seq('marimba', [48, 48, 55, 55, 48, 55, 60], 0.13, 0.26);
+      }
+      if (n > 3) setTimeout(() => on() && seq('box', [84, 88, 91, 96, 100, 103, 108], 0.06, 0.18), 950);
+    },
+    // honey filling one cell of the comb
+    cell(t) {
+      voice(bus.fx, t, 260, 0.13, 0.3, [['sine', 1, 1]], { slide: 720 });
+      seq('box', [84, 91], 0.09, 0.2);
+    },
+    pop(t) {
+      voice(bus.fx, t, 420, 0.09, 0.22, [['triangle', 1, 1]], { slide: 120 });
+      hiss(bus.fx, t + 0.02, 0.35, 0.09, 'highpass', 3000, 7000);
     },
     // the better the prize, the longer the tune
     prize(t, tier) {

@@ -141,6 +141,64 @@ const lowpoly = (() => {
     return m;
   }
 
+  // Fills one triangle, a row at a time. This is where nearly all the time goes, so it is kept plain.
+  // px is only given for see-through triangles, which are mixed with what is already there
+  function fill(t, S, depth, px32, px) {
+    const [A, B, E] = t.v,
+      ax = A[3],
+      ay = A[4],
+      bx = B[3],
+      by = B[4],
+      ex = E[3],
+      ey = E[4],
+      area = (bx - ax) * (ey - ay) - (by - ay) * (ex - ax);
+    if (Math.abs(area) < 1e-6) return;
+    const full = (255 << 24) | (t.b << 16) | (t.g << 8) | t.r,
+      y1 = Math.min(S - 1, Math.ceil(Math.max(ay, by, ey))),
+      // how each corner's weight changes along a row
+      ux = -(ey - by) / area,
+      vx = -(ay - ey) / area,
+      wx = -ux - vx,
+      dz = ux * A[2] + vx * B[2] + wx * E[2];
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by, ey))); y <= y1; y++) {
+      const Y = y + 0.5,
+        u = ((bx - 0.5) * (ey - Y) - (by - Y) * (ex - 0.5)) / area,
+        v = ((ex - 0.5) * (ay - Y) - (ey - Y) * (ax - 0.5)) / area,
+        w = 1 - u - v;
+      let lo = 0,
+        hi = S - 1;
+      if (ux > 0) lo = Math.max(lo, Math.ceil(-u / ux));
+      else if (ux < 0) hi = Math.min(hi, Math.floor(-u / ux));
+      else if (u < 0) continue;
+      if (vx > 0) lo = Math.max(lo, Math.ceil(-v / vx));
+      else if (vx < 0) hi = Math.min(hi, Math.floor(-v / vx));
+      else if (v < 0) continue;
+      if (wx > 0) lo = Math.max(lo, Math.ceil(-w / wx));
+      else if (wx < 0) hi = Math.min(hi, Math.floor(-w / wx));
+      else if (w < 0) continue;
+      let z = u * A[2] + v * B[2] + (1 - u - v) * E[2] + dz * lo;
+      if (px) blend(t, y * S + lo, y * S + hi, z, dz, depth, px);
+      else
+        for (let i = y * S + lo, end = y * S + hi; i <= end; i++, z += dz)
+          if (z > depth[i]) {
+            depth[i] = z;
+            px32[i] = full;
+          }
+    }
+  }
+  function blend(t, from, to, z, dz, depth, px) {
+    for (let i = from; i <= to; i++, z += dz) {
+      if (z <= depth[i]) continue;
+      const j = i * 4,
+        under = (px[j + 3] / 255) * (1 - t.a),
+        sum = t.a + under;
+      px[j] = (t.r * t.a + px[j] * under) / sum;
+      px[j + 1] = (t.g * t.a + px[j + 1] * under) / sum;
+      px[j + 2] = (t.b * t.a + px[j + 2] * under) / sum;
+      px[j + 3] = sum * 255;
+    }
+  }
+
   let big, ink, memory;
   // Draws a model into a square canvas. zoom is the share of the canvas that one unit covers.
   // up and over move the camera, so a model can be centred
@@ -196,49 +254,8 @@ const lowpoly = (() => {
       });
     }
     glass.sort((a, b) => a.z - b.z);
-    for (const t of solid.concat(glass)) {
-      const [A, B, E] = t.v,
-        area = (B[3] - A[3]) * (E[4] - A[4]) - (B[4] - A[4]) * (E[3] - A[3]);
-      if (Math.abs(area) < 1e-6) continue;
-      const full = (255 << 24) | (t.b << 16) | (t.g << 8) | t.r,
-        y1 = Math.min(S - 1, Math.ceil(Math.max(A[4], B[4], E[4]))),
-        // how each corner's weight changes along a row
-        ux = -(E[4] - B[4]) / area,
-        vx = -(A[4] - E[4]) / area,
-        wx = -ux - vx,
-        dz = ux * A[2] + vx * B[2] + wx * E[2];
-      for (let y = Math.max(0, Math.floor(Math.min(A[4], B[4], E[4]))); y <= y1; y++) {
-        const Y = y + 0.5,
-          u = ((B[3] - 0.5) * (E[4] - Y) - (B[4] - Y) * (E[3] - 0.5)) / area,
-          v = ((E[3] - 0.5) * (A[4] - Y) - (E[4] - Y) * (A[3] - 0.5)) / area;
-        let lo = 0,
-          hi = S - 1;
-        for (const [q, d] of [
-          [u, ux],
-          [v, vx],
-          [1 - u - v, wx],
-        ])
-          if (d > 0) lo = Math.max(lo, Math.ceil(-q / d));
-          else if (d < 0) hi = Math.min(hi, Math.floor(-q / d));
-          else if (q < 0) hi = -1;
-        let z = u * A[2] + v * B[2] + (1 - u - v) * E[2] + dz * lo;
-        for (let x = lo, i = y * S + lo; x <= hi; x++, i++, z += dz) {
-          if (z <= depth[i]) continue;
-          if (t.a === 1) {
-            depth[i] = z;
-            px32[i] = full;
-            continue;
-          }
-          const j = i * 4,
-            under = (px[j + 3] / 255) * (1 - t.a),
-            sum = t.a + under;
-          px[j] = (t.r * t.a + px[j] * under) / sum;
-          px[j + 1] = (t.g * t.a + px[j + 1] * under) / sum;
-          px[j + 2] = (t.b * t.a + px[j + 2] * under) / sum;
-          px[j + 3] = sum * 255;
-        }
-      }
-    }
+    for (const t of solid) fill(t, S, depth, px32, null);
+    for (const t of glass) fill(t, S, depth, px32, px);
     big ??= document.createElement('canvas');
     big.width = big.height = S;
     big.getContext('2d').putImageData(img, 0, 0);

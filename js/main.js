@@ -82,7 +82,7 @@ function loop(now) {
     tutorial.hold(dt);
   }
   if (mode === 'day') hud();
-  draw(now);
+  if (!opening.on) draw(now);
   tutorial.update();
   requestAnimationFrame(loop);
 }

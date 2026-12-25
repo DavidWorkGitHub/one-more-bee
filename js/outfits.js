@@ -327,10 +327,11 @@ const OUTFITS = (() => {
     epic: { name: 'Epic', col: '#c58af5', odds: 10 },
     legendary: { name: 'Legendary', col: '#ffc021', odds: 3 },
     mythic: { name: 'Mythic', col: '#ff5f7e', odds: 1 },
+    festive: { name: 'Christmas', col: '#ff8a78', odds: 0 }, // from presents, never in a crate
   };
 
   // ==== Every item: name, price, rarity ====
-  // A price of null means it is not for sale. Then the fourth entry says where it comes from: a crate, or 'quest'
+  // A price of null means it is not for sale. Then the fourth entry says where it comes from: a crate, 'quest' or 'christmas'
   const SHOP = {
     hat: {
       name: 'Hats',

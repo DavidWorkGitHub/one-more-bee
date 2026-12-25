@@ -380,10 +380,34 @@ const SCENERY = (() => {
     reeds: [reeds],
     fence: [(m) => fence(m, '#f4ead2'), { side: { ...VIEW.side, yaw: 0.06, zoom: 0.25, up: 0.9 } }],
     'fence.wood': [(m) => fence(m, WOOD), { field: { ...VIEW.field, yaw: 0.05, pitch: 0.4, zoom: 0.25 } }],
+    'tuft.snow': [(m) => tuft(m, '#8fc4b0', '#f4fbff'), GRASS],
     'tuft.1': [(m) => tuft(m, '#7cc64a', '#a4e065'), GRASS],
     'tuft.4': [(m) => tuft(m, '#c9bb3e', '#e8d968'), GRASS],
     'tuft.6': [(m) => tuft(m, '#c98238', '#eaa850'), GRASS],
     'tuft.9': [(m) => tuft(m, '#2f8088', '#4fa8a4'), GRASS],
+    // a Christmas tree, and presents to go under it
+    xmas: [
+      (m) => {
+        // a little snow on some of the branches
+        const green = three('#2f8a4a', '#26773f', '#3a9a55');
+        pine(m, (i, j) => (i && (j * 3 + i) % 7 === 0 ? '#f4faff' : green(i, j)));
+        for (let i = 0; i < 26; i++) {
+          const y = 0.42 + (i / 26) * 1.55,
+            a = i * 2.4,
+            d = (0.84 - ((y - 0.4) % 0.44) * 0.95) * (1.08 - y * 0.42);
+          m.at({ x: Math.cos(a) * d, y, z: Math.sin(a) * d }, () =>
+            m.ball(0.085, 0.085, 0.085, 6, 4, ['#ff5a4a', '#ffd23a', '#5cb4f0', '#ff8fd0'][i % 4]),
+          );
+        }
+        const star = ring(10, 1).map(([x, y], i) => (i % 2 ? [x * 0.13, y * 0.13] : [x * 0.3, y * 0.3]));
+        m.at({ y: 2.62, rz: 0.314, ry: -0.4 }, () => m.gem(star, '#ffd23a', { h: 0.1, thick: 0.04 }));
+      },
+      { side: { ...TALL.side, zoom: 0.29, up: 1.4 } },
+      460,
+    ],
+    'gift.red': [(m) => m.tris.push(...giftModel(0, 0, 1, '#d8352c', '#ffd23a'))],
+    'gift.blue': [(m) => m.tris.push(...giftModel(0, 0, 1, '#3a78d0', '#ffffff'))],
+    'gift.green': [(m) => m.tris.push(...giftModel(0, 0, 1, '#2f9a55', '#ff6b5a'))],
     wheat: [(m) => tuft(m, '#e6b93c', '#f8dc78', 1.7), GRASS],
   };
   for (const k in LEAF) {
@@ -393,14 +417,26 @@ const SCENERY = (() => {
     list['bush.' + k] = [(m) => bush(m, LEAF[k])];
   }
 
+  // Snow settles on every face that looks up. 'snow:' in front of any name gives the snowy version
+  function frost(tris, from = 0.5) {
+    for (const t of tris) {
+      const [a, b, c] = t.p,
+        [u, v] = [b, c].map((q) => q.map((n, i) => n - a[i])),
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+        l = Math.hypot(...n) || 1;
+      if (Math.abs(n[1]) / l > from) t.col = [244, 250, 255, 1];
+    }
+  }
   const done = {};
   // Returns the finished picture and where on it the ground is
   function get(name, view = 'field', night = false) {
     return (done[name + view + night] ??= (() => {
-      const [model, own, size = 300] = list[name],
+      const cold = name.startsWith('snow:'),
+        [model, own, size = 300] = list[name.replace('snow:', '')],
         look = own?.[view] ?? VIEW[view],
         m = lowpoly.builder();
       model(m);
+      if (cold) frost(m.tris);
       const img = lowpoly.bake(size, m.tris, { outline: size / 110, ...look });
       if (night) {
         const g = img.getContext('2d');
