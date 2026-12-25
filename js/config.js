@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.15',
+  VERSION = '2.16',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),

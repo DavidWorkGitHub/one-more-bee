@@ -42,6 +42,7 @@ const loading = (() => {
   async function open() {
     const start = whenDone;
     show(1);
+    box.querySelector('p').textContent = 'Off we fly!';
     await Promise.race([document.fonts.ready, wait(FONT_WAIT)]);
     await wait(Math.max(300, SHORTEST - performance.now())); // the bar needs a moment to look full
     start();
@@ -67,14 +68,27 @@ const loading = (() => {
   return {
     // A small job for the page itself. Pictures go through bakery.want instead
     add: (job) => jobs.push(job),
-    // A real bee pulls the honey along, as soon as it has been drawn
+    // A real bee pulls the honey along, as soon as it has been drawn. It is a canvas and not a background picture,
+    // because iPhones showed that one at the wrong size, with half the bee cut off
     bees(frames) {
-      const strip = document.createElement('canvas'),
-        size = frames[0].width;
-      strip.width = size * frames.length;
-      strip.height = size;
-      frames.forEach((f, i) => strip.getContext('2d').drawImage(f, i * size, 0));
-      box.style.setProperty('--bee', `url(${strip.toDataURL()})`);
+      const bee = bar.querySelector('canvas'),
+        size = (bee.width = bee.height = frames[0].width),
+        x = bee.getContext('2d');
+      // copies, because the game may throw the originals away while this screen is still fading
+      const mine = frames.map((f) => {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        c.getContext('2d').drawImage(f, 0, 0, size, size);
+        return c;
+      });
+      x.globalCompositeOperation = 'copy'; // replaces the last picture in one go, so it is never blank in between
+      let n = 0;
+      const flap = () => {
+        if (!bee.isConnected) return clearInterval(wings);
+        x.drawImage(mine[n++ % mine.length], 0, 0);
+      };
+      const wings = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : setInterval(flap, 47);
+      flap();
       box.classList.add('awake');
     },
     // Call once, when every job has been added

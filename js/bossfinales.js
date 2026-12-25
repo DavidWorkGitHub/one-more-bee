@@ -161,13 +161,14 @@ const FINALES = {
     *go(b, n) {
       const c = 114,
         w = Math.ceil(WW / c),
-        h = Math.ceil((WH - 90) / c);
+        top = skyline(),
+        h = Math.ceil((WH - top + 20) / c);
       for (let k = 0; k < 3 + n * 2; k++) {
         let first = true;
         for (let i = 0; i < w; i++)
           for (let j = 0; j < h; j++) {
             if ((i + j + k) % 2) continue;
-            pour(((i + 0.5) / w) * WW, 110 + ((j + 0.4) / h) * (WH - 130), 1.15, 'ice', !first);
+            pour(((i + 0.5) / w) * WW, top + ((j + 0.4) / h) * (WH - top - 20), 1.15, 'ice', !first);
             first = false;
           }
         sfx.aim();
@@ -226,9 +227,11 @@ const FINALES = {
     name: 'THE ENTIRE HILL',
     *go(b, n) {
       const w = Math.ceil(WW / 108),
-        h = Math.max(4, Math.round((WH - 150) / 108));
+        top = skyline(),
+        room = WH - top - 40,
+        h = Math.max(4, Math.round(room / 108));
       for (let k = 0; k < n; k++) {
-        let gap = Math.max(0, Math.min(h - 2, Math.floor(((G.y - 110) / (WH - 150)) * h)));
+        let gap = Math.max(0, Math.min(h - 2, Math.floor(((G.y - top) / room) * h)));
         const left = G.x < WW / 2 !== !!k;
         for (let i = 0; i < w; i++) {
           if (i % 2) gap = Math.max(0, Math.min(h - 2, gap + (Math.random() < 0.5 ? 1 : -1)));
@@ -237,7 +240,7 @@ const FINALES = {
             if (j === gap || j === gap + 1) continue;
             pour(
               ((left ? i : w - 1 - i) + 0.5) * (WW / w),
-              110 + ((j + 0.4) / h) * (WH - 150),
+              top + ((j + 0.4) / h) * room,
               1.2 + i * 0.27,
               'ball',
               !first,

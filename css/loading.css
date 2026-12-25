@@ -69,7 +69,9 @@
   width: 100%;
   height: 0;
   opacity: 0;
-  transform: translateX(calc(var(--part) * 100%));
+  transform: translateX(
+    calc(var(--part) * (100% - 12px))
+  ); /* stops a little early, so it stays on small screens */
   transition:
     transform 0.3s ease-out,
     opacity 0.2s;
@@ -77,26 +79,12 @@
 #loading.awake .bar i {
   opacity: 1;
 }
-#loading .bar i::before {
-  content: '';
+#loading .bar canvas {
   position: absolute;
   left: -34px;
   top: -46px;
   width: 78px;
   height: 78px;
-  background: var(--bee) 0 0 / 300% 100%;
-  animation: flap 0.14s step-end infinite;
-}
-@keyframes flap {
-  0% {
-    background-position-x: 0;
-  }
-  33% {
-    background-position-x: 50%;
-  }
-  66% {
-    background-position-x: 100%;
-  }
 }
 #loading.stuck i {
   display: none;
@@ -107,8 +95,7 @@
   #honey {
     transition: none;
   }
-  #studio .letter,
-  #loading .bar i::before {
+  #studio .letter {
     animation: none;
   }
 }

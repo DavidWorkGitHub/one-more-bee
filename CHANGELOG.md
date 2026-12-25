@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.16
+
+**Fixes for phones**
+
+- The bee on the loading screen is whole again. On iPhones it was far too big, with half of it cut off.
+- Bosses no longer hide behind their own health bar on small screens. They, the swarm and the flowers now stay below it.
+- The strip at the top of the phone screen can take the colour of the game.
+
 ## 2.15
 
 **A harder game**

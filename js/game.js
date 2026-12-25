@@ -145,6 +145,7 @@ function startDay() {
       mini: inLair(),
       ball: 3, // Barnaby's snowball
     };
+    G.boss.y = bossTop(G.boss);
     taunt(G.boss);
     meet(G.boss.kind);
   }
@@ -162,6 +163,10 @@ function startDay() {
     });
   }
 }
+// Where the bars at the top of the screen end during a boss fight, and how high up the boss can stand below them.
+// They take up a lot of a phone, and nobody should have to look for a boss behind its own health
+const skyline = () => (innerWidth <= 640 ? 128 : 114) / Z,
+  bossTop = (b) => Math.min(WH * 0.42, skyline() + BOSSES[b.kind].size * 0.36);
 // Is this spot behind the Dash button or the joystick? Their sides are up to the player
 const underDash = (x, y) =>
   (y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z)) || joy.covers(x, y);
@@ -173,7 +178,7 @@ function flower() {
     n = 0;
   do {
     x = rnd(WW - m, m);
-    y = rnd(WH - m, Math.max(h + 20, 96 / Z));
+    y = rnd(WH - m, G.boss ? skyline() + 30 : Math.max(h + 20, 96 / Z));
   } while (
     n++ < 20 &&
     (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) || underDash(x, y) || blocked(x, y))
@@ -470,7 +475,7 @@ function step(dt) {
     G.y += G.wind[1] * gust * dt;
   }
   G.x = Math.max(15, Math.min(WW - 15, G.x));
-  G.y = Math.max(80, Math.min(WH - 15, G.y));
+  G.y = Math.max(G.boss ? skyline() + 12 : 80, Math.min(WH - 15, G.y));
   if (dt > 0 && G.dash <= 0) {
     const k = Math.min(1, dt * 8);
     G.vx += ((G.x - wasX) / dt - G.vx) * k;
@@ -655,7 +660,7 @@ function step(dt) {
     bossHazards(dt, rad);
     if (R.bees <= 0) return endDay(false, bossName(b) + ' got every bee');
     b.x = Math.max(40, Math.min(WW - 40, b.x));
-    b.y = Math.max(90, Math.min(WH - 40, b.y));
+    b.y = Math.max(bossTop(b), Math.min(WH - 40, b.y));
     if (away) {
       // nothing can touch it up there, and it can't touch anything either
     } else if (G.dash > 0) {

@@ -261,7 +261,7 @@ function* close(b, far, speed, most = 1.3) {
 const ripple = (x, y, late = 0, v = 235) => G.waves.push({ x, y, r: 30 - late * v, v });
 const shot = (b, a, v, kind) =>
   G.sh.push({ x: b.x, y: b.y, a, vx: Math.cos(a) * v, vy: Math.sin(a) * v, kind });
-const onMap = (x, y) => [Math.max(40, Math.min(WW - 40, x)), Math.max(100, Math.min(WH - 40, y))];
+const onMap = (x, y) => [Math.max(40, Math.min(WW - 40, x)), Math.max(skyline() + 20, Math.min(WH - 40, y))];
 // Something that drops where a circle closes. kind: ice, pot, ball or sting
 function drop(x, y, t, kind) {
   const [X, Y] = onMap(x, y);
