@@ -199,13 +199,29 @@ button:focus-visible {
   width: 20px;
   height: 20px;
 }
+/* tomorrow's enemies, on the evening screen */
+.foes {
+  display: inline-block;
+  margin-left: 14px;
+}
+.foes svg {
+  width: 24px;
+  height: 24px;
+  margin: -6px 2px -6px 0;
+}
+@media (max-width: 640px) {
+  .foes {
+    display: block;
+    margin: 4px 0 0;
+  }
+}
 #boss {
   grid-column: 1/-1;
   justify-self: center;
-  width: min(480px, 100%);
+  width: min(640px, 100%);
   padding: 0 18px;
-  gap: 12px;
-  height: 40px !important;
+  gap: 14px;
+  height: 46px !important;
 }
 #boss b {
   font:
@@ -215,17 +231,43 @@ button:focus-visible {
   white-space: nowrap;
 }
 #boss div {
+  position: relative;
   flex: 1;
-  height: 12px;
-  border-radius: 6px;
+  height: 18px;
+  border-radius: 5px;
   background: #06211c;
   overflow: hidden;
 }
-#boss i {
-  display: block;
-  height: 100%;
+#boss i,
+#boss u {
+  position: absolute;
+  inset: 0;
   transform-origin: 0 0;
-  background: #ff5440;
+  background: linear-gradient(#ff8a6a 45%, #ff5440 0);
+}
+/* what was just lost shows for a moment before it goes */
+#boss u {
+  background: #fff3cf;
+  transition: transform 0.45s 0.18s ease-in;
+}
+#boss.s1 i {
+  background: linear-gradient(#ffb84a 45%, #ff8a1f 0);
+}
+#boss.s2 i {
+  background: linear-gradient(#ff6ab0 45%, #e01f6e 0);
+}
+/* hardly anything gets through while it shows its finale */
+#boss.ward i {
+  background: repeating-linear-gradient(115deg, #dfe9f2 0 9px, #a9bccb 9px 18px);
+}
+/* the two places where it powers up */
+#boss div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#06211c 0 0) 33.33% 0/3px 100% no-repeat,
+    linear-gradient(#06211c 0 0) 66.67% 0/3px 100% no-repeat;
 }
 #dash {
   position: absolute;

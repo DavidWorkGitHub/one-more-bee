@@ -118,7 +118,7 @@ function draft() {
      .join('') || '<p>You took every card.</p>'
  }</div>
  <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+3 bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
- ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="next"><p><b>${R.picked ? '' : 'Pick your upgrade first. '}${R.offer ? `Day ${R.day}: where next?` : R.day === DAYS ? 'Final day: Vespera, the Hornet Queen' : `Next: ${bossKind() === 'queen' ? 'Vespera is back' : BOSSES[bossKind()].next}`}</b></p>${R.offer ? `<div class="routes">${R.offer.map(routeCard).join('')}</div>` : `<button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button>`}</div>`,
+ ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="next"><p><b>${R.picked ? '' : 'Pick your upgrade first. '}${R.offer ? `Day ${R.day}: where next?` : R.day === DAYS ? 'Final day: Vespera, the Hornet Queen' : `Next: ${bossKind() === 'queen' ? 'Vespera is back' : BOSSES[bossKind()].next}`}</b>${R.offer ? `<span class="foes">${foeLine()}</span>` : ''}</p>${R.offer ? `<div class="routes">${R.offer.map(routeCard).join('')}</div>` : `<button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button>`}</div>`,
     1,
   );
   const buy = (id, c, f) =>
@@ -157,6 +157,15 @@ function draft() {
   buy('b_ti', ct, () => (R.extra = x + 1));
   if ($('b_go')) $('b_go').onclick = () => flyTo();
   R.offer?.forEach((_, i) => ($('r' + i).onclick = () => flyTo(i)));
+}
+
+// How tough tomorrow's enemies are, next to what the swarm can do. It changes as soon as an upgrade is picked
+function foeLine() {
+  const s = stats(),
+    hp = foeHp('wasp', s),
+    hit = sting(s),
+    n = Math.ceil(hp / hit - 0.001);
+  return `${ic('wasp')} A wasp takes <b>${n === 1 ? 'one dash' : n + ' dashes'}</b> (${fmt(Math.ceil(hp))} health)`;
 }
 
 // ==== Hive (home) ====
@@ -323,8 +332,9 @@ function hud() {
     change(
       'health',
       Math.max(0, b.hp / b.max).toFixed(3),
-      (v) => ($('bbar').style.transform = `scaleX(${v})`),
+      (v) => ($('bbar').style.transform = $('blag').style.transform = `scaleX(${v})`),
     );
+    change('stage', b.ward ? 'ward' : 's' + (b.rage || 0), (v) => ($('boss').className = v));
   }
   hide('home', !(mode === 'day' && !b && G.got >= G.quota));
   change('dash', (1 - Math.max(0, G.cd) / G.s.cd).toFixed(2), (v) => $('dash').style.setProperty('--p', v));

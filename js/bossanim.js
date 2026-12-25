@@ -74,7 +74,7 @@ function clipOf(b, look) {
     if (roar) return roar;
   }
   // a boss that opens its mouth wide does that to warn, and the others raise something sharp
-  if (b.kind === 'toad' && b.st === 'warn') return has('gape');
+  if (b.kind === 'toad' && ['warn', 'belch'].includes(b.st)) return has('gape');
   for (const cue of CUES[b.st] || []) {
     const name = has(cue + sized) || has(cue);
     if (name) return name;
@@ -164,8 +164,8 @@ function follow(b, dt) {
     look.landed = b.landed;
     look.sv = -8.5;
   }
-  if (b.rage && !look.rage) {
-    look.rage = 1;
+  if (b.rage && look.rage !== b.rage) {
+    look.rage = b.rage;
     look.wrath = 0;
     look.since = 0;
     look.sv = 5;
@@ -267,7 +267,12 @@ function drawBoss(b, now, t) {
     dt = running && b.look ? Math.max(0, Math.min(0.05, (now - (b.look.now ?? now)) / 1000)) : 0,
     look = follow(b, dt),
     flies = FLYING.includes(b.kind),
-    size = BOSSES[b.kind].size * (b.mini ? 0.84 : 1),
+    // it grows a little with every stage
+    size =
+      BOSSES[b.kind].size *
+      (b.mini ? 0.84 : 1) *
+      (1 +
+        (look.grown = (look.grown || 0) + ((b.rage || 0) * 0.08 - (look.grown || 0)) * Math.min(1, dt * 6))),
     [, view, room] = SHOT[b.kind],
     foot = (0.75 + view.up || 0.8) * 0.95 * view.zoom * size, // from the middle of the picture down to its feet
     gone = b.gone;
@@ -306,7 +311,7 @@ function drawBoss(b, now, t) {
     g.globalAlpha = (b.show ?? 1) * (0.2 + 0.1 * p);
     ell(g, b.x, b.y + 52, size * 0.31 + p * 6, 25 + p * 2, '#ff3a1e');
   }
-  g.globalAlpha = (b.show ?? 1) * (1 - drop * 0.55);
+  g.globalAlpha = b.st === 'away' ? 0 : (b.show ?? 1) * (1 - drop * 0.55);
   ell(
     g,
     b.x + 8,
@@ -317,6 +322,8 @@ function drawBoss(b, now, t) {
   );
   for (const q of look.puffs) if (q.v > -40) puff(q);
 
+  const ablaze = b.rage && up < 0.4;
+  if (ablaze) fire(b, x, y, size, t || 1, false);
   const [img, wide] = pictureOf(b, look, now),
     S = size * wide,
     rise = look.wrath < WRATH && !calm ? Math.sin((look.wrath / WRATH) * Math.PI) : 0,
@@ -361,6 +368,7 @@ function drawBoss(b, now, t) {
   }
   for (const q of look.puffs) if (q.v <= -40) puff(q);
   g.globalAlpha = 1;
+  if (ablaze) fire(b, x, y, size, t || 1, true);
   // lines of noise around a roar
   if (rise > 0) {
     g.strokeStyle = `rgba(255,240,200,${0.75 * rise})`;

@@ -330,12 +330,10 @@ function spin(b, dt) {
   const [x, y] = onMap(G.x + rnd(130, -130), G.y + rnd(130, -130));
   G.webs.push({ x, y, age: 0, a: rnd(6) });
 }
-function row() {
-  const across = Math.random() < 0.5,
-    long = across ? WH - 130 : WW - 40,
+function row(across = Math.random() < 0.5, side = Math.random() < 0.5 ? -1 : 1) {
+  const long = across ? WH - 130 : WW - 40,
     n = Math.max(4, Math.floor(long / 88)),
-    gap = Math.floor(rnd(n - 1)),
-    side = Math.random() < 0.5 ? -1 : 1;
+    gap = Math.floor(rnd(n - 1));
   for (let i = 0; i < n; i++) {
     if (i === gap || i === gap + 1) continue;
     const at = (across ? 110 : 20) + ((i + 0.5) / n) * long;
@@ -362,7 +360,7 @@ function* dizzy(b) {
 }
 // Called when a dash hits a boss. Returns how much of the damage counts
 function guard(b) {
-  if (b.kind !== 'king' || !b.ball) return 1;
+  if (b.kind !== 'king' || !b.ball || b.ward) return 1;
   sfx.smash();
   burst(b.x, b.y, 2, '#ffffff');
   if (--b.ball) return 0.3;

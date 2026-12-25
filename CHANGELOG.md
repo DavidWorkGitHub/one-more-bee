@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.15
+
+**A harder game**
+
+- Enemies get tougher every single day. A wasp still takes one dash on day 1, about two by day 6 and three or more from day 10. The evening screen shows how many dashes tomorrow's wasps take, and health bars have a notch for every dash.
+- Bites take a share of a big swarm, so ordinary enemies stay dangerous all run.
+- Pollen targets climb faster, most of all after a win.
+- Long dash no longer makes a swarm impossible to hurt. It used to, with two of them.
+
+**Bosses in three stages**
+
+- Every boss powers up at two thirds and at one third of its health, and nobody can skip past it. It grows, catches fire and gets faster, and in the last stage some attacks follow each other without a pause.
+- Nine finales, one for each boss: enormous attacks with names, such as Storm Flight, Web of Doom, A Thousand Cuts and Royal Decree. Very little gets through to a boss during one, but afterwards it is worn out, and hits count for half as much again.
+- Boss health goes up every boss day, and looks at your whole build: dash, recharge, venom, guard bees and honey.
+- Once it is angry a boss aims at where you are going, not where you are.
+- A boss you have just hit needs a moment before it can bite, so dashing into one is fair.
+- A bigger health bar that shows both stages, and bees lost close together add up in one number.
+
 ## 2.14
 
 **An achievements page**

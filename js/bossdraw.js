@@ -1,7 +1,39 @@
 // What boss fights draw besides the boss: shapes that warn, rings, falling things, cadets and a very long tongue.
 
+// Each boss has its own colour, the same one as in its scene
+const bossCol = (b, k = 0) => INTROS[b.kind].col[k];
+// Soft round light in one colour
+const light = (col) =>
+  (light[col] ??= mk(128, (x) => {
+    const q = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    q.addColorStop(0, col + 'd0');
+    q.addColorStop(0.45, col + '60');
+    q.addColorStop(1, col + '00');
+    x.fillStyle = q;
+    x.fillRect(0, 0, 128, 128);
+  }));
+// The map gets darker around the edges while a boss shows its finale, and stays a little dark in the last stage
+const edges = () =>
+  (edges.made ??= mk(128, (x) => {
+    const q = x.createRadialGradient(64, 64, 26, 64, 64, 92);
+    q.addColorStop(0, 'rgba(10,4,24,0)');
+    q.addColorStop(1, 'rgba(10,4,24,1)');
+    x.fillStyle = q;
+    x.fillRect(0, 0, 128, 128);
+  }));
+
 // Under everything else
 function drawWarnings(b, t) {
+  if (b?.rage) {
+    const want = b.gone !== undefined ? 0 : b.ward ? 0.85 : b.rage > 1 ? 0.42 : 0;
+    b.dim = (b.dim || 0) + (want - (b.dim || 0)) * 0.08;
+    if (b.dim > 0.01) {
+      g.globalAlpha = b.dim;
+      g.drawImage(edges(), -5, -5, WW + 10, WH + 10);
+      g.globalAlpha = 1;
+    }
+  }
+  drawLanes(b, t);
   for (const w of G.waves) {
     if (w.r < 24) continue;
     const a = Math.min(1, (470 - w.r) / 150);
@@ -96,6 +128,119 @@ function drawWarnings(b, t) {
     g.stroke();
   }
 }
+// Stripes across the whole map, and whatever comes down them
+function drawLanes(b, t) {
+  for (const l of G.lanes) {
+    const long = WW + WH,
+      part = Math.min(1, 1 - l.t / l.T),
+      after = l.t < 0 ? -l.t / FLASH : 0,
+      thread = l.look === 'thread';
+    g.save();
+    g.translate(l.x, l.y);
+    g.rotate(l.a);
+    if (!after) {
+      g.fillStyle = 'rgba(225,40,25,.2)';
+      g.fillRect(-long, -l.half, long * 2, l.half * 2);
+      g.fillStyle = 'rgba(225,40,25,.36)';
+      g.fillRect(-long, -l.half * part, long * 2, l.half * 2 * part);
+      g.fillStyle = 'rgba(255,243,207,.85)';
+      g.fillRect(-long, -l.half - 1.5, long * 2, 3);
+      g.fillRect(-long, l.half - 1.5, long * 2, 3);
+      if (thread) {
+        g.fillStyle = '#ffffff';
+        g.fillRect(-long, -1.5, long * 2 * part, 3);
+      }
+    } else {
+      g.globalAlpha = 1 - after;
+      if (l.look === 'boss' && b) {
+        // it goes by so fast that it is mostly a streak
+        const at = (after * 2.4 - 1.2) * (long * 0.45);
+        g.globalCompositeOperation = 'lighter';
+        g.drawImage(light(bossCol(b)), at - 460, -l.half * 1.7, 620, l.half * 3.4);
+        g.globalCompositeOperation = 'source-over';
+        g.globalAlpha = 1;
+        const s = BOSSES[b.kind].size;
+        g.drawImage(bossPic(b, t * 1000), at - s / 2, -s / 2, s, s);
+      } else {
+        const h = l.half * (thread ? 0.35 : 0.8) * (1 - after);
+        g.fillStyle = l.look === 'claw' ? '#ffe0a0' : '#ffffff';
+        g.beginPath();
+        g.moveTo(-long, 0);
+        g.lineTo(0, -h);
+        g.lineTo(long, 0);
+        g.lineTo(0, h);
+        g.fill();
+      }
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  }
+}
+// The name of a finale, right across the screen
+function drawCall() {
+  const c = G.call;
+  if (!c) return;
+  g.font = '100px Caprasimo,Georgia,serif';
+  const calm = still.matches,
+    big = Math.min(96, (WW * 86) / (c.wide ??= g.measureText(c.text).width)),
+    slam = calm ? 1 : 1 + 1.4 * Math.max(0, 1 - c.t / 0.16) ** 2,
+    fade = Math.min(1, c.t / 0.1, (1.7 - c.t) / 0.4),
+    y = WH * 0.3;
+  g.save();
+  g.globalAlpha = Math.max(0, fade);
+  g.translate(WW / 2 + (calm ? 0 : (c.t - 0.8) * 14), y);
+  g.rotate(-0.045);
+  g.scale(slam, slam);
+  g.fillStyle = 'rgba(12,6,22,.62)';
+  g.beginPath();
+  g.moveTo(-WW, -big * 0.78);
+  g.lineTo(WW, -big * 0.62);
+  g.lineTo(WW, big * 0.42);
+  g.lineTo(-WW, big * 0.3);
+  g.fill();
+  txt(c.text, 0, big * 0.2 + big * 0.06, big, c.col[0]);
+  txt(c.text, 0, big * 0.2, big, c.col[1]);
+  g.restore();
+  g.globalAlpha = 1;
+}
+// Flames around a boss that has powered up, one half behind it and one half in front
+function fire(b, x, y, size, t, front) {
+  const n = b.rage > 1 ? 18 : 12,
+    calm = still.matches,
+    power = (b.ward ? 1.3 : b.tired ? 0.35 : b.rage > 1 ? 1 : 0.72) * (b.show ?? 1);
+  if (!front) {
+    const r = size * (0.5 + 0.09 * b.rage) * (calm ? 1 : 1 + 0.05 * Math.sin(t * 9));
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = Math.min(1, 0.62 * power);
+    g.drawImage(light(bossCol(b)), x - r, y - r, r * 2, r * 2);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+  }
+  if (picture.light) return;
+  for (const [k, col, o] of [
+    [1, bossCol(b), 0.55],
+    [0.55, bossCol(b, 1), 0.8],
+  ]) {
+    g.globalAlpha = Math.min(1, o * power);
+    g.fillStyle = col;
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      if (Math.sin(a) > 0 !== front) continue;
+      const lick = calm ? 0.8 : 0.62 + 0.38 * Math.sin(t * (7 + (i % 5)) + i * 2.1),
+        X = x + Math.cos(a) * size * 0.36,
+        Y = y + size * 0.29 + Math.sin(a) * size * 0.08,
+        w = size * 0.062 * k,
+        tall = size * (front ? 0.15 : 0.44) * lick * k * Math.min(1.2, power) * (0.7 + ((i * 7) % 5) * 0.12),
+        tip = X + (calm ? 0 : Math.sin(t * 5 + i) * w * 0.8);
+      g.moveTo(X - w, Y);
+      g.quadraticCurveTo(X - w * 0.9, Y - tall * 0.55, tip, Y - tall);
+      g.quadraticCurveTo(X + w * 0.9, Y - tall * 0.45, X + w, Y);
+    }
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
 // A circle that closes on the spot where something is about to land
 function landing(x, y, r, open, fill = 'rgba(207,53,39,.32)', edge = '#fff3cf') {
   g.fillStyle = fill;
@@ -185,6 +330,11 @@ function drawShots(b, now) {
     const [shade, path, fill, edge] = SHOTS[s.kind || 'sting'];
     g.save();
     g.translate(s.x, s.y);
+    if (s.wait > 0) {
+      // not moving yet: it grows out of a red dot
+      ell(g, 0, 0, 15, 15, 'rgba(207,53,39,.4)');
+      g.scale(0.6 + 0.4 * Math.max(0, 1 - s.wait), 0.6 + 0.4 * Math.max(0, 1 - s.wait));
+    }
     g.rotate(s.a + (s.kind === 'leaf' ? now / 90 : 0));
     ell(g, 0, 0, 15, 8, shade);
     pth(g, path, fill, edge, 2.8);

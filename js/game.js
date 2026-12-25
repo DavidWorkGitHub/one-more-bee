@@ -36,19 +36,35 @@ const MID = ['hornet', 'weaver', 'mantis'],
   AFTER = ['queen', 'rime', 'toad', 'king', 'bear'];
 const bossKind = () =>
   inLair() ? R.foe || 'sarge' : R.day < DAYS ? R.mid || 'hornet' : AFTER[(R.day / 5 - 2) % AFTER.length];
-// Reads a number for any day out of a list that only has the boss days
-function onDay(list, day) {
-  if (day >= LAST) return list[LAST] * BAL.bossEnd ** ((day - LAST) / 5);
-  const a = Math.max(5, Math.floor(day / 5) * 5),
-    grow = (list[a + 5] / list[a]) ** 0.2;
-  return list[a] * (day < 5 ? 0.78 ** (5 - day) : grow ** (day - a));
+// Reads a number for any day out of a list that only has some of them. After the last one it keeps growing by more
+function onDay(list, day, more = 1) {
+  const days = Object.keys(list).map(Number),
+    b = days.find((d) => d >= day);
+  if (!b) return list[LAST] * more ** ((day - LAST) / 5);
+  if (b === day || b === days[0]) return list[b];
+  const a = days[days.indexOf(b) - 1];
+  return list[a] * (list[b] / list[a]) ** ((day - a) / (b - a));
 }
 // How hard one dash hits
-const sting = () => (3 + R.bees * 0.5) * G.s.dmg;
-const bossHp = () => {
-  const fit = (sting() / onDay(BAL.hit, R.day)) ** BAL.sizeUp;
-  return onDay(BAL.boss, R.day) * Math.max(0.35, Math.min(6, fit));
+const sting = (s = G.s) => (3 + R.bees * 0.5) * s.dmg;
+// Health that goes up with the days, and part of the way with the swarm
+const tough = (list, mine, part, more) => {
+  const usual = onDay(BAL.hit, R.day, BAL.bossEnd),
+    size = Math.max(0.1, mine / usual);
+  return usual * onDay(list, R.day, more) * size ** part[size < 1 ? 0 : 1];
 };
+const FOE = { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.4 };
+const foeHp = (k, s) => tough(BAL.foe, sting(s), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
+// For a boss everything counts that keeps hurting it: a dash that is ready sooner, poison, guard bees and honey
+const might = () => sting() * (1.7 / G.s.cd + 0.37 * u('venom') + 0.3 * u('orbit') + 0.2 * u('honey'));
+const bossHp = () =>
+  tough(BAL.boss, might(), BAL.bossFit, 1.3) *
+  (BOSSES[bossKind()].tough || 1) *
+  (inLair() ? BAL.lair : 1) *
+  1.2 ** R.winter *
+  (dare('boss') ? 1.5 : 1);
+// How many bees an ordinary bite takes
+const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
 function startDay() {
   if (inNorth()) M.north = 1;
   keep('day');
@@ -93,6 +109,9 @@ function startDay() {
     fall: [], // icicles and honey pots on their way down
     waves: [], // rings spreading along the ground
     march: [], // Sarge's cadets
+    lanes: [], // red stripes right across the map
+    vx: 0, // how fast the swarm is going, for bosses that aim ahead of it
+    vy: 0,
     sh: [],
     ga: 0,
     ex: built('fly') ? 1 : 0,
@@ -110,7 +129,7 @@ function startDay() {
     G.s.gold += 0.08;
   }
   if (b) {
-    const hp = bossHp() * (inLair() ? BAL.lair : 1) * 1.2 ** R.winter * (dare('boss') ? 1.5 : 1);
+    const hp = bossHp();
     G.boss = {
       x: WW / 2,
       y: 90,
@@ -193,11 +212,7 @@ function wasp(x, y, k = 'wasp') {
       born = 0.9;
       if (Math.hypot(x - G.x, y - G.y) > 190) break;
     }
-  const hp =
-    BAL.waspHp *
-    BAL.waspGrow ** (R.day - 1) *
-    1.1 ** R.winter *
-    { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.5 }[k];
+  const hp = foeHp(k);
   G.ws.push({
     x,
     y,
@@ -318,9 +333,17 @@ function lose(n, x, y) {
     G.lost += n;
     R.bees -= n;
     burst(x, y, 0.8, '#ff5440');
-    // one line each for a few, so they stack up on screen, and a total for more
-    if (n < 4) for (let i = 0; i < n; i++) say(x, y - i * 9, '-1 bee', '#ff8a7a');
-    else say(x, y, `-${fmt(n)} bees`, '#ff8a7a');
+    // losses right after each other add up in one line, so a lot at once stays readable
+    const last = G.ouch;
+    if (last && last.l > 0.7 && G.pa.includes(last)) {
+      last.n += n;
+      last.l = 1;
+      last.t = `-${fmt(last.n)} bees`;
+    } else {
+      const before = G.pa.length;
+      say(x, y, n === 1 ? '-1 bee' : `-${fmt(n)} bees`, '#ff8a7a');
+      G.ouch = G.pa.length > before ? Object.assign(G.pa.at(-1), { n }) : null;
+    }
   }
   G.shake = 0.25;
   rumble(0.55, 130);
@@ -341,6 +364,7 @@ function dash() {
     G.dy = dy / d;
   }
   G.dash = 0.24 * 1.35 ** u('long');
+  if (G.cd > 0) G.cd = Math.max(G.cd, G.dash + 0.4);
   G.hit.clear();
   G.combo = 0;
   sfx.dash();
@@ -383,6 +407,7 @@ const poison = (w, hurt) => {
 };
 const keys = {};
 function step(dt) {
+  const [wasX, wasY] = [G.x, G.y];
   if (G.intro > 0) {
     G.intro -= dt;
     if (!keys.any && !G.moved) return;
@@ -419,7 +444,8 @@ function step(dt) {
       G.ty = G.y;
     }
     if (G.dash <= 0 && u('frenzy')) G.fr = 2;
-    if (u('long')) G.safe = u('long');
+    // never long enough to last until the next dash, or nothing could ever hurt
+    if (u('long')) G.safe = Math.min(0.45 + 0.15 * u('long'), G.cd * 0.5);
   } else {
     const dx = G.tx - G.x,
       dy = G.ty - G.y,
@@ -445,6 +471,11 @@ function step(dt) {
   }
   G.x = Math.max(15, Math.min(WW - 15, G.x));
   G.y = Math.max(80, Math.min(WH - 15, G.y));
+  if (dt > 0 && G.dash <= 0) {
+    const k = Math.min(1, dt * 8);
+    G.vx += ((G.x - wasX) / dt - G.vx) * k;
+    G.vy += ((G.y - wasY) / dt - G.vy) * k;
+  }
   // very big swarms stop getting wider, or they would cover the whole map
   const rad = 20 + Math.sqrt(Math.min(R.bees, CROWD)) * 3.4,
     reach = (rad + 16) * s.reach;
@@ -571,7 +602,7 @@ function step(dt) {
       }
     } else if (d < rad * 0.75 + (ball ? 26 : 12) && w.cd <= 0) {
       w.cd = 1.3;
-      lose(w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1, w.x, w.y);
+      lose(nip(w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1), w.x, w.y);
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
       if (u('thorn')) w.hp -= w.max * 0.8 * u('thorn');
@@ -609,7 +640,9 @@ function step(dt) {
     if (was < 1.14 && b.gone >= 1.14) sfx.cell();
     if (b.gone >= FAREWELL) return endDay(true);
   } else if (b) {
+    const h0 = b.hp;
     sideDamage(b, hurt, rad, dt, true);
+    if (b.ward) b.hp = h0 - (h0 - b.hp) * WARD;
     b.t -= dt;
     b.cd -= dt;
     const dx = G.x - b.x,
@@ -628,20 +661,22 @@ function step(dt) {
     } else if (G.dash > 0) {
       if (d < rad + 24 + 24 * s.wide + big && !G.hit.has(b)) {
         G.hit.add(b);
-        const hurts = hurt * guard(b);
+        const hurts = hurt * guard(b) * (b.ward ? WARD : b.tired ? 1.5 : 1);
         b.struck = (b.struck || 0) + 1; // for the flash
+        b.cd = Math.max(b.cd, 0.75); // time to get off it again before it bites
         b.hp -= hurts;
         if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
-        say(b.x, b.y - 30, fmt(hurts), '#fff');
+        say(b.x, b.y - 30, fmt(hurts), b.tired ? '#ffe36b' : '#fff');
         G.stop = 0.06;
         rumble(0.9, 110);
         sfx.boss();
       }
-    } else if (!['leap', 'dizzy'].includes(b.st) && d < rad * 0.7 + 34 + big && b.cd <= 0) {
+    } else if (!['leap', 'dizzy'].includes(b.st) && !b.tired && d < rad * 0.7 + 34 + big && b.cd <= 0) {
       b.cd = 1;
       lose(bossBite(b.st === 'rush' || b.st === 'roll' ? 2 : 1), b.x, b.y);
     }
+    stages(b);
     if (b.hp <= 0) {
       R.bosses++;
       meet(b.kind, 1);
@@ -650,7 +685,8 @@ function step(dt) {
       b.up = 0;
       // whatever it had thrown is gone, and so are its helpers
       for (const w of G.ws) burst(w.x, w.y, 1.2);
-      for (const bag of ['ws', 'sh', 'fall', 'waves', 'march', 'webs', 'ice']) G[bag] = [];
+      for (const bag of ['ws', 'sh', 'fall', 'waves', 'march', 'webs', 'ice', 'lanes']) G[bag] = [];
+      G.call = null;
       G.stuck = false;
       G.shake = 0.35;
       burst(b.x, b.y, 3, '#ffe36b');

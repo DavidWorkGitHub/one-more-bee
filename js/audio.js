@@ -623,7 +623,7 @@ function pump(ahead = 0.28) {
   if (now_.t < t) now_.t = t + 0.05;
   while (now_.t < t + ahead) {
     // quicker at the end of a day, and when a boss loses its temper
-    const rush = mode !== 'day' || !G ? 1 : G.boss ? (G.boss.rage ? 1.1 : 1) : G.t < 8 ? 1.18 : 1,
+    const rush = mode !== 'day' || !G ? 1 : G.boss ? 1 + 0.09 * (G.boss.rage || 0) : G.t < 8 ? 1.18 : 1,
       len = 30 / (now_.s.bpm * rush);
     playStep(now_, now_.t, len);
     now_.i++;

@@ -1,7 +1,7 @@
 // Game data: balance numbers, upgrades, queens, flowers and areas.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.14',
+  VERSION = '2.15',
   KEY = 'one-more-bee',
   clone = (o) => JSON.parse(JSON.stringify(o)),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
@@ -28,27 +28,46 @@ const ic = (i) => `<svg aria-hidden="true"><use href="#${i}"/></svg>`,
 const BAL = {
   bees: 8,
   time: 30,
-  bossTime: 60,
+  bossTime: 85,
   home: 0.5, // share of the bees lost to a boss that come home once it is beaten
 
-  quota: 74,
-  quotaGrow: 1.88,
+  quota: 78,
+  quotaGrow: 2.03,
   flower: 11,
   flowerGrow: 1.2,
-  waspHp: 7,
-  waspGrow: 1.4,
-  // Boss health on each boss day, and how hard an ordinary swarm hits by then. A stronger swarm meets a tougher boss,
-  // but only part of the way, so upgrades always pay off
-  boss: { 5: 380, 10: 3800, 15: 5200, 20: 6800, 25: 22000, 30: 66000 },
-  hit: { 5: 45, 10: 250, 15: 340, 20: 500, 25: 1500, 30: 3500 },
-  sizeUp: 0.8, // 0 ignores the swarm's strength, 1 cancels it out completely
+  // Health. hit is how hard one dash of an ordinary swarm lands on each day, foe is how many of those a wasp takes, and
+  // boss how many a boss takes. Days in between are worked out from the ones around them.
+  // A swarm that is weaker or stronger than usual meets weaker or stronger enemies, but only part of the way, so
+  // upgrades always pay off. In foeFit and bossFit the first number is for a weaker swarm and the second for a stronger
+  // one: 0 would ignore the difference, and 1 would cancel it out completely
+  hit: {
+    1: 9,
+    2: 17,
+    3: 30,
+    4: 48,
+    5: 88,
+    6: 115,
+    7: 210,
+    8: 370,
+    9: 560,
+    10: 940,
+    15: 4600,
+    20: 12000,
+    25: 30000,
+    30: 75000,
+  },
+  foe: { 1: 0.62, 2: 0.72, 3: 1, 4: 1.3, 5: 1.6, 6: 1.8, 8: 2.3, 10: 2.7, 15: 3.4, 20: 4.2, 30: 6 },
+  boss: { 3: 8, 5: 10.5, 10: 13.5, 15: 17, 20: 19, 25: 23, 30: 26 },
+  foeFit: [0.62, 0.45],
+  bossFit: [0.95, 0.72],
+  nip: 0.04, // share of the swarm an ordinary bite takes, once that is more than one bee
   bossEnd: 8, // how much tougher they get every 5 days after day 30
-  lair: 0.7, // how a boss in its lair compares with a full boss on the same day
-  north: 1.1, // how the day 11 target compares with day 9. A win earns an easier start in the snow
-  northGrow: 1.5, // target growth per day from there up to day 15
-  lateGrow: 1.35, // per day from there up to day 30
+  lair: 0.85, // how a boss in its lair compares with a full boss on the same day
+  north: 2.5, // how the day 11 target compares with day 9, two days before it
+  northGrow: 1.78, // target growth per day from there up to day 15
+  lateGrow: 1.5, // per day from there up to day 30
   farGrow: 3, // and per day after that
-  bite: 0.05, // share of the swarm a boss eats on contact, doubled during a charge
+  bite: { 3: 0.05, 5: 0.062, 10: 0.078, 15: 0.085, 20: 0.09, 25: 0.095, 30: 0.1 }, // share of the swarm a boss eats on contact, doubled during a charge
   spawn: 5.5, // seconds between enemies on day 1
   spawnFall: 0.45, // how much shorter that gets each day
   nursery: 60, // pollen per hatched bee on day 1
@@ -66,7 +85,7 @@ const target = (day) =>
       BAL.northGrow ** Math.min(4, day - DAYS - 1) *
       BAL.lateGrow ** Math.max(0, Math.min(LAST, day) - 15) *
       BAL.farGrow ** Math.max(0, day - LAST)
-    : BAL.quota * BAL.quotaGrow ** (day - 1 - (day > 5 ? 0.35 : 0));
+    : BAL.quota * BAL.quotaGrow ** (day - 1 - (day > 5 ? 0.55 : 0));
 const quota = (route = R.route) =>
   Math.round(target(R.day) * 1.15 ** R.winter * (ROUTE_TARGET[route] || 1) * (dare('greed') ? 1.25 : 1));
 const price = (k) =>
@@ -100,7 +119,7 @@ const UPS = {
     'speed',
     'fly',
     'Long dash',
-    'Dash travels 35% further, and nothing can bite you for a second after it',
+    'Dash travels 35% further, and nothing can bite you for a moment after it',
   ],
   stun: ['stars', 'fight', 'Dizzying sting', 'Dash hits 20% harder and stuns enemies 2 seconds longer'],
   chain: ['chain', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],

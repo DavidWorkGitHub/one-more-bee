@@ -94,7 +94,7 @@ const BUGS = {
     name: 'Vespera',
     where: 'Day 10 boss',
     about: 'Queen of the hornets. Wears the crown to bed, in case anyone asks.',
-    tip: 'At half health she loses her temper and fires rings of stingers. Dash through them to knock them away.',
+    tip: 'When she gets angry, crowns of stingers close in from all sides. Find the gap, or dash through them to knock them away.',
     col: '#f58ab8',
     boss: true,
     model: perform('queen', 'move', 'sting', 'move', 'call'),

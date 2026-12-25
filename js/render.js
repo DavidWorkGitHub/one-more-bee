@@ -213,9 +213,13 @@ function draw(now) {
     if (w.pz > 0) toxic(w, t, 20);
     if (w.hp < w.max) {
       g.fillStyle = '#0b2b26';
-      g.fillRect(w.x - 18, w.y - 34, 36, 6);
+      g.fillRect(w.x - 21, w.y - 36, 42, 8);
       g.fillStyle = '#ff5440';
-      g.fillRect(w.x - 17, w.y - 33, 34 * Math.max(0, w.hp / w.max), 4);
+      g.fillRect(w.x - 19, w.y - 34, 38 * Math.max(0, w.hp / w.max), 4);
+      // one notch for every dash it takes
+      g.fillStyle = '#0b2b26';
+      const one = sting() / w.max;
+      if (one > 0.12) for (let k = one; k < 0.98; k += one) g.fillRect(w.x - 20 + 38 * k, w.y - 35, 2, 6);
     }
   }
   if (b) drawBoss(b, now, t);
@@ -249,9 +253,11 @@ function draw(now) {
   }
   for (const p of G.pa) {
     g.globalAlpha = Math.min(1, p.l * 2);
-    txt(p.t, p.x, p.y - (1 - p.l) * 38, 19, p.c);
+    const half = Math.min(WW / 2, p.t.length * 5); // long lines stay on the map
+    txt(p.t, Math.max(half, Math.min(WW - half, p.x)), p.y - (1 - p.l) * 38, 19, p.c);
   }
   g.globalAlpha = 1;
+  drawCall();
   if (G.intro > 0 && mode === 'day') {
     const y = WH * 0.34;
     g.fillStyle = 'rgba(15,58,51,.93)';

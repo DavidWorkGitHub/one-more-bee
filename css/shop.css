@@ -729,3 +729,21 @@
   min-height: 44px;
   background: rgba(20, 10, 26, 0.72);
 }
+/* messages stay clear of the boss's health */
+body:has(#boss:not([hidden])) #toast {
+  top: 136px;
+}
+/* on a phone the name gets a line of its own */
+@media (max-width: 640px) {
+  #boss {
+    flex-direction: column;
+    gap: 5px;
+    height: 58px !important;
+    padding: 6px 14px 9px;
+  }
+  #boss div {
+    flex: none;
+    width: 100%;
+    height: 16px;
+  }
+}

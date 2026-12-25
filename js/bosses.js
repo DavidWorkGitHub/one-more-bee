@@ -2,27 +2,34 @@
 // bossmoves.js, and the warnings they draw on the ground are in bossdraw.js.
 //
 // A boss moves about for a moment, picks an attack from its list, and then needs a breather, which is the best time
-// to hit it. At half health it gets angry and changes to a harder list. Every attack is announced before it can hurt.
+// to hit it. Every attack is announced before it can hurt.
+//
+// A fight has three stages. At two thirds and at one third of its health a boss powers up: nothing can take it any
+// lower until it has shown its finale (bossfinales.js), and after that it is worn out for a moment and easy to hurt.
+// Each stage is faster than the one before, and in the last one some attacks follow each other without a pause.
 
 // name       at the top of the screen
 // next       what the menu calls it the evening before
 // hint       shown as the fight starts
 // size       on screen, and big: how much wider than a hornet it is to bump into
+// tough      health compared with the others, for the ones that are easier or harder to dodge
 // idle       seconds between attacks
 // roam       how it moves in between
-// calm       its attacks, starting with the one it opens with. angry: the ones it uses below half health
-// roar       what it says when it gets angry
+// calm       its attacks, starting with the one it opens with. angry: the ones it uses after its first finale
+// roar       what it says when it gets angry, and last: when it gets really angry
 const BOSSES = {
   hornet: {
     name: 'Giant hornet',
     next: 'a giant hornet',
     hint: 'Step out of its path. When it flies up, keep moving.',
+    tough: 1.05,
     size: 234,
     idle: 1.35,
     roam: (b, p, dt) => pace(b, p, 82, dt),
     calm: ['charge', 'dive', 'charge', 'call'],
     angry: ['frenzy', 'dive', 'stings'],
     roar: 'BZZZZT!',
+    last: "That's it. No more nice hornet.",
   },
   weaver: {
     name: 'The Weaver',
@@ -37,11 +44,13 @@ const BOSSES = {
     calm: ['leap', 'net', 'leap', 'family'],
     angry: ['family', 'net', 'leaps'],
     roar: 'No more tea for you!',
+    last: 'Nobody leaves this web, dear.',
   },
   mantis: {
     name: 'Snip, the Mantis',
     next: 'Snip, a mantis with very sharp blades',
     hint: 'Watch the grass. Step out of the red fan before he slashes.',
+    tough: 1.2,
     size: 285,
     idle: 1.5,
     roam: (b, p, dt) => {
@@ -51,17 +60,20 @@ const BOSSES = {
     calm: ['slash', 'leaves', 'slash', 'leap'],
     angry: ['shadow', 'leaves', 'slashes'],
     roar: 'Now you see me...',
+    last: 'Snip snip snip snip SNIP!',
   },
   sarge: {
     name: 'Sarge, the Wasp Captain',
     next: 'Sarge, the Wasp Captain',
     hint: 'Fly through the gap in his row of wasps, or dash through them.',
+    tough: 1.15,
     size: 222,
     idle: 1.3,
     roam: (b, p, dt) => circle(b, p, 205, 75, dt),
     calm: ['parade', 'charge', 'airstrike'],
     angry: ['parades', 'airstrike', 'charges'],
     roar: 'FULL ATTACK!',
+    last: 'This is NOT a drill!',
   },
   queen: {
     name: 'Vespera, the Hornet Queen',
@@ -73,6 +85,7 @@ const BOSSES = {
     calm: ['charge', 'crown', 'call', 'charges', 'crown'],
     angry: ['spiral', 'charges', 'crown', 'call'],
     roar: 'Enough! Bow to your queen!',
+    last: 'Off with ALL their stingers!',
   },
   rime: {
     name: 'Rime, the Frost Moth',
@@ -84,11 +97,13 @@ const BOSSES = {
     calm: ['icicles', 'gale', 'charge'],
     angry: ['blizzard', 'gale', 'charges', 'call'],
     roar: 'Blizzard!',
+    last: 'Colder! COLDER!',
   },
   toad: {
     name: 'Gulp, the Old Toad',
     next: 'Gulp, a toad who swallows swarms whole',
     hint: 'Keep out of line with his mouth. Dash through the rings.',
+    tough: 0.72,
     size: 320,
     big: 12,
     idle: 0.9,
@@ -96,11 +111,13 @@ const BOSSES = {
     calm: ['lick', 'hop', 'inhale', 'hop'],
     angry: ['licks', 'hops', 'inhale', 'call'],
     roar: 'Still hungry!',
+    last: 'I am having seconds. And thirds.',
   },
   king: {
     name: 'Barnaby, the Snowball King',
     next: 'Barnaby, the Snowball King',
     hint: 'Break his snowball first: three dashes. Then he is all yours.',
+    tough: 1.05,
     size: 350,
     big: 22,
     idle: 1.1,
@@ -108,6 +125,7 @@ const BOSSES = {
     calm: ['roll', 'avalanche', 'roll', 'stomp'],
     angry: ['avalanche', 'roll', 'stomps', 'call'],
     roar: 'You will regret that, peasants!',
+    last: 'Nobody laughs at my hat!',
   },
   bear: {
     name: 'Grumble, the Honey Bear',
@@ -120,11 +138,13 @@ const BOSSES = {
     calm: ['swipe', 'pots', 'stomp', 'charge'],
     angry: ['roar', 'swipes', 'pots', 'stomps', 'charges'],
     roar: 'GRRRUMBLE!',
+    last: 'MINE! MINE! MINE!',
   },
 };
 const bossName = (b) => (BOSSES[b.kind] || BOSSES.hornet).name;
 const haste = () => (dare('boss') ? 0.65 : 1);
-const bossBite = (k) => Math.max(1, Math.ceil(R.bees * BAL.bite * k));
+const TEMPO = [0.9, 0.72, 0.6]; // how long the pauses are in each stage
+const bossBite = (k) => Math.max(1, Math.ceil(R.bees * onDay(BAL.bite, R.day) * k));
 
 // ==== How a fight runs ====
 // Where the swarm is from here: dx and dy are one step towards it, d is how far, and a is the angle
@@ -134,18 +154,30 @@ function seek(b) {
     d = Math.hypot(x, y) || 1;
   return { dx: x / d, dy: y / d, d, a: Math.atan2(y, x) };
 }
+const STAGES = [2 / 3, 1 / 3], // where the health bar stops until the finale is over
+  WARD = 0.3; // how much of a hit gets through during one
+function stages(b) {
+  const at = STAGES[b.rage || 0];
+  if (!at || b.hp > b.max * at) return;
+  b.hp = b.max * at;
+  b.rage = (b.rage || 0) + 1;
+  b.vol = 0;
+  b.deck = [];
+  b.link = false;
+  b.act = powerUp(b);
+  b.act.next();
+}
+// The same, but once it is angry it looks at where the swarm is going
+function ahead(b, time = 0.22) {
+  const k = b.rage ? time * b.rage : 0,
+    x = G.x + G.vx * k - b.x,
+    y = G.y + G.vy * k - b.y,
+    d = Math.hypot(x, y) || 1;
+  return { dx: x / d, dy: y / d, d, a: Math.atan2(y, x) };
+}
 function moveBoss(b, dt) {
   const kind = BOSSES[b.kind];
   b.show = (b.show ?? 1) + ((b.fade ? 0.22 : 1) - (b.show ?? 1)) * Math.min(1, dt * 7);
-  if (!b.rage && b.hp > 0 && b.hp < b.max / 2) {
-    b.rage = 1;
-    b.vol = 0;
-    b.deck = [];
-    say(b.x, b.y - 64, kind.roar, '#ff8a7a');
-    G.shake = 0.35;
-    rumble(0.8, 200);
-    sfx.growl();
-  }
   if (b.rage) b.vol += dt;
   if (b.st === 'chase') {
     kind.roam(b, seek(b), dt);
@@ -155,12 +187,14 @@ function moveBoss(b, dt) {
     b.act.next();
   } else if (b.act.next(dt).done) {
     b.st = 'chase';
-    b.t = kind.idle * haste() * (b.rage ? 0.75 : 1);
+    // in the last stage every other attack is followed straight away by the next one
+    b.link = b.rage > 1 && !b.link;
+    b.t = b.link ? 0.15 : kind.idle * haste() * TEMPO[b.rage || 0];
   }
 }
 // Goes through the whole list before anything comes round again, so every attack gets used
 function nextAttack(b, kind) {
-  const list = b.rage ? kind.angry : kind.calm;
+  const list = b.rage > 1 ? [...kind.angry, 'finale'] : b.rage ? kind.angry : kind.calm;
   if (!b.deck?.length) {
     const fresh = !b.first || (b.rage && b.first < 2);
     b.deck = [...list];
@@ -198,7 +232,7 @@ function* hold(b, st, time, each) {
   }
 }
 // The pause after an attack, when the boss is open to a hit
-const breathe = (b, time) => hold(b, 'rest', time * haste() * (b.rage ? 0.8 : 1));
+const breathe = (b, time) => hold(b, 'rest', b.link ? 0.25 : time * haste() * TEMPO[b.rage || 0]);
 // Draws a shape on the ground that fills up, then says whether the swarm was caught inside it.
 // shape: { kind: 'fan', a, half, far }, { kind: 'line', a, half, far } or { kind: 'ring', far }
 function* warn(b, shape, time) {
@@ -248,13 +282,46 @@ function thud(b, col = '#fff3cf') {
   sfx.boss();
 }
 
+// n jumps to wherever the swarm is, with rings around every landing
+function* jump(b, n = 1, rings = 0) {
+  for (let i = 0; i < n; i++) {
+    [b.lx, b.ly] = [G.x, G.y];
+    sfx.aim();
+    yield* hold(b, 'mark', i ? 0.55 : 0.8);
+    const [x, y] = [b.x, b.y];
+    sfx.rush();
+    yield* hold(b, 'leap', 0.4, (_, part) => {
+      b.x = x + (b.lx - x) * part;
+      b.y = y + (b.ly - y) * part;
+    });
+    thud(b);
+    for (let k = 0; k < rings; k++) ripple(b.x, b.y, k * 0.42);
+    if (G.dash <= 0 && seek(b).d < G.rad * 0.6 + 72) lose(bossBite(1.9), G.x, G.y);
+    b.cd = 0.7;
+  }
+}
+// From high up: its shadow follows the swarm, stops, and then it comes straight down
+function* plunge(b) {
+  sfx.aim();
+  yield* hold(b, 'track', 1.05, (dt) => pace(b, seek(b), Math.min(290, seek(b).d * 7), dt));
+  yield* hold(b, 'lock', 0.36);
+  sfx.rush();
+  yield* hold(b, 'fall', 0.13, (_, part) => (b.up = 1 - part));
+  b.up = 0;
+  thud(b);
+  ripple(b.x, b.y);
+  if (b.rage) ripple(b.x, b.y, 0.42);
+  if (G.dash <= 0 && seek(b).d < G.rad * 0.5 + 66) lose(bossBite(2.2), G.x, G.y);
+  b.cd = 0.8;
+}
+
 // ==== Attacks that more than one boss knows ====
 const HELP = { queen: 'wasp', hornet: 'wasp', rime: 'moth', toad: 'fly', king: 'roller' };
 const ATTACKS = {
   // a red stripe, then a rush along it. n rushes one after another, each with a shorter warning
   *charge(b, n = 1, wait = 0.72, speed = 660) {
     for (let i = 0; i < n; i++) {
-      const p = seek(b);
+      const p = ahead(b);
       b.vx = p.dx;
       b.vy = p.dy;
       sfx.aim();
@@ -272,21 +339,7 @@ const ATTACKS = {
   },
   // jumps to where the swarm was when the circle appeared. rings: how many ripples the landing makes
   *leap(b, n = 1, rings = 0) {
-    for (let i = 0; i < n; i++) {
-      [b.lx, b.ly] = [G.x, G.y];
-      sfx.aim();
-      yield* hold(b, 'mark', i ? 0.55 : 0.8);
-      const [x, y] = [b.x, b.y];
-      sfx.rush();
-      yield* hold(b, 'leap', 0.4, (_, part) => {
-        b.x = x + (b.lx - x) * part;
-        b.y = y + (b.ly - y) * part;
-      });
-      thud(b);
-      for (let k = 0; k < rings; k++) ripple(b.x, b.y, k * 0.42);
-      if (G.dash <= 0 && seek(b).d < G.rad * 0.6 + 72) lose(bossBite(1.9), G.x, G.y);
-      b.cd = 0.7;
-    }
+    yield* jump(b, n, rings);
     yield* breathe(b, 0.95);
   },
   *leaps(b) {
@@ -295,17 +348,7 @@ const ATTACKS = {
   // up out of sight. A shadow follows the swarm, stops, and then the boss comes straight down on it
   *dive(b) {
     yield* hold(b, 'rise', 0.45, (_, part) => (b.up = part));
-    sfx.aim();
-    yield* hold(b, 'track', 1.05, (dt) => pace(b, seek(b), Math.min(290, seek(b).d * 7), dt));
-    yield* hold(b, 'lock', 0.36);
-    sfx.rush();
-    yield* hold(b, 'fall', 0.13, (_, part) => (b.up = 1 - part));
-    b.up = 0;
-    thud(b);
-    ripple(b.x, b.y);
-    if (b.rage) ripple(b.x, b.y, 0.42);
-    if (G.dash <= 0 && seek(b).d < G.rad * 0.5 + 66) lose(bossBite(2.2), G.x, G.y);
-    b.cd = 0.8;
+    yield* plunge(b);
     yield* breathe(b, 1.25);
   },
   // a circle all around the boss, then rings that spread out from it
@@ -346,7 +389,7 @@ function bossHazards(dt, rad) {
     if ((f.t -= dt) > 0) return true;
     const honey = f.kind === 'pot';
     burst(f.x, f.y, 1.7, SPLASH[f.kind]);
-    honey ? sfx.splat() : f.kind === 'sting' ? sfx.hit() : sfx.smash();
+    if (!f.quiet) honey ? sfx.splat() : f.kind === 'sting' ? sfx.hit() : sfx.smash();
     // honey always leaves a puddle, and ice sometimes leaves cold air
     if ((honey || (f.kind !== 'sting' && Math.random() < 0.3)) && G.ice.length < 8)
       G.ice.push({ x: f.x, y: f.y, age: 0, a: rnd(6), honey });
@@ -354,6 +397,8 @@ function bossHazards(dt, rad) {
     return false;
   });
   G.sh = G.sh.filter((s) => {
+    if ((s.wait -= dt) > 0) return true; // still only a warning
+    if ((s.left -= dt) <= 0) return false;
     s.x += s.vx * dt;
     s.y += s.vy * dt;
     const d = Math.hypot(s.x - G.x, s.y - G.y);
@@ -362,11 +407,13 @@ function bossHazards(dt, rad) {
       return false;
     }
     if (d < rad * 0.65 + 6) {
-      lose(Math.max(1, Math.round(R.bees * 0.013)), s.x, s.y);
+      lose(bossBite(0.26), s.x, s.y);
       return false;
     }
+    if (s.into && Math.hypot(s.x - G.boss.x, s.y - G.boss.y) < 44) return false; // swallowed
     return s.x > -20 && s.x < WW + 20 && s.y > -20 && s.y < WH + 20;
   });
+  lanesStrike(dt, rad);
   // rings only count once each, whether they were dashed through or not
   G.waves = G.waves.filter((w) => {
     w.r += w.v * dt;
@@ -388,7 +435,7 @@ function bossHazards(dt, rad) {
       return false;
     }
     if (d < rad * 0.65 + 10) {
-      lose(Math.max(1, Math.round(R.bees * 0.02)), c.x, c.y);
+      lose(bossBite(0.4), c.x, c.y);
       return false;
     }
     return c.x > -30 && c.x < WW + 30 && c.y > 40 && c.y < WH + 30;

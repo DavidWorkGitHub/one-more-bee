@@ -36,7 +36,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **5 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, dragonflies that dart in a line, and two more that live in the snow
 - **Weather:** rain, wind, mist and heatwaves each help you and hurt you in different ways
 - **5 areas** with their own flowers, scenery and music
-- **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and they get angry at half health
+- **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and every fight has three stages with an enormous finale between them
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
@@ -56,6 +56,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
 
 ![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
+
+![The Weaver in purple flames, with threads crossing the whole map and the words Web of Doom](docs/finale.png)
 
 | Open a crate | Win a skin |
 | --- | --- |
@@ -112,6 +114,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Who the bosses are, how a fight runs, and the attacks they share |
 | [`js/bossmoves.js`](js/bossmoves.js) | The attacks only one boss has |
+| [`js/bossfinales.js`](js/bossfinales.js) | The enormous attack each boss shows twice in a fight |
 | [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/bossacts.js`](js/bossacts.js) | Every clip of every boss: walking, striking, resting and more |
