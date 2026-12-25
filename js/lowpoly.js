@@ -109,15 +109,16 @@ const lowpoly = (() => {
     };
     // A thin flat shape lying on its side, from [x, z] points. Used for wings
     m.plate = (pts, h, col) => {
-      const top = pts.map(([x, z]) => [x, h, z]),
+      const c = each(col),
+        top = pts.map(([x, z]) => [x, h, z]),
         low = pts.map(([x, z]) => [x, -h, z]);
       for (let i = 1; i + 1 < pts.length; i++) {
-        tri(top[0], top[i], top[i + 1], col);
-        tri(low[0], low[i], low[i + 1], col);
+        tri(top[0], top[i], top[i + 1], c(i));
+        tri(low[0], low[i], low[i + 1], c(i));
       }
       pts.forEach((_, i) => {
         const j = (i + 1) % pts.length;
-        quad(top[i], top[j], low[j], low[i], col);
+        quad(top[i], top[j], low[j], low[i], c(i));
       });
     };
     // A cut stone facing the viewer, from [x, y] points. flat is how much of the front stays level

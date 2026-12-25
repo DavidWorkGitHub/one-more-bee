@@ -28,16 +28,20 @@ function earn(k) {
   M.jelly += ACH_PAY;
   save();
   sfx.pick();
-  toasts.push(k);
+  toast({ icon: ACH[k][0], title: ACH[k][1], text: `${ACH[k][2]}. +${ACH_PAY} royal jelly` });
+}
+// Shows a message at the top of the screen: an icon or picture, a title and a line of text
+function toast(t) {
+  toasts.push(t);
   if (toasts.length === 1) nextToast();
 }
 // Shows waiting messages one after another
 function nextToast() {
   const t = $('toast'),
-    a = ACH[toasts[0]];
+    a = toasts[0];
   t.hidden = !a;
   if (!a) return;
-  t.innerHTML = `${ic(a[0])}<span><b>${a[1]}</b>${a[2]}. +${ACH_PAY} royal jelly</span>`;
+  t.innerHTML = `${a.img ? `<img src="${a.img}" alt="" width="46" height="46">` : ic(a.icon)}<span><b>${a.title}</b>${a.text}</span>`;
   setTimeout(() => {
     toasts.shift();
     nextToast();

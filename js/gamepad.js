@@ -136,7 +136,8 @@ const pad = (() => {
       .map((q) => list.find((el) => el.matches(q)))
       .find(Boolean);
   const back = () =>
-    ({ pause: 'b_p', over: 'b_hive' })[mode] || 's_ok b_shut fb_back'.split(' ').find((id) => $(id));
+    ({ pause: 'b_p', over: 'b_hive' })[mode] ||
+    's_ok b_skip b_done b_shut fb_back'.split(' ').find((id) => $(id));
   function menu(x, y, scroll, hit, now, dt) {
     const list = choices(),
       at = list.includes(document.activeElement) ? document.activeElement : null;
@@ -172,6 +173,8 @@ const pad = (() => {
         if (to) focus(to);
       }
     }
+    // the shoulder buttons switch tabs
+    if (hit(4) || hit(5)) document.querySelector('.tabs [aria-selected="false"]')?.click();
     if (hit(0) && at.type !== 'range') at.click();
     else if (hit(1)) $(back())?.click();
     else if (hit(START)) $({ pause: 'b_p', home: $('b_c') ? 'b_c' : 'b_n' }[mode])?.click();

@@ -16,10 +16,11 @@ function farOver(why) {
   M.run = null;
   save();
   mode = 'over';
+  checkQuests();
   sfx.over();
   panel(
     `<h1>${best ? 'Your furthest flight!' : 'What a flight!'}</h1><p>${why}. You cleared ${done} days.${best ? '' : ` Your best is ${M.far}.`}</p>${speech(R.queen, CAST[R.queen].lose)}
- <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${tags()}
+ <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${lootLine()}${tags()}
  <div class="row"><button class="go" id="b_hive">Back to the hive</button></div>`,
     1,
   );
@@ -49,10 +50,11 @@ function over(win, why) {
   M.run = null;
   save();
   mode = 'over';
+  checkQuests();
   if (!win) sfx.over();
   panel(
     `<h1>${win ? 'The hive survives!' : 'Run over'}</h1><p>${win ? 'You beat Vespera, the Hornet Queen.' : why + ' on day ' + R.day + '.'} ${ex}</p>${speech(R.queen, CAST[R.queen][win ? 'win' : 'lose'])}${extra}${dots(done, win)}
- <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (!win && G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${tags()}
+ <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (!win && G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${lootLine()}${tags()}
  <div class="row">${win && !R.daily ? '<button class="go" id="b_far">Keep flying</button><button id="b_hive">Back to the hive</button>' : '<button class="go" id="b_hive">Back to the hive</button>'}<button id="b_again">Run again</button>${R.daily ? '<button id="b_dc">Copy my score</button>' : ''}<button id="b_fb">Give feedback</button></div>`,
     1,
   );
@@ -67,6 +69,8 @@ const dots = (done, end) =>
   done >= DAYS && !end
     ? `<p class="jel">Day ${done + 1}, past the edge of the meadow</p>`
     : `<div class="days" role="img" aria-label="${done} of ${DAYS} days cleared">${[...Array(DAYS)].map((_, i) => `<i class="${i < done ? 'y' : i === done && !end ? 'n' : ''} ${i === 4 || i === 9 ? 'b' : ''}"></i>`).join('')}</div>`;
+const lootLine = () =>
+  R.loot?.length ? `<p><b>Found on this run:</b> ${R.loot.join(', ')}. Open them in the shop.</p>` : '';
 const tags = () => {
   const k = Object.keys(R.up).filter((i) => UPS[i]);
   return k.length
@@ -165,7 +169,7 @@ function home() {
   panel(`<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
  ${greeting()}
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button></div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button></div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, a finger, the arrow keys or a controller. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {

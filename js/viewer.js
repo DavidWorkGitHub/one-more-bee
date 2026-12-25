@@ -3,9 +3,9 @@
 
 const viewer = (() => {
   const FRAME = 45; // ms between pictures: smooth enough, and light on phones
-  let yaw = 0.85;
   function show(canvas, model, view = {}) {
-    let held = null,
+    let yaw = view.turn ?? 0.85,
+      held = null,
       rest = 0,
       drawn = 0,
       stale = true;

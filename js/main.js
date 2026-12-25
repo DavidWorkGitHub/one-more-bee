@@ -96,6 +96,8 @@ function load(o) {
   if (!M.queens.includes(M.queen)) M.queen = 'honey';
   checkOutfits();
   checkBugs();
+  checkCrates();
+  checkTally();
   const r = o.run;
   if (
     r &&
@@ -114,6 +116,7 @@ function start() {
   } catch {}
   if (o) load(o);
   dress();
+  checkQuests();
   tutorial.launch();
   home();
   wake();

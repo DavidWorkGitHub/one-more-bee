@@ -24,7 +24,8 @@
   width: 100%;
   aspect-ratio: 1;
   cursor: grab;
-  background: radial-gradient(circle at 50% 46%, #3d8a72, #1b5447 62%);
+  background: radial-gradient(circle at 50% 46%, #fff3, transparent 64%)
+    color-mix(in srgb, var(--f, #5fb79a) 58%, #0b2f29);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 .fitting canvas:active {
@@ -32,7 +33,8 @@
 }
 .fitting canvas:focus-visible {
   outline: 0;
-  background: radial-gradient(circle at 50% 46%, #5fb79a, #2b6b58 62%);
+  background: radial-gradient(circle at 50% 46%, #fff8, transparent 66%)
+    color-mix(in srgb, var(--f, #5fb79a) 58%, #0b2f29);
 }
 .fitting p {
   min-height: 2.8em;
@@ -124,6 +126,414 @@
   }
 }
 
+/* ==== Tabs, and the honeycomb wave between them ==== */
+.tabs,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tabs button {
+  position: relative;
+  min-width: 118px;
+  font:
+    400 19px/1.1 Caprasimo,
+    Georgia,
+    serif;
+}
+.tabs [aria-selected='true'],
+.chips [aria-pressed='true'] {
+  background: var(--honey);
+  color: #3a1c00;
+}
+.chips button {
+  min-height: 44px;
+  padding: 8px 14px 11px;
+  font-size: 15px;
+}
+.dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  margin-left: 8px;
+  padding: 0 6px;
+  background: var(--poppy);
+  color: #fff;
+  font:
+    700 14px/1 Figtree,
+    system-ui,
+    sans-serif;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+}
+.wipe i {
+  position: absolute;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.28) 38%, transparent calc(38% + 0.6px)) var(--c);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  transform: scale(0);
+  animation: cell-in 0.24s var(--w) ease-out forwards;
+}
+.wipe.out i {
+  animation: cell-out 0.26s var(--w) ease-in both;
+}
+@keyframes cell-in {
+  from {
+    transform: scale(0) rotate(-60deg);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+@keyframes cell-out {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(0) rotate(60deg);
+  }
+}
+
+/* ==== Rarities ==== */
+.tier {
+  font:
+    700 13px/1.2 Figtree,
+    system-ui,
+    sans-serif;
+  color: var(--t);
+}
+.ware {
+  box-shadow: inset 0 -5px 0 var(--t, transparent);
+}
+.ware.on .tier {
+  color: #3a1c00;
+}
+.huh {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font:
+    400 40px/1 Caprasimo,
+    Georgia,
+    serif;
+  color: var(--t, #fff);
+}
+
+/* ==== Challenges ==== */
+.quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quests li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.quests .ware {
+  padding: 8px;
+  min-height: 78px;
+  place-content: center;
+}
+.quests .ware:disabled {
+  opacity: 1;
+}
+.quests b:not(.huh) {
+  font:
+    400 17px/1.15 Caprasimo,
+    Georgia,
+    serif;
+  margin-right: 8px;
+}
+.quests p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 2px 0 5px;
+}
+.quests .done {
+  color: var(--honey);
+  font-weight: 700;
+}
+.quests .meter {
+  display: inline-block;
+  width: min(130px, 60%);
+  margin-right: 9px;
+  vertical-align: 1px;
+  --f: var(--t);
+}
+.quests small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ==== Crates ==== */
+.rack.crates {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.crate {
+  position: relative;
+  font-size: 15px;
+}
+.crate img {
+  width: 74px;
+  height: 74px;
+}
+.crate .dot {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+}
+.opened {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 268px;
+}
+.cratebox {
+  position: relative;
+}
+.cratebox canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  background: radial-gradient(circle at 50% 44%, #fff5, transparent 62%)
+    color-mix(in srgb, var(--f) 58%, #0b2f29);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.odds span {
+  white-space: nowrap;
+  margin-left: 7px;
+}
+.stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  text-align: center;
+}
+.stock li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px 12px;
+  background: linear-gradient(transparent 40%, color-mix(in srgb, var(--t) 22%, transparent)) #123f37;
+  box-shadow: inset 0 -5px 0 var(--t);
+  line-height: 1.2;
+}
+.stock .got {
+  background: linear-gradient(transparent 20%, color-mix(in srgb, var(--t) 46%, transparent)) #1b5447;
+}
+.stock small {
+  color: var(--honey);
+  font-weight: 700;
+}
+
+/* the spin */
+.opened.busy {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.mid {
+  justify-content: center;
+}
+.reel {
+  position: relative;
+  overflow: hidden;
+  height: 176px;
+  background: #07231e;
+  cursor: pointer;
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px),
+    0 16px
+  );
+}
+.reel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #07231e, transparent 24%, transparent 76%, #07231e);
+}
+.strip {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  will-change: transform;
+}
+.tile {
+  flex: none;
+  width: 120px;
+  height: 144px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 6px 6px 12px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  background: linear-gradient(transparent 28%, color-mix(in srgb, var(--t) 48%, transparent)) #1b5447;
+  box-shadow: inset 0 -7px 0 var(--t);
+  transition: transform 0.25s;
+}
+.tile img,
+.tile .huh {
+  width: 76px;
+  height: 76px;
+}
+.tile.won {
+  transform: scale(1.1);
+  z-index: 1;
+  box-shadow:
+    inset 0 -7px 0 var(--t),
+    inset 0 0 0 4px #fff;
+}
+.mark {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  margin-left: -13px;
+  background: var(--honey);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    57% 17px,
+    57% calc(100% - 17px),
+    100% 100%,
+    0 100%,
+    43% calc(100% - 17px),
+    43% 17px
+  );
+}
+
+/* the prize */
+.opened.prize {
+  position: relative;
+  grid-template-columns: 290px minmax(0, 1fr);
+}
+.prize .cratebox {
+  animation: pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.prize .facts > * {
+  animation: rise 0.4s 0.18s ease-out both;
+}
+.prize h2 {
+  font-size: 38px;
+}
+.prize .tier {
+  font-size: 19px;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.2) rotate(-14deg);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.shards {
+  position: absolute;
+  left: 145px;
+  top: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+.shards i {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  margin: -8px;
+  background: var(--t);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: fling 0.95s var(--w) cubic-bezier(0.1, 0.7, 0.4, 1) both;
+}
+.shards i:nth-child(3n) {
+  background: #fff3cf;
+  width: 11px;
+  height: 11px;
+}
+@keyframes fling {
+  from {
+    transform: rotate(var(--a)) translateX(30px) scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(calc(80px + var(--d))) rotate(240deg) scale(1);
+    opacity: 0;
+  }
+}
+@media (max-width: 680px) {
+  .tabs {
+    order: 3;
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1;
+    min-width: 0;
+  }
+  .rack.crates {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .crate img {
+    width: 62px;
+    height: 62px;
+  }
+  .opened,
+  .opened.prize {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-height: 0;
+  }
+  .cratebox {
+    width: 190px;
+    margin: auto;
+  }
+  .shards {
+    left: 50%;
+    top: 95px;
+  }
+  .prize h2 {
+    font-size: 30px;
+  }
+  .stock {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+}
+
 /* The bug book */
 .book {
   display: grid;
@@ -172,7 +582,8 @@
   align-items: center;
 }
 .page canvas {
-  background: radial-gradient(circle at 50% 44%, #fff6, transparent 62%) var(--f);
+  background: radial-gradient(circle at 50% 44%, #fff6, transparent 62%)
+    color-mix(in srgb, var(--f) 58%, #0b2f29);
 }
 .page canvas:focus-visible {
   background: radial-gradient(circle at 50% 44%, #fffb, transparent 66%) var(--f);

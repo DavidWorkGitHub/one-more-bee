@@ -741,7 +741,8 @@ textarea:focus-visible {
     opacity: 0;
   }
 }
-#toast svg {
+#toast svg,
+#toast img {
   width: 46px;
   height: 46px;
   flex: none;

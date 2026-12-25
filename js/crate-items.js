@@ -1,0 +1,1478 @@
+// The things that can't be bought: what comes out of crates, and what challenges unlock.
+// First the crates and their contents, then how each item looks.
+
+const CRATES = {
+  meadow: {
+    name: 'Meadow crate',
+    col: '#6cbf45',
+    trim: '#ffd23a',
+    crate: 10,
+    key: 15,
+    from: 'Clear day 2',
+    items: `hat.daisy=Daisy=common face.round=Round glasses=common coat.clover=Clover=common
+      coat.buttercup=Buttercup=common trail.leaves=Leaves=common wings.leaf=Leaf wings=common
+      hat.toadstool=Toadstool=rare hat.frog=Frog hat=rare wings.ladybird=Ladybird wings=rare
+      trail.dandelion=Dandelion=rare hat.flowerpot=Flowerpot=epic wings.butterfly=Butterfly wings=epic
+      coat.blossom=Cherry blossom=epic hat.nest=Bird's nest=legendary wings.glass=Stained glass wings=mythic`,
+  },
+  sunshine: {
+    name: 'Sunshine crate',
+    col: '#3fb4d8',
+    trim: '#ffe27a',
+    crate: 10,
+    key: 15,
+    from: 'Clear day 4',
+    items: `face.sun=Sunglasses=common hat.cap=Beach cap=common coat.lemon=Lemon=common
+      coat.melon=Watermelon=common trail.drops=Water drops=common hat.bucket=Bucket hat=rare
+      face.snorkel=Snorkel=rare trail.popcorn=Popcorn=rare wings.surf=Surf wings=rare
+      hat.pineapple=Pineapple=epic coat.tropical=Tropical=epic hat.icecream=Dropped ice cream=legendary
+      trail.sunbeam=Sunbeam=mythic`,
+  },
+  spooky: {
+    name: 'Spooky crate',
+    col: '#f07a2c',
+    trim: '#7a4fc0',
+    crate: 12,
+    key: 18,
+    from: 'Clear day 7',
+    items: `hat.acorn=Acorn cap=common hat.beanie=Beanie=common face.patch=Eye patch=common
+      coat.rust=Rust=common coat.pumpkin=Pumpkin spice=common trail.autumn=Autumn leaves=common
+      wings.cobweb=Cobweb wings=common hat.pumpkin=Jack-o'-lantern=rare face.monocle=Monocle=rare
+      wings.bat=Bat wings=rare trail.bats=Bats=rare coat.bones=Bones=rare
+      hat.cauldron=Cauldron=epic coat.franken=Frankenbee=epic trail.ghosts=Ghosts=epic
+      wings.phoenix=Phoenix wings=legendary coat.ghost=Ghost=mythic`,
+  },
+  starlight: {
+    name: 'Starlight crate',
+    col: '#5a5fd8',
+    trim: '#7ff0e4',
+    crate: 12,
+    key: 18,
+    from: 'Clear day 9',
+    items: `hat.nightcap=Night cap=common hat.boppers=Star boppers=common face.stars=Star shades=common
+      wings.frost=Frost wings=common coat.dusk=Dusk=common coat.teal=Deep teal=common
+      trail.moons=Moons=common trail.fireflies=Fireflies=common hat.moon=Crescent moon=rare
+      face.visor=Visor=rare wings.neon=Neon wings=rare coat.neon=Neon=rare trail.comets=Comets=rare
+      hat.space=Space helmet=epic hat.ufo=Flying saucer=epic coat.nebula=Nebula=epic
+      trail.planets=Planets=epic wings.aurora=Aurora wings=legendary coat.galaxy=Galaxy=mythic`,
+  },
+  royal: {
+    name: 'Royal crate',
+    col: '#c22a6e',
+    trim: '#ffc021',
+    crate: 15,
+    key: 22,
+    from: 'Beat a boss',
+    items: `hat.feather=Feather cap=common hat.bow=Bow=common face.gold=Golden glasses=common
+      wings.silk=Silk wings=common coat.ruby=Ruby=common coat.sapphire=Sapphire=common
+      coat.emerald=Emerald=common coat.amethyst=Amethyst=common trail.gold=Gold dust=common
+      hat.knight=Knight helmet=rare hat.jester=Jester hat=rare face.mask=Masquerade mask=rare
+      wings.dragonfly=Dragonfly wings=rare coat.chess=Chessboard=rare trail.rubies=Rubies=rare
+      hat.tiara=Tiara=epic hat.horns=Dragon horns=epic wings.angel=Angel wings=epic
+      trail.fireworks=Fireworks=epic coat.gold=Solid gold=legendary hat.diamond=Diamond crown=mythic`,
+  },
+};
+// Challenge skins. js/quests.js says how each one is won
+const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare trail.honey=Honey drops=rare
+  coat.china=Porcelain=epic face.granny=Granny glasses=epic trail.flames=Flames=epic
+  wings.gold=Golden wings=legendary hat.vespera=Vespera's crown=legendary trail.aurora=Northern lights=legendary
+  coat.prism=Prism=mythic`;
+
+(() => {
+  const { SHOP, HATS, FACES, WINGS, COATS, TRAILS, OPEN, tools } = OUTFITS,
+    { both, brim, star, shape } = tools,
+    { crown } = MODELS.parts,
+    FRONT = Math.PI / 2; // turns a flat shape to face the way the bee is looking
+
+  // Adds a list of items to the shop's data, and turns the text into a list of ids
+  const add = (text, from) =>
+    text
+      .replace(/\s+(?=(hat|face|wings|coat|trail)\.)/g, '\n')
+      .split('\n')
+      .map((line) => {
+        const [id, name, tier] = line.trim().split('='),
+          [slot, k] = id.split('.');
+        SHOP[slot].items[k] = [name, null, tier, from];
+        return id;
+      });
+  for (const k in CRATES) CRATES[k].items = add(CRATES[k].items, k);
+  add(QUEST_ITEMS, 'quest');
+
+  // ==== Hats. y = 0 is the top of the head, the head has radius 1, and x points forward ====
+  const duo = (a, b) => (i, j) => ((i + j) % 2 ? a : b),
+    sides = (a, b) => (_, j) => (j % 2 ? a : b);
+  // a small flower facing forward
+  function flower(m, r, petals, col, heart = '#ffc021') {
+    for (let i = 0; i < petals; i++)
+      m.at({ rz: (i / petals) * 2 * Math.PI }, () =>
+        m.gem(
+          [
+            [0, 0.1 * r],
+            [0.32 * r, 0.6 * r],
+            [0, r],
+            [-0.32 * r, 0.6 * r],
+          ],
+          col,
+          { h: 0.08 * r, thick: 0.04, mid: [0, 0.55 * r] },
+        ),
+      );
+    m.at({ z: 0.08 * r }, () => m.ball(r * 0.3, r * 0.3, r * 0.2, 6, 4, heart));
+  }
+  const dome = (m, rows, col, seg = 9) => m.lathe(rows, seg, col);
+  Object.assign(HATS, {
+    daisy(m) {
+      m.tube(
+        [
+          [0, -0.1, 0],
+          [0.1, 0.35, 0.1],
+          [0.3, 0.7, 0.05],
+        ],
+        0.06,
+        5,
+        '#4f9a3e',
+      );
+      m.at({ x: 0.36, y: 0.78, ry: FRONT, rx: -0.5 }, () => flower(m, 0.72, 9, '#ffffff'));
+    },
+    toadstool(m) {
+      dome(
+        m,
+        [
+          [-0.12, 0.6],
+          [-0.06, 1.18],
+          [0.3, 1.08],
+          [0.72, 0.6],
+          [0.88, 0.05],
+        ],
+        sides('#e8503a', '#d43f2e'),
+        10,
+      );
+      for (const [a, y, r] of [
+        [0.3, 0.42, 0.98],
+        [1.7, 0.36, 1.02],
+        [2.9, 0.44, 0.98],
+        [4.4, 0.38, 1],
+        [5.5, 0.72, 0.6],
+        [2.2, 0.74, 0.58],
+      ])
+        m.at({ x: Math.cos(a) * r, y, z: Math.sin(a) * r }, () => m.ball(0.15, 0.13, 0.15, 6, 3, '#fff4e0'));
+    },
+    frog(m) {
+      dome(
+        m,
+        [
+          [-0.2, 1.02],
+          [0.15, 1],
+          [0.5, 0.7],
+          [0.66, 0.05],
+        ],
+        sides('#7fce4e', '#6cbf45'),
+      );
+      both((s) =>
+        m.at({ x: 0.36, y: 0.6, z: s * 0.5 }, () => {
+          m.ball(0.32, 0.32, 0.32, 7, 5, '#7fce4e');
+          m.at({ x: 0.16, y: 0.05 }, () => m.ball(0.23, 0.23, 0.23, 7, 5, '#fbf8ee'));
+          m.at({ x: 0.35, y: 0.05 }, () => m.ball(0.07, 0.12, 0.1, 6, 4, '#17100f'));
+        }),
+      );
+    },
+    flowerpot(m) {
+      dome(
+        m,
+        [
+          [-0.05, 0.52],
+          [0.62, 0.72],
+        ],
+        sides('#d6794a', '#c4683a'),
+        8,
+      );
+      dome(
+        m,
+        [
+          [0.58, 0.82],
+          [0.82, 0.84],
+        ],
+        '#e08a58',
+        8,
+      );
+      dome(
+        m,
+        [
+          [0.76, 0.7],
+          [0.86, 0.66],
+        ],
+        '#4a2a18',
+        8,
+      );
+      m.tube(
+        [
+          [0, 0.8, 0],
+          [0.06, 1.5, 0],
+        ],
+        0.07,
+        5,
+        '#4f9a3e',
+      );
+      both((s) =>
+        m.at({ y: 1.05, rx: s * 0.9 }, () =>
+          m.gem(
+            [
+              [0, 0],
+              [0.16, 0.3],
+              [0, 0.6],
+              [-0.16, 0.3],
+            ],
+            '#5cb84a',
+            { h: 0.05, thick: 0.03, mid: [0, 0.3] },
+          ),
+        ),
+      );
+      m.at({ x: 0.1, y: 1.62, ry: FRONT }, () => flower(m, 0.56, 6, '#ff8fb8'));
+    },
+    nest(m) {
+      dome(
+        m,
+        [
+          [-0.1, 0.6],
+          [0.1, 0.98],
+          [0.42, 1.02],
+          [0.46, 0.7],
+          [0.24, 0.2],
+        ],
+        duo('#9a6a3a', '#7a4f28'),
+        11,
+      );
+      for (let i = 0; i < 11; i++) {
+        const a = i * 0.571;
+        m.tube(
+          [
+            [Math.cos(a) * 0.86, 0.12 + (i % 3) * 0.12, Math.sin(a) * 0.86],
+            [Math.cos(a + 0.75) * 1.16, 0.3 + (i % 2) * 0.16, Math.sin(a + 0.75) * 1.16],
+          ],
+          [0.05, 0.02],
+          4,
+          i % 2 ? '#b5844a' : '#8a5c30',
+        );
+      }
+      for (const [x, z] of [
+        [-0.3, 0.32],
+        [-0.34, -0.26],
+      ])
+        m.at({ x, y: 0.55, z, rz: 0.4 }, () => m.ball(0.25, 0.21, 0.21, 7, 5, '#a5e2ea'));
+      m.at({ x: 0.26, y: 0.68 }, () => {
+        m.ball(0.33, 0.34, 0.33, 8, 6, '#ffe04a');
+        m.tube(
+          [
+            [0.28, 0, 0],
+            [0.52, -0.02, 0],
+          ],
+          [0.12, 0.01],
+          4,
+          '#ff8a2b',
+        );
+        both((s) => m.at({ x: 0.25, y: 0.13, z: s * 0.15 }, () => m.ball(0.06, 0.06, 0.05, 5, 3, '#17100f')));
+      });
+    },
+    cap(m) {
+      dome(
+        m,
+        [
+          [-0.12, 0.96],
+          [0.25, 0.92],
+          [0.58, 0.6],
+          [0.72, 0.05],
+        ],
+        sides('#4ab8e8', '#ffffff'),
+        8,
+      );
+      m.at({ y: -0.02, rz: -0.12 }, () =>
+        m.plate(
+          [
+            [0.6, -0.72],
+            [1.45, -0.56],
+            [1.72, 0],
+            [1.45, 0.56],
+            [0.6, 0.72],
+          ],
+          0.06,
+          '#ff7a5c',
+        ),
+      );
+      m.at({ y: 0.74 }, () => m.ball(0.1, 0.08, 0.1, 6, 3, '#ff7a5c'));
+    },
+    bucket: (m) => {
+      dome(
+        m,
+        [
+          [-0.24, 1.34],
+          [-0.2, 1.36],
+          [0.12, 0.92],
+        ],
+        sides('#ffb04a', '#ffc46e'),
+        10,
+      );
+      dome(
+        m,
+        [
+          [0.1, 0.92],
+          [0.68, 0.74],
+          [0.74, 0.5],
+        ],
+        sides('#ffc46e', '#ffb04a'),
+        10,
+      );
+      dome(
+        m,
+        [
+          [0.12, 0.95],
+          [0.3, 0.9],
+        ],
+        '#2ec4b6',
+        10,
+      );
+    },
+    pineapple(m) {
+      m.at({ y: 0.6, rz: FRONT }, () => m.ball(0.82, 0.58, 0.58, 9, 7, duo('#f2b632', '#d99322')));
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4,
+          r = 0.08 + (i % 3) * 0.09;
+        m.tube(
+          [
+            [Math.cos(a) * r, 1.25, Math.sin(a) * r],
+            [Math.cos(a) * r * 3.4, 1.95 - (i % 3) * 0.2, Math.sin(a) * r * 3.4],
+          ],
+          [0.13, 0.005],
+          4,
+          i % 2 ? '#4f9a3e' : '#6cbf45',
+        );
+      }
+    },
+    icecream(m) {
+      m.at({ y: 0.32 }, () => m.ball(0.86, 0.62, 0.86, 9, 6, duo('#ffb3cf', '#ff9fc4')));
+      m.at({ x: -0.18, y: 0.5, rz: 0.22 }, () =>
+        m.lathe(
+          [
+            [0.1, 0.66],
+            [1.55, 0.03],
+          ],
+          9,
+          duo('#e0a862', '#c98a46'),
+        ),
+      );
+      for (const [a, l] of [
+        [0.4, 0.5],
+        [1.5, 0.34],
+        [2.6, 0.55],
+        [3.9, 0.4],
+        [5.2, 0.62],
+      ])
+        m.tube(
+          [
+            [Math.cos(a) * 0.8, 0.2, Math.sin(a) * 0.8],
+            [Math.cos(a) * 1.02, 0.1 - l, Math.sin(a) * 1.02],
+          ],
+          [0.16, 0.1],
+          6,
+          '#ff9fc4',
+        );
+      m.at({ x: 0.62, y: 0.72, z: 0.3 }, () => m.ball(0.17, 0.17, 0.17, 6, 4, '#e2342f'));
+    },
+    acorn(m) {
+      dome(
+        m,
+        [
+          [-0.2, 1],
+          [0.05, 1.08],
+          [0.4, 0.84],
+          [0.66, 0.3],
+          [0.7, 0.05],
+        ],
+        duo('#a5673a', '#7f4a26'),
+        12,
+      );
+      m.tube(
+        [
+          [0, 0.62, 0],
+          [-0.12, 1.05, 0],
+        ],
+        [0.12, 0.08],
+        5,
+        '#6e3f1f',
+      );
+    },
+    beanie(m) {
+      dome(
+        m,
+        [
+          [-0.24, 1],
+          [0.08, 1.02],
+        ],
+        sides('#f4ead2', '#e0d2b0'),
+        12,
+      );
+      dome(
+        m,
+        [
+          [0.06, 0.96],
+          [0.34, 0.86],
+          [0.6, 0.54],
+          [0.74, 0.05],
+        ],
+        (i) => ['#d8402c', '#f4ead2', '#d8402c'][i],
+        10,
+      );
+      m.at({ y: 0.88 }, () => m.ball(0.27, 0.27, 0.27, 7, 5, '#f4ead2'));
+    },
+    pumpkin(m) {
+      m.at({ y: 0.52, rz: FRONT }, () =>
+        m.ball(
+          0.66,
+          0.92,
+          0.92,
+          12,
+          6,
+          (_, j) => (j % 2 ? '#f07a1c' : '#d95f0e'),
+          (t) => Math.pow(Math.sin(t * Math.PI), 0.7),
+        ),
+      );
+      m.tube(
+        [
+          [0, 1.05, 0],
+          [-0.1, 1.42, 0],
+        ],
+        [0.15, 0.1],
+        5,
+        '#5c8a34',
+      );
+      both((s) =>
+        m.at({ x: 0.86, y: 0.66, z: s * 0.32, ry: FRONT }, () =>
+          m.gem(
+            [
+              [-0.17, -0.12],
+              [0.17, -0.12],
+              [0, 0.18],
+            ],
+            '#ffe27a',
+            { h: 0.03, thick: 0.06 },
+          ),
+        ),
+      );
+      m.at({ x: 0.88, y: 0.32, ry: FRONT }, () =>
+        m.gem(
+          [
+            [-0.42, 0.1],
+            [-0.2, -0.08],
+            [-0.08, 0.02],
+            [0.08, -0.1],
+            [0.2, 0],
+            [0.42, 0.1],
+            [0, -0.22],
+          ],
+          '#ffe27a',
+          { h: 0.03, thick: 0.06 },
+        ),
+      );
+    },
+    cauldron(m) {
+      const iron = sides('#4a4660', '#383450');
+      dome(
+        m,
+        [
+          [-0.1, 0.5],
+          [0.12, 0.92],
+          [0.5, 1],
+          [0.78, 0.8],
+        ],
+        iron,
+        10,
+      );
+      dome(
+        m,
+        [
+          [0.76, 0.94],
+          [0.92, 0.94],
+        ],
+        '#5c5876',
+        10,
+      );
+      dome(
+        m,
+        [
+          [0.84, 0.82],
+          [0.92, 0.78],
+        ],
+        '#7ed63a',
+        10,
+      );
+      for (const [x, y, z, r] of [
+        [0.3, 1, 0.2, 0.26],
+        [-0.32, 1.02, 0.1, 0.32],
+        [0.05, 0.98, -0.4, 0.22],
+        [-0.1, 1.34, 0.12, 0.17],
+        [0.3, 1.5, 0, 0.11],
+      ])
+        m.at({ x, y, z }, () => m.ball(r, r, r, 7, 5, r > 0.25 ? '#97e452' : '#b8f07a'));
+      both((s) => m.at({ y: 0.42, z: s * 1.02 }, () => m.hoop(0.2, 0.2, 0.06, 4, '#5c5876')));
+    },
+    nightcap(m) {
+      m.tube(
+        [
+          [0, 0, 0],
+          [-0.1, 0.62, 0],
+          [-0.6, 1.06, -0.12],
+          [-1.12, 0.72, -0.35],
+        ],
+        [0.82, 0.6, 0.32, 0.1],
+        8,
+        (i) => (i % 2 ? '#8fb4f0' : '#5a7ad8'),
+      );
+      dome(
+        m,
+        [
+          [-0.18, 0.96],
+          [0.12, 0.96],
+        ],
+        '#f4f7fa',
+      );
+      m.at({ x: -1.18, y: 0.6, z: -0.38 }, () => m.gem(star(0.34), '#ffd23a', { h: 0.1, thick: 0.05 }));
+    },
+    boppers(m) {
+      m.tube(
+        [
+          [0, -0.1, -0.72],
+          [0, 0.08, 0],
+          [0, -0.1, 0.72],
+        ],
+        0.08,
+        5,
+        '#7a4fc0',
+      );
+      both((s) => {
+        m.tube(
+          [
+            [0, 0, s * 0.3],
+            [0.1, 0.32, s * 0.38],
+            [0, 0.6, s * 0.46],
+            [0.1, 0.9, s * 0.54],
+          ],
+          0.045,
+          4,
+          '#c9b6ff',
+        );
+        m.at({ x: 0.12, y: 1.18, z: s * 0.58, ry: FRONT }, () =>
+          m.gem(star(0.36), s > 0 ? '#ffd23a' : '#ff6fa3', { h: 0.12, thick: 0.06 }),
+        );
+      });
+    },
+    moon(m) {
+      const arc = Array.from({ length: 9 }, (_, i) => {
+        const a = -2.2 + i * 0.55;
+        return [0, 0.92 - Math.cos(a) * 0.62, Math.sin(a) * 0.62];
+      });
+      m.tube(arc, [0.01, 0.12, 0.22, 0.29, 0.32, 0.29, 0.22, 0.12, 0.01], 6, duo('#fff0b0', '#ffe27a'));
+      m.at({ y: 1.02, ry: FRONT }, () => m.gem(star(0.22), '#ffffff', { h: 0.08, thick: 0.03 }));
+    },
+    space(m) {
+      m.at({ x: 0.12, y: -0.74 }, () => {
+        m.ball(1.52, 1.46, 1.46, 11, 8, '#c4ecff48');
+        m.at({ x: -0.3, y: -1.02 }, () =>
+          m.lathe(
+            [
+              [-0.18, 1],
+              [0.12, 1.12],
+              [0.3, 1],
+            ],
+            11,
+            sides('#ffffff', '#dfe6ee'),
+          ),
+        );
+        both((s) => m.at({ z: s * 1.42 }, () => m.ball(0.24, 0.24, 0.13, 7, 4, '#ff7a5c')));
+      });
+      m.tube(
+        [
+          [-0.5, 0.42, 0.5],
+          [-0.62, 1.1, 0.6],
+        ],
+        0.04,
+        4,
+        '#dfe6ee',
+      );
+      m.at({ x: -0.62, y: 1.14, z: 0.6 }, () => m.ball(0.12, 0.12, 0.12, 6, 4, '#ff4f6a'));
+    },
+    ufo(m) {
+      m.at({ y: 0.34, rx: 0.08 }, () => {
+        m.lathe(
+          [
+            [-0.28, 0.42],
+            [0, 1.32],
+            [0.12, 1.34],
+            [0.36, 0.6],
+          ],
+          12,
+          sides('#c9d2e4', '#a9b4cc'),
+        );
+        m.at({ y: 0.32 }, () => m.ball(0.58, 0.55, 0.58, 9, 6, '#7ff0b8a0'));
+        m.at({ y: 0.48 }, () => m.ball(0.2, 0.26, 0.2, 6, 4, '#7ed63a'));
+        for (let i = 0; i < 8; i++)
+          m.at({ x: Math.cos(i * 0.785) * 1.22, y: 0.1, z: Math.sin(i * 0.785) * 1.22 }, () =>
+            m.ball(0.12, 0.1, 0.12, 6, 3, i % 2 ? '#ffd23a' : '#ff6fa3'),
+          );
+      });
+    },
+    feather(m) {
+      m.at({ rz: 0.1 }, () => {
+        m.tube(
+          [
+            [-1.1, 0.12, 0],
+            [-0.3, 0.3, 0],
+            [0.7, 0.05, 0],
+            [1.4, -0.12, 0],
+          ],
+          [0.3, 0.76, 0.6, 0.02],
+          7,
+          sides('#4f9a3e', '#3f8433'),
+        );
+        m.at({ x: -0.2, y: 0.4, z: 0.62, rz: 0.75, ry: 0.35 }, () =>
+          m.gem(
+            [
+              [0, 0],
+              [0.18, 0.5],
+              [0.14, 1.2],
+              [0, 1.5],
+              [-0.14, 1.1],
+              [-0.12, 0.4],
+            ],
+            (i) => (i < 3 ? '#ef5236' : '#c93824'),
+            { h: 0.05, thick: 0.03, mid: [0, 0.75] },
+          ),
+        );
+      });
+    },
+    bow(m) {
+      m.at({ x: 0.1, y: 0.42, ry: FRONT }, () => {
+        both((s) =>
+          m.gem(
+            [
+              [s * 0.1, 0],
+              [s * 0.95, 0.52],
+              [s * 1.02, 0],
+              [s * 0.95, -0.42],
+            ],
+            '#ff5f9a',
+            { h: 0.2, thick: 0.14, mid: [s * 0.6, 0.03], side: '#d63d78' },
+          ),
+        );
+        m.ball(0.24, 0.27, 0.27, 7, 5, '#ff8fb8');
+      });
+    },
+    knight(m) {
+      const steel = sides('#d0d8e0', '#b0bac4');
+      dome(
+        m,
+        [
+          [-0.2, 1.02],
+          [0.25, 0.96],
+          [0.6, 0.62],
+          [0.78, 0.05],
+        ],
+        steel,
+        10,
+      );
+      dome(
+        m,
+        [
+          [-0.28, 1.06],
+          [-0.1, 1.06],
+        ],
+        '#ffc021',
+        10,
+      );
+      m.box([0.92, -0.78, -0.09], [1.1, 0, 0.09], '#ffc021');
+      for (let i = 0; i < 7; i++)
+        m.tube(
+          [
+            [0.42 - i * 0.2, 0.62 - Math.abs(i - 2) * 0.07, 0],
+            [0.12 - i * 0.24, 1.32 - Math.abs(i - 2) * 0.12, 0],
+          ],
+          [0.16, 0.03],
+          5,
+          i % 2 ? '#e2342f' : '#c42822',
+        );
+    },
+    jester(m) {
+      dome(
+        m,
+        [
+          [-0.14, 0.98],
+          [0.2, 0.92],
+          [0.4, 0.7],
+        ],
+        (_, j) => ['#7a4fc0', '#ffc021', '#2ec4b6'][j % 3],
+        9,
+      );
+      for (const [x, z, a] of [
+        [0, 1, '#7a4fc0'],
+        [0, -1, '#2ec4b6'],
+        [-1, 0, '#e2342f'],
+      ]) {
+        m.tube(
+          [
+            [x * 0.1, 0.25, z * 0.1],
+            [x * 0.5, 0.92, z * 0.5],
+            [x * 1.12, 0.82, z * 1.12],
+            [x * 1.38, 0.32, z * 1.38],
+          ],
+          [0.62, 0.42, 0.24, 0.08],
+          7,
+          a,
+        );
+        m.at({ x: x * 1.42, y: 0.2, z: z * 1.42 }, () => m.ball(0.17, 0.17, 0.17, 7, 5, '#ffd23a'));
+      }
+    },
+    tiara(m) {
+      const at = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+      for (let i = -4; i < 4; i++)
+        m.tube([at(i * 0.34, 0.92, 0.02), at((i + 1) * 0.34, 0.92, 0.02)], 0.09, 4, '#fff0c4');
+      for (let i = -3; i <= 3; i++)
+        m.tube(
+          [at(i * 0.36, 0.92, 0.04), at(i * 0.36, 1.02, 1 - Math.abs(i) * 0.21)],
+          [0.13, 0.01],
+          4,
+          '#ffe9a8',
+        );
+      m.at({ x: 1.02, y: 0.34, ry: FRONT }, () =>
+        m.gem(
+          [
+            [0, 0.3],
+            [0.2, 0.06],
+            [0, -0.24],
+            [-0.2, 0.06],
+          ],
+          '#7fe4ff',
+          { h: 0.14, thick: 0.04 },
+        ),
+      );
+      both((s) => {
+        const [x, y, z] = at(s * 0.72, 1, 0.24);
+        m.at({ x, y, z }, () => m.ball(0.12, 0.12, 0.12, 6, 4, '#ff8fb8'));
+      });
+    },
+    horns(m) {
+      both((s) =>
+        m.tube(
+          [
+            [0.15, -0.1, s * 0.6],
+            [0, 0.55, s * 0.95],
+            [-0.55, 1.05, s * 1.05],
+            [-1.2, 1.12, s * 0.82],
+          ],
+          [0.32, 0.26, 0.16, 0.005],
+          6,
+          (i) => (i % 2 ? '#e8503a' : '#b3241a'),
+        ),
+      );
+      for (let i = 0; i < 4; i++)
+        m.tube(
+          [
+            [0.35 - i * 0.36, 0.05 - i * 0.04, 0],
+            [0.12 - i * 0.4, 0.55 - i * 0.07, 0],
+          ],
+          [0.18, 0.005],
+          4,
+          '#ffb02a',
+        );
+    },
+    diamond(m) {
+      crown(m, 1.75, 0, '#a5ecff', '#ffffff', 7);
+      m.lathe(
+        [
+          [-0.12, 0.96],
+          [0.12, 0.96],
+        ],
+        12,
+        '#ffd23a',
+      );
+      m.at({ x: 0.98, y: 0.24, ry: FRONT }, () =>
+        m.gem(
+          [
+            [0, 0.42],
+            [0.28, 0.14],
+            [0, -0.28],
+            [-0.28, 0.14],
+          ],
+          '#ff7ac0',
+          { h: 0.2, thick: 0.06 },
+        ),
+      );
+    },
+    flowers(m) {
+      for (let i = 0; i < 8; i++) {
+        const a = i * 0.785;
+        m.at({ x: Math.cos(a) * 0.8, y: 0.06, z: Math.sin(a) * 0.8, ry: FRONT - a }, () =>
+          m.at({ rx: -0.7 }, () =>
+            flower(m, 0.46, 5, ['#ff8fb8', '#ffffff', '#c9a4ff', '#ffd84a'][i % 4], '#ff9a2b'),
+          ),
+        );
+      }
+    },
+    horn(m) {
+      dome(
+        m,
+        [
+          [-0.2, 1],
+          [0.1, 0.98],
+          [0.42, 0.62],
+          [0.54, 0.05],
+        ],
+        sides('#2bb39c', '#1c8f80'),
+        8,
+      );
+      m.tube(
+        [
+          [0.35, 0.3, 0],
+          [0.98, 0.62, 0],
+          [1.06, 1.62, 0],
+        ],
+        [0.36, 0.26, 0.006],
+        6,
+        '#ffe2a8',
+      );
+    },
+    vespera(m) {
+      crown(m, 1.7, 0, '#d62f7c', '#ffd23a', 8);
+      m.lathe(
+        [
+          [-0.14, 0.94],
+          [0.12, 0.94],
+        ],
+        10,
+        sides('#4a1040', '#5e1652'),
+      );
+    },
+  });
+  OPEN.push('flowers', 'space', 'tiara');
+
+  // ==== Glasses. The eyes sit at x 1.08, y 0.24, z -0.47 and 0.47 ====
+  const lens = (m, fn) => both((s) => m.at({ x: 1.1, y: 0.24, z: s * 0.47, ry: FRONT }, () => fn(s)));
+  const bridge = (m, col, r = 0.05) => {
+    m.tube(
+      [
+        [1.12, 0.3, -0.12],
+        [1.15, 0.33, 0],
+        [1.12, 0.3, 0.12],
+      ],
+      r,
+      4,
+      col,
+    );
+    both((s) =>
+      m.tube(
+        [
+          [1.05, 0.3, s * 0.86],
+          [0.2, 0.34, s * 1.02],
+        ],
+        r,
+        4,
+        col,
+      ),
+    );
+  };
+  const rims = (m, col, r = 0.4, w = 0.06) => {
+    lens(m, () => m.hoop(r, r, w, 5, col));
+    bridge(m, col, w);
+  };
+  const shades = (m, pts, col, frame) => {
+    lens(m, (s) =>
+      m.gem(
+        pts.map(([x, y]) => [x * s, y]),
+        col,
+        { h: 0.05, thick: 0.05, side: frame },
+      ),
+    );
+    bridge(m, frame);
+  };
+  Object.assign(FACES, {
+    round: (m) => rims(m, '#7a4314'),
+    sun: (m) =>
+      shades(
+        m,
+        [
+          [-0.4, 0.3],
+          [0.44, 0.34],
+          [0.38, -0.12],
+          [0.16, -0.34],
+          [-0.2, -0.32],
+          [-0.38, -0.08],
+        ],
+        '#2c2a3c',
+        '#17141c',
+      ),
+    stars: (m) => shades(m, star(0.52), '#ff6fa3', '#ffd23a'),
+    gold: (m) => rims(m, '#ffd23a', 0.42, 0.085),
+    snorkel(m) {
+      m.at({ x: 1.12, y: 0.24, ry: FRONT }, () =>
+        m.gem(
+          [
+            [-1, 0.4],
+            [1, 0.4],
+            [1.04, -0.1],
+            [0.6, -0.36],
+            [-0.6, -0.36],
+            [-1.04, -0.1],
+          ],
+          '#9fe4ff70',
+          { h: 0.06, thick: 0.05, side: '#ff7a5c' },
+        ),
+      );
+      both((s) =>
+        m.tube(
+          [
+            [1.05, 0.3, s * 1.0],
+            [0.2, 0.34, s * 1.03],
+          ],
+          0.09,
+          4,
+          '#2c5a8a',
+        ),
+      );
+      m.tube(
+        [
+          [0.95, -0.5, 0.5],
+          [0.8, -0.3, 1.1],
+          [0.5, 0.6, 1.24],
+          [0.3, 1.5, 1.22],
+        ],
+        0.11,
+        6,
+        '#ff7a5c',
+      );
+      m.at({ x: 0.28, y: 1.56, z: 1.22 }, () => m.ball(0.17, 0.12, 0.17, 6, 4, '#ffe27a'));
+    },
+    patch(m) {
+      m.at({ x: 1.12, y: 0.22, z: 0.47, ry: FRONT }, () =>
+        m.gem(
+          [
+            [-0.42, 0.3],
+            [0.42, 0.3],
+            [0.36, -0.16],
+            [0, -0.42],
+            [-0.36, -0.16],
+          ],
+          '#2a2330',
+          { h: 0.07, thick: 0.05 },
+        ),
+      );
+      m.tube(
+        [
+          [0.98, 0.5, 0.86],
+          [1.1, 0.62, 0.1],
+          [0.75, 0.9, -0.62],
+          [0, 0.82, -0.74],
+        ],
+        0.05,
+        4,
+        '#2a2330',
+      );
+    },
+    monocle(m) {
+      m.at({ x: 1.12, y: 0.24, z: 0.47, ry: FRONT }, () => m.hoop(0.42, 0.42, 0.075, 5, '#ffc021'));
+      m.tube(
+        [
+          [1.1, -0.14, 0.62],
+          [1.0, -0.6, 0.84],
+          [0.6, -0.9, 0.8],
+        ],
+        0.035,
+        4,
+        '#ffd84a',
+      );
+    },
+    visor(m) {
+      const arc = Array.from({ length: 9 }, (_, i) => {
+        const a = -1.2 + i * 0.3;
+        return [Math.cos(a) * 1.2, 0.26, Math.sin(a) * 1.12];
+      });
+      m.tube(arc, 0.24, 5, (i) => (i % 2 ? '#2cf5d8d0' : '#5cc8f5d0'));
+      both((s) => m.at({ x: 0.36, y: 0.28, z: s * 1.06 }, () => m.ball(0.2, 0.26, 0.12, 6, 4, '#3a3162')));
+    },
+    mask(m) {
+      m.at({ x: 0.86, y: 0.26, ry: FRONT }, () =>
+        m.gem(
+          [
+            [-1.15, 0.62],
+            [-0.5, 0.44],
+            [0, 0.3],
+            [0.5, 0.44],
+            [1.15, 0.62],
+            [0.95, -0.12],
+            [0.45, -0.34],
+            [0, -0.06],
+            [-0.45, -0.34],
+            [-0.95, -0.12],
+          ],
+          (k) => (k % 2 ? '#8a4fc0' : '#7a3fb0'),
+          { h: 0.05, thick: 0.07, side: '#ffc021' },
+        ),
+      );
+      for (const [y, l] of [
+        [0.7, 0.75],
+        [0.62, 1],
+        [0.5, 0.8],
+      ])
+        m.tube(
+          [
+            [0.8, y, 0.95],
+            [0.5, y + l, 1.25 + (0.7 - y)],
+          ],
+          [0.12, 0.01],
+          4,
+          l > 0.9 ? '#ffd23a' : '#ff6fa3',
+        );
+    },
+    granny(m) {
+      rims(m, '#ffc021', 0.42, 0.06);
+      m.at({ x: -0.62, y: 0.82 }, () => m.ball(0.44, 0.4, 0.44, 8, 6, duo('#efeaf4', '#d9d2e2')));
+      m.tube(
+        [
+          [-0.62, 1.05, -0.5],
+          [-0.62, 1.05, 0.5],
+        ],
+        0.04,
+        4,
+        '#ff8fb8',
+      );
+    },
+  });
+
+  // ==== Wings ====
+  const cycle =
+    (...cols) =>
+    (i) =>
+      cols[i % cols.length];
+  Object.assign(WINGS, {
+    leaf: { shape: 'round', front: cycle('#7fce4eee', '#6cbf45ee'), back: '#a3d44aee' },
+    ladybird: { shape: 'round', front: cycle('#e8503a', '#e8503a', '#2a2330'), back: '#c4ecffaa' },
+    butterfly: {
+      shape: 'round',
+      front: cycle('#ff9a2b', '#2a1c20', '#ffb84a'),
+      back: cycle('#ffcf57', '#2a1c20'),
+      size: 1.15,
+    },
+    glass: {
+      shape: 'round',
+      front: cycle('#ff5f7ed8', '#ffd23ad8', '#4fd08ad8', '#5cb4f0d8', '#a566f0d8'),
+      back: cycle('#5cb4f0d8', '#ff9a2bd8', '#ff5f7ed8', '#ffd23ad8'),
+      size: 1.2,
+    },
+    surf: { front: cycle('#4ab8e8dd', '#8fdcf5dd'), back: '#ffffffdd' },
+    cobweb: { shape: 'bat', front: '#ffffff90', back: '#e4e0f090' },
+    bat: { shape: 'bat', front: cycle('#5a3a8a', '#4a2c74'), back: '#3a2160', size: 1.15 },
+    phoenix: {
+      shape: 'feather',
+      front: cycle('#ffd23a', '#ff9a2b', '#f0552b'),
+      back: cycle('#f0552b', '#c93824'),
+      size: 1.3,
+    },
+    frost: { shape: 'thin', front: '#d4f5ffd0', back: '#a5e2f7d0', size: 1.05 },
+    neon: { front: '#2cf5d8c8', back: '#ff4fd8c8', size: 1.05 },
+    aurora: {
+      shape: 'feather',
+      front: cycle('#5ff0b8dd', '#5cc8f5dd', '#9a7cf5dd', '#e06af0dd'),
+      back: cycle('#9a7cf5dd', '#5ff0b8dd', '#5cc8f5dd'),
+      size: 1.3,
+    },
+    silk: { shape: 'round', front: '#fff0f7cc', back: '#ffd0e4cc' },
+    dragonfly: { shape: 'thin', front: '#9ff0dccc', back: '#c9a4ffcc', size: 1.25 },
+    angel: { shape: 'feather', front: cycle('#ffffff', '#eef3fa'), back: '#dfe8f4', size: 1.25 },
+    gold: {
+      shape: 'feather',
+      front: cycle('#ffe27a', '#ffc021', '#ffd84a'),
+      back: cycle('#f0a01c', '#ffc021'),
+      size: 1.3,
+    },
+  });
+
+  // ==== Colours ====
+  const gems = (a, c, d, b, fur) => ({ a, b, head: a, fur, paint: (i, j) => [a, c, d][(i * 2 + j) % 3] });
+  const hash = (i, j) => {
+    const v = Math.sin(i * 12.9 + j * 78.2) * 43758.5;
+    return v - Math.floor(v);
+  };
+  Object.assign(COATS, {
+    clover: { a: '#6cbf45', b: '#1f4a24', head: '#7fce4e', fur: '#d9f2b4' },
+    buttercup: { a: '#ffee9a', b: '#8a6a1c', head: '#fff3ad', fur: '#fffbe0' },
+    blossom: {
+      a: '#ffb3cf',
+      b: '#a8487a',
+      head: '#ffc4da',
+      fur: '#ffffff',
+      rings: ['#ff8fb8', '#ffffff', '#ffb3cf'],
+    },
+    lemon: { a: '#fff04a', b: '#5a8a2c', head: '#fff36e', fur: '#f4ffc4' },
+    melon: {
+      a: '#ff5a6a',
+      b: '#1f4a24',
+      head: '#4fa84a',
+      fur: '#ff8a94',
+      rings: ['#2f7a3a', '#e8ffd9', '#ff5a6a', '#ff7480'],
+    },
+    tropical: {
+      a: '#ff8a5c',
+      b: '#0f4a52',
+      head: '#2ec4b6',
+      fur: '#ffd6a0',
+      rings: ['#ff8a5c', '#2ec4b6', '#ffd23a'],
+    },
+    rust: { a: '#c8743c', b: '#3c1f14', head: '#d68a50', fur: '#f0cfa8' },
+    pumpkin: { a: '#f5a04a', b: '#3f6a2c', head: '#f7b060', fur: '#ffe6c0' },
+    bones: { a: '#f4f1e6', b: '#17141c', head: '#f4f1e6', fur: '#2a2634' },
+    franken: { a: '#7fbf5a', b: '#4a2a6a', head: '#8fce68', fur: '#8a62c0' },
+    ghost: { a: '#f4faffa8', b: '#c4d8ee90', head: '#f8fcffc0', fur: '#ffffff98' },
+    dusk: { a: '#f08a7a', b: '#4a2a6a', head: '#f5a090', fur: '#f7d0dc' },
+    teal: { a: '#2ea8a0', b: '#0d3a42', head: '#3cbcb2', fur: '#bdeee8' },
+    neon: { a: '#2cf5d8', b: '#14121c', head: '#24203a', fur: '#ff3fd0' },
+    nebula: {
+      a: '#a55af0',
+      b: '#241048',
+      head: '#8a4fe0',
+      fur: '#ff9ad0',
+      rings: ['#3a1c6a', '#7a3fd0', '#e05ac8', '#ff9ad0'],
+    },
+    galaxy: {
+      a: '#2a1c60',
+      b: '#120c2c',
+      head: '#2a1c60',
+      fur: '#3a2478',
+      paint: (i, j) => {
+        const h = hash(i + 1, j + 1);
+        return h > 0.86
+          ? '#ffffff'
+          : h > 0.74
+            ? '#8fe4ff'
+            : h > 0.64
+              ? '#e07af5'
+              : h > 0.34
+                ? '#2c1d68'
+                : '#1c1448';
+      },
+    },
+    ruby: gems('#f0475f', '#d42c48', '#ff7086', '#5a0f22', '#ffc4cc'),
+    sapphire: gems('#4a7af5', '#345fe0', '#7a9eff', '#131f5c', '#ccdaff'),
+    emerald: gems('#2fc47a', '#1fa862', '#5fe09a', '#0c4a2c', '#c4f5da'),
+    amethyst: gems('#a566f0', '#8a48dc', '#c293fa', '#35135c', '#e8d4ff'),
+    chess: {
+      a: '#f7f3ea',
+      b: '#1c1a24',
+      head: '#f7f3ea',
+      fur: '#f7f3ea',
+      paint: (i, j) => ((i + j) % 2 ? '#f7f3ea' : '#2a2634'),
+    },
+    gold: gems('#ffcf3a', '#f0a81c', '#fff09a', '#a8700c', '#ffe98a'),
+    china: {
+      a: '#ffffff',
+      b: '#2c4fa8',
+      head: '#ffffff',
+      fur: '#ffffff',
+      paint: (i, j) => ((i * 3 + j) % 5 === 0 ? '#3f6ad0' : (i + j) % 4 === 0 ? '#dce8ff' : '#ffffff'),
+    },
+    prism: {
+      a: '#ffffff',
+      b: '#3a3162',
+      head: '#ffffff',
+      fur: '#ffffff',
+      paint: (i, j) => ['#ff7a94', '#ffb84a', '#fff07a', '#7ae8a0', '#7ac8ff', '#c08aff'][(i + j * 2) % 6],
+    },
+  });
+
+  // ==== Trails. Each piece is about 10 pixels across ====
+  const poly = (n, r, y = r) =>
+    Array.from({ length: n }, (_, i) => [Math.cos((i / n) * 6.283) * r, Math.sin((i / n) * 6.283) * y]);
+  const half = (g, a, b, l, w) => {
+    shape(
+      g,
+      [
+        [-l, 0],
+        [-l * 0.1, -w],
+        [l, 0],
+      ],
+      a,
+    );
+    shape(
+      g,
+      [
+        [-l, 0],
+        [-l * 0.1, w],
+        [l, 0],
+      ],
+      b,
+    );
+  };
+  Object.assign(TRAILS, {
+    leaves: (g, n) => half(g, n % 2 ? '#8fdc5a' : '#a3e06a', n % 2 ? '#4f9a3e' : '#6cbf45', 8, 4.5),
+    autumn: (g, n) =>
+      half(g, ['#ffb04a', '#f0702a', '#e8503a'][n % 3], ['#e8802a', '#c94f1e', '#b3301f'][n % 3], 8, 4.8),
+    dandelion(g) {
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 1.3;
+      g.beginPath();
+      for (let i = -2; i <= 2; i++) {
+        g.moveTo(0, 0);
+        g.lineTo(Math.sin(i * 0.5) * 7, -Math.cos(i * 0.5) * 7);
+      }
+      g.moveTo(0, 0);
+      g.lineTo(0, 6);
+      g.stroke();
+      shape(
+        g,
+        poly(5, 1.8).map(([x, y]) => [x, y + 6]),
+        '#c9a05a',
+      );
+    },
+    drops(g) {
+      shape(
+        g,
+        [
+          [0, -8],
+          [5, 1],
+          [3.5, 5.5],
+          [0, 7],
+        ],
+        '#4ab8e8',
+      );
+      shape(
+        g,
+        [
+          [0, -8],
+          [-5, 1],
+          [-3.5, 5.5],
+          [0, 7],
+        ],
+        '#9fe4ff',
+      );
+    },
+    honey(g) {
+      shape(
+        g,
+        [
+          [0, -8],
+          [5, 1],
+          [3.5, 5.5],
+          [0, 7],
+        ],
+        '#f09a10',
+      );
+      shape(
+        g,
+        [
+          [0, -8],
+          [-5, 1],
+          [-3.5, 5.5],
+          [0, 7],
+        ],
+        '#ffd23a',
+      );
+    },
+    popcorn(g) {
+      for (const [x, y, r, c] of [
+        [-3, 2, 4, '#fff3cf'],
+        [3.4, 1.6, 4, '#ffe9a8'],
+        [0, -3, 4.4, '#fffbea'],
+      ])
+        shape(
+          g,
+          poly(7, r).map(([a, b]) => [a + x, b + y]),
+          c,
+        );
+      shape(g, poly(5, 1.8), '#e0a030');
+    },
+    sunbeam: { ribbon: ['#ffa62b', '#ffd23a', '#fff6c4', '#ffd23a', '#ffa62b'] },
+    aurora: { ribbon: ['#5ff0b8', '#5cc8f5', '#7a9cf5', '#a87cf5', '#e06af0'] },
+    bats(g) {
+      shape(
+        g,
+        [
+          [0, -2],
+          [2, -5],
+          [3, -2],
+          [9, -6],
+          [8, 0],
+          [5, -0.5],
+          [3, 3],
+          [0, 1.6],
+          [-3, 3],
+          [-5, -0.5],
+          [-8, 0],
+          [-9, -6],
+          [-3, -2],
+          [-2, -5],
+        ],
+        '#4a2c74',
+      );
+      shape(
+        g,
+        [
+          [-1.6, -1.4],
+          [-0.6, -1.4],
+          [-1, -0.4],
+        ],
+        '#ffd23a',
+      );
+      shape(
+        g,
+        [
+          [1.6, -1.4],
+          [0.6, -1.4],
+          [1, -0.4],
+        ],
+        '#ffd23a',
+      );
+    },
+    ghosts(g) {
+      shape(
+        g,
+        [
+          [-5, 7],
+          [-5, -3],
+          [-2.5, -7],
+          [2.5, -7],
+          [5, -3],
+          [5, 7],
+          [2.6, 4.6],
+          [0, 7],
+          [-2.6, 4.6],
+        ],
+        '#f4faff',
+      );
+      shape(
+        g,
+        poly(5, 1.2, 1.8).map(([x, y]) => [x - 2, y - 2]),
+        '#2a2330',
+      );
+      shape(
+        g,
+        poly(5, 1.2, 1.8).map(([x, y]) => [x + 2, y - 2]),
+        '#2a2330',
+      );
+    },
+    moons: (g) =>
+      shape(
+        g,
+        [
+          [2, -7],
+          [-3, -5],
+          [-5.5, 0],
+          [-3, 5],
+          [2, 7],
+          [-0.6, 3.4],
+          [-1.4, 0],
+          [-0.6, -3.4],
+        ],
+        '#fff0b0',
+      ),
+    fireflies(g) {
+      shape(g, poly(8, 8), 'rgba(220,255,120,.28)');
+      shape(g, poly(7, 4.6), 'rgba(235,255,140,.6)');
+      shape(g, poly(6, 2.4), '#fbffd0');
+    },
+    comets(g) {
+      shape(
+        g,
+        [
+          [-3, -3.4],
+          [15, 0],
+          [-3, 3.4],
+        ],
+        'rgba(127,240,228,.6)',
+      );
+      shape(
+        g,
+        poly(6, 4.6).map(([x, y]) => [x - 4, y]),
+        '#ffffff',
+      );
+    },
+    planets(g, n) {
+      const [a, b] = [
+        ['#ff9a7a', '#d8603f'],
+        ['#8fb4ff', '#4a6ad8'],
+        ['#ffd88a', '#d89a3a'],
+      ][n % 3];
+      shape(g, poly(9, 5), b);
+      shape(g, poly(9, 5).slice(3, 8), a);
+      g.strokeStyle = '#fff3cf';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      for (const [x, y] of poly(12, 9, 2.6)) g.lineTo(x, y);
+      g.closePath();
+      g.stroke();
+    },
+    gold(g, n) {
+      shape(g, poly(6, 5.5), n % 2 ? '#ffd23a' : '#ffe98a');
+      shape(g, poly(6, 3), '#f0a01c');
+    },
+    rubies(g, n) {
+      const [a, b] = [
+        ['#ff8a9c', '#d42c48'],
+        ['#8fb4ff', '#345fe0'],
+        ['#8af0b4', '#1fa862'],
+      ][n % 3];
+      shape(
+        g,
+        [
+          [-6, -2],
+          [-3, -6],
+          [3, -6],
+          [6, -2],
+          [0, 7],
+        ],
+        b,
+      );
+      shape(
+        g,
+        [
+          [-6, -2],
+          [-3, -6],
+          [0, -2],
+          [0, 7],
+        ],
+        a,
+      );
+    },
+    fireworks(g, n) {
+      g.strokeStyle = ['#ff6fa3', '#ffd23a', '#7ff0e4', '#c58af5'][n % 4];
+      g.lineWidth = 2;
+      g.lineCap = 'round';
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = i * 0.785;
+        g.moveTo(Math.cos(a) * 3.4, Math.sin(a) * 3.4);
+        g.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
+      }
+      g.stroke();
+    },
+    flames(g, n) {
+      shape(
+        g,
+        [
+          [0, -10],
+          [4, -3],
+          [6, 2],
+          [3, 7],
+          [-3, 7],
+          [-6, 2],
+          [-3, -1],
+        ],
+        n % 2 ? '#ff6a3c' : '#e8402a',
+      );
+      shape(
+        g,
+        [
+          [0, -3],
+          [3, 3],
+          [1.6, 6.4],
+          [-1.6, 6.4],
+          [-3, 3],
+        ],
+        '#ffd23a',
+      );
+    },
+  });
+})();

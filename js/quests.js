@@ -1,0 +1,80 @@
+// Skins that have to be earned. Some say what to do. The secret ones only give a riddle until they are won.
+// goal is how much is needed, and have() is how far the player has got.
+
+const QUESTS = {
+  'hat.flowers': { goal: 1000, have: () => M.tally.flowers, text: 'Empty 1,000 flowers' },
+  'hat.horn': { goal: 40, have: () => M.bugs?.beetle, text: 'Beat 40 beetles' },
+  'trail.honey': { goal: 75, have: () => M.tally.combs, text: 'Pick up 75 honeycombs on the maps' },
+  'coat.china': {
+    goal: 3,
+    have: () => M.tally.spotless,
+    text: 'From day 3 on, clear 3 days in a row without losing a bee',
+    riddle: 'It cracks if you drop a single bee. Can you carry it for three days?',
+  },
+  'face.granny': {
+    goal: 5,
+    have: () => M.bugs?.weaver,
+    text: 'Beat the Weaver 5 times',
+    riddle: 'She keeps leaving these behind after every fight. Fight number five should do it.',
+  },
+  'trail.flames': {
+    goal: 4,
+    have: () => M.tally.combo,
+    text: 'Beat 4 enemies with one dash',
+    riddle: 'One dash. Not two wasps. Not even three.',
+  },
+  'wings.gold': {
+    goal: 4,
+    have: () => M.dareBest,
+    text: 'Win a challenge run with 4 or more rules',
+    riddle: 'For those who make life harder on purpose, and win anyway.',
+  },
+  'hat.vespera': {
+    goal: 1,
+    have: () => M.tally.swift,
+    text: 'Beat Vespera with half the day to spare',
+    riddle: 'Take it from her while the sun is still high.',
+  },
+  'trail.aurora': {
+    goal: 15,
+    have: () => Math.max(M.far || 0, M.best || 0),
+    text: 'Clear day 15 by flying on after a win',
+    riddle: 'Fly north, past the edge of the map. Day 10 is not the end.',
+  },
+  'coat.prism': {
+    goal: 9,
+    have: () => Object.keys(QUESTS).filter((id) => id !== 'coat.prism' && M.own.includes(id)).length,
+    text: 'Win every other challenge skin',
+    riddle: 'What do you get when every other secret shines at once?',
+  },
+};
+const progress = (id) => Math.min(QUESTS[id].goal, QUESTS[id].have() || 0);
+
+// Remembers the best the player has done at something, or adds to a running total
+const tallyBest = (k, n) => (M.tally[k] = Math.max(M.tally[k] || 0, n));
+const tallyAdd = (k, n = 1) => (M.tally[k] = (M.tally[k] || 0) + n);
+// Called when a day is cleared
+function dayTally() {
+  if (R.day >= 3) R.spotless = G.lost ? 0 : (R.spotless || 0) + 1;
+  tallyBest('spotless', R.spotless || 0);
+  if (G.boss?.kind === 'queen' && G.t >= G.T / 2) tallyBest('swift', 1);
+}
+// Hands over every skin that has been earned
+function checkQuests() {
+  for (const id in QUESTS)
+    if (!M.own.includes(id) && progress(id) >= QUESTS[id].goal) {
+      M.own.push(id);
+      const [slot, k] = id.split('.'),
+        [name, , tier] = OUTFITS.SHOP[slot].items[k];
+      toast({
+        img: thumb(slot, k),
+        title: `${OUTFITS.TIERS[tier].name} skin: ${name}`,
+        text: QUESTS[id].text + '. Put it on in the shop.',
+      });
+      sfx.prize(tier);
+      save();
+    }
+}
+function checkTally() {
+  for (const k in M.tally) if (!(M.tally[k] >= 0) || !Number.isFinite(M.tally[k])) delete M.tally[k];
+}

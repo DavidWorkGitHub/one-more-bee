@@ -18,6 +18,9 @@ let M = {
     combs: 25, // enough for a first hat
     own: [], // things bought in the shop, such as 'hat.party'
     wear: {},
+    crates: { meadow: 1 }, // one crate and one key to start with
+    keys: { meadow: 1 },
+    tally: {}, // counts for the challenge skins
     run: null,
   },
   R = null,

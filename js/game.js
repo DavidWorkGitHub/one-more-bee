@@ -254,6 +254,7 @@ function dash() {
   }
   G.dash = 0.24 * 1.35 ** u('long');
   G.hit.clear();
+  G.combo = 0;
   sfx.dash();
 }
 // Damage that doesn't come from the dash itself: poison, sticky trail, guard bees and pollen bursts
@@ -376,6 +377,7 @@ function step(dt) {
       if (f.a <= 0.01) {
         sfx.gather(f.k);
         G.didFlower = 1;
+        tallyAdd('flowers');
         if (u('bomb')) {
           burst(f.x, f.y, 2.6, '#ffe14f');
           for (const w of [...G.ws, ...(G.boss ? [G.boss] : [])])
@@ -467,6 +469,7 @@ function step(dt) {
     if (w.hp <= 0) {
       R.kills++;
       meet(w.k, 1);
+      if (G.dash > 0) tallyBest('combo', (G.combo = (G.combo || 0) + 1));
       if (u('chain')) G.cd = 0;
       if (u('plague') && w.pz > 0)
         for (const o of G.ws)
@@ -583,7 +586,10 @@ function endDay(ok, why) {
     return retry();
   }
   if (!ok) return over(false, why);
+  const loot = crateDrop();
   dayAchievements();
+  dayTally();
+  checkQuests();
   R.total += got;
   R.stash += got;
   if (u('interest')) R.stash = Math.floor(R.stash * 1.2 ** u('interest'));
@@ -597,7 +603,7 @@ function endDay(ok, why) {
     R.bees += 5;
     note += ' Five bees joined you after the fight.';
   }
-  note += routeReward() + bugNews();
+  note += routeReward() + loot + bugNews();
   nextDay();
 }
 function nextDay() {

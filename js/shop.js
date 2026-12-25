@@ -1,4 +1,4 @@
-// The shop, and the honeycombs that pay for things in it. What it sells is listed in outfits.js.
+// The shop, and the honeycombs that pay for things in it. The items are listed in outfits.js and crate-items.js.
 
 // ==== Honeycombs ====
 // They turn up on the map, stay a few seconds, and are kept at the end of the day, win or lose
@@ -17,6 +17,7 @@ function combs(dt) {
     c.age += dt;
     if (Math.hypot(c.x - G.x, c.y - G.y) < (G.rad || 20) + 22) {
       G.combed = (G.combed || 0) + 1;
+      tallyAdd('combs');
       sfx.comb();
       say(c.x, c.y, '+1 honeycomb', '#ffd23a');
       burst(c.x, c.y, 0.7, '#ffd23a');
@@ -89,24 +90,39 @@ const owns = (slot, k) => k === OUTFITS.SHOP[slot].free || M.own.includes(slot +
 
 // ==== The shop ====
 let trying = {}, // what the bee in the window has on
-  asked = null; // the thing the player last tapped: [slot, item]
+  asked = null, // the thing the player last tapped: [slot, item]
+  tab = 'outfits', // or 'crates'
+  rack = 'hat'; // or another slot, or 'quests'
 const thumbs = {};
 function thumb(slot, k) {
-  return (thumbs[slot + k] ??= (() => {
-    const size = 120;
-    if (slot === 'coat') {
-      const look = OUTFITS.look({ coat: k });
-      return lowpoly
-        .bake(size, MODELS.swarm(0.7, look), { yaw: 0.6, zoom: 0.31, up: 0.12, bright: 1.12 })
-        .toDataURL();
+  return (thumbs[slot + '.' + k] ??= (() => {
+    const size = 120,
+      bake = (tris, view) => lowpoly.bake(size, tris, { bright: 1.12, ...view }).toDataURL();
+    if (slot === 'coat' || (slot === 'wings' && k !== 'bee'))
+      return bake(MODELS.swarm(slot === 'wings' ? 0.95 : 0.7, OUTFITS.look({ [slot]: k })), {
+        yaw: 0.6,
+        zoom: slot === 'wings' ? 0.27 : 0.31,
+        up: slot === 'wings' ? 0.42 : 0.12,
+      });
+    if (slot === 'wings') return bake(MODELS.swarm(0.95), { yaw: 0.6, zoom: 0.27, up: 0.42 });
+    if (slot === 'face' && OUTFITS.FACES[k]) {
+      const m = lowpoly.builder();
+      m.ball(1, 0.96, 1, 8, 6, '#ffc021');
+      MODELS.parts.bigEyes(m, 1);
+      OUTFITS.FACES[k](m);
+      return bake(m.tris, { yaw: 1.2, pitch: 0.12, zoom: 0.31, up: 0.16 });
     }
     if (slot === 'hat' && OUTFITS.HATS[k]) {
       const m = lowpoly.builder();
       OUTFITS.HATS[k](m);
-      const tall = Math.max(...m.tris.flatMap((t) => t.p.map((p) => p[1])));
-      return lowpoly
-        .bake(size, m.tris, { yaw: 0.7, pitch: 0.22, zoom: 0.3, up: tall / 2, bright: 1.12 })
-        .toDataURL();
+      const ys = m.tris.flatMap((t) => t.p.map((p) => p[1])),
+        [low, high] = [Math.min(...ys), Math.max(...ys)];
+      return bake(m.tris, {
+        yaw: 0.7,
+        pitch: 0.22,
+        zoom: Math.min(0.31, 0.8 / Math.max(2.3, high - low + 0.7)),
+        up: (low + high) / 2,
+      });
     }
     const c = document.createElement('canvas'),
       q = c.getContext('2d'),
@@ -126,13 +142,16 @@ function thumb(slot, k) {
         art(q, x > 20 ? 0 : 1);
         q.restore();
       }
-    else if (art === 'ribbon')
-      OUTFITS.RIBBON.forEach((col, i) => {
+    else if (art?.ribbon)
+      art.ribbon.forEach((col, i) => {
         q.strokeStyle = col;
         q.lineWidth = 10;
         q.beginPath();
         for (const x of [-46, -16, 14, 46])
-          q.lineTo(x, (i - 2.5) * 9 + (x < 0 ? 8 : -8) * (Math.abs(x) > 30 ? 0.4 : 1));
+          q.lineTo(
+            x,
+            (i - (art.ribbon.length - 1) / 2) * 9 + (x < 0 ? 8 : -8) * (Math.abs(x) > 30 ? 0.4 : 1),
+          );
         q.stroke();
       });
     else {
@@ -148,62 +167,174 @@ function thumb(slot, k) {
     return c.toDataURL();
   })());
 }
+// Switches the page behind a wave of honeycomb cells
+let wiping = false;
+function wipe(swap) {
+  if (still.matches) return swap();
+  if (wiping) return;
+  wiping = true;
+  const w = innerWidth,
+    h = innerHeight,
+    r = Math.max(46, Math.min(84, w / 11)), // from the middle of a cell to a corner
+    dx = r * 1.732,
+    dy = r * 1.5,
+    cells = [];
+  for (let j = 0; j * dy < h + r * 2; j++)
+    for (let i = 0; i * dx < w + dx * 1.5; i++) {
+      const x = i * dx + (j % 2 ? dx / 2 : 0) - dx / 2,
+        y = j * dy - r / 2,
+        late = Math.round(((x + y * 0.5) / (w + h * 0.5)) * 260);
+      cells.push(
+        `<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${(dx + 2).toFixed(0)}px;height:${(r * 2 + 2).toFixed(0)}px;--w:${late}ms;--c:${['#ffc021', '#ffd257', '#f5a81c'][(i + j * 2) % 3]}"></i>`,
+      );
+    }
+  const box = document.createElement('div');
+  box.className = 'wipe';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = cells.join('');
+  document.body.append(box);
+  sfx.sweep();
+  setTimeout(() => {
+    if ($('t_crates')) swap(); // unless the player has left the shop
+    box.classList.add('out');
+  }, 520);
+  setTimeout(() => {
+    box.remove();
+    wiping = false;
+  }, 1080);
+}
+
 function openShop() {
   mode = 'form';
   trying = { ...M.wear };
   asked = null;
+  tab = readyCount() ? 'crates' : 'outfits';
+  const k = Object.keys(CRATES).find(ready);
+  if (k) picked = k;
   shop();
 }
 function shop() {
-  const { SHOP } = OUTFITS,
-    [slot, k] = asked || [],
-    [label, cost] = asked ? SHOP[slot].items[k] : [],
-    mine = asked && owns(slot, k),
-    short = asked && !mine ? cost - M.combs : 0;
-  const racks = Object.entries(SHOP)
-    .map(
-      ([s, rack]) =>
-        `<section><h3>${rack.name}</h3><div class="rack">${Object.entries(rack.items)
-          .map(([i, [name, price]]) => {
-            const worn = OUTFITS.wearing(s) === i,
-              shown = OUTFITS.wearing(s, trying) === i;
-            return `<button class="ware ${shown ? 'on' : ''}" id="w_${s}_${i}" aria-pressed="${shown}"><img src="${thumb(s, i)}" alt="" width="56" height="56"><b>${name}</b><span>${worn ? 'Wearing' : owns(s, i) ? 'Yours' : price + '<svg aria-hidden="true"><use href="#comb"/></svg><span class="sr"> honeycombs</span>'}</span></button>`;
-          })
-          .join('')}</div></section>`,
-    )
-    .join('');
+  spinning++;
+  const n = readyCount();
   panel(
-    `<div class="row sp"><h2>Shop</h2><span class="jel">${ic('comb')}${combCount(M.combs)}</span></div>
- <div class="shop"><div class="fitting"><canvas id="fit" width="380" height="380" role="img" aria-label="Your bee, wearing what you picked"></canvas>
- <p role="status">${!asked ? 'Pick anything to try it on.' : mine ? `Wearing: ${label}.` : `${label}: ${combCount(cost)}.${short > 0 ? ` You need ${short} more.` : ''}`}</p>
- <div class="row">${asked && !mine ? `<button class="go" id="b_buy" ${short > 0 ? 'disabled' : ''}>Buy for ${cost}</button>` : ''}<button id="b_shut">Back to the hive</button></div>
- </div><div class="racks">${racks}<p>Find honeycombs on the maps while you fly. You keep them even if you lose. Beating a boss gives ${COMB.boss}, and so does your first daily challenge each day.</p></div></div>`,
+    `<div class="row sp"><h2>Shop</h2><div class="tabs" role="tablist">${[
+      ['outfits', 'Outfits', 0],
+      ['crates', 'Crates', n],
+    ]
+      .map(
+        ([k, name, dot]) =>
+          `<button role="tab" id="t_${k}" aria-selected="${tab === k}">${name}${dot ? `<i class="dot">${dot}<span class="sr"> ready to open</span></i>` : ''}</button>`,
+      )
+      .join(
+        '',
+      )}</div><span class="jel">${ic('comb')}${combCount(M.combs)}</span></div>${tab === 'crates' ? cratesPage() : outfitsPage()}`,
     1,
   );
+  for (const k of ['outfits', 'crates'])
+    $('t_' + k).onclick = () => {
+      if (tab === k) return;
+      wipe(() => {
+        tab = k;
+        asked = null;
+        trying = { ...M.wear };
+        shop();
+        $('ov').scrollTop = 0;
+      });
+    };
+  $('b_shut').onclick = home;
+  if (tab === 'crates') cratesOn();
+  else outfitsOn();
+}
+
+// ==== Outfits ====
+const RANK = ['common', 'rare', 'epic', 'legendary', 'mythic'];
+// Everything on one rack: what is for sale, then anything won from crates and challenges
+const onRack = (s) =>
+  Object.entries(OUTFITS.SHOP[s].items)
+    .filter(([k, [, price]]) => price !== null || owns(s, k))
+    .sort(([, a], [, b]) => RANK.indexOf(a[2]) - RANK.indexOf(b[2]));
+function wares(s) {
+  const { SHOP, TIERS } = OUTFITS,
+    list = onRack(s),
+    more = Object.keys(SHOP[s].items).length - list.length;
+  return `<div class="rack">${list
+    .map(([i, [name, price, tier]]) => {
+      const worn = OUTFITS.wearing(s) === i,
+        shown = OUTFITS.wearing(s, trying) === i;
+      return `<button class="ware ${shown ? 'on' : ''}" id="w_${s}_${i}" aria-pressed="${shown}" style="--t:${TIERS[tier]?.col || '#6f9488'}"><img src="${thumb(s, i)}" alt="" width="56" height="56"><b>${name}</b>${tier ? tierTag(tier) : ''}<span>${worn ? 'Wearing' : owns(s, i) ? 'Yours' : price + '<svg aria-hidden="true"><use href="#comb"/></svg><span class="sr"> honeycombs</span>'}</span></button>`;
+    })
+    .join('')}</div>${more ? `<p>${more} more to find in crates and challenges.</p>` : ''}`;
+}
+function questList() {
+  return `<ul class="quests">${Object.keys(QUESTS)
+    .map((id) => {
+      const x = itemOf(id),
+        q = QUESTS[id],
+        got = M.own.includes(id),
+        secret = q.riddle && !got,
+        n = progress(id);
+      return `<li style="--t:${OUTFITS.TIERS[x.tier].col}"><button id="q_${id.replace('.', '_')}" class="ware" ${secret ? 'disabled' : ''} aria-label="${secret ? 'Secret skin' : 'Try on ' + x.name}">${secret ? '<b class="huh" aria-hidden="true">?</b>' : `<img src="${thumb(x.slot, x.k)}" alt="" width="56" height="56">`}</button><div><b>${secret ? '???' : x.name}</b>${tierTag(x.tier)}<p>${secret ? q.riddle : q.text + '.'}</p>${got ? '<p class="done">Yours</p>' : `<span class="meter"><i style="width:${(n / q.goal) * 100}%"></i></span><small>${n} of ${q.goal.toLocaleString('en')}</small>`}</div></li>`;
+    })
+    .join('')}</ul>`;
+}
+function outfitsPage() {
+  const { SHOP, TIERS } = OUTFITS,
+    [slot, k] = asked || [],
+    [label, cost, tier] = asked ? SHOP[slot].items[k] : [],
+    mine = asked && owns(slot, k),
+    sale = asked && !mine && cost !== null,
+    short = sale ? cost - M.combs : 0,
+    won = Object.keys(QUESTS).filter((id) => M.own.includes(id)).length;
+  const line = !asked
+    ? 'Pick anything to try it on.'
+    : mine
+      ? `Wearing: ${label}.`
+      : sale
+        ? `${label}: ${combCount(cost)}.${short > 0 ? ` You need ${short} more.` : ''}`
+        : `${label}. ${QUESTS[slot + '.' + k].text} to win it.`;
+  return `<div class="shop"><div class="fitting"><canvas id="fit" width="380" height="380" style="--f:${TIERS[tier]?.col || '#5fb79a'}" role="img" aria-label="Your bee, wearing what you picked"></canvas>
+ <p role="status">${line}</p>
+ <div class="row">${sale ? `<button class="go" id="b_buy" ${short > 0 ? 'disabled' : ''}>Buy for ${cost}</button>` : ''}<button id="b_shut">Back to the hive</button></div>
+ </div><div class="racks"><div class="chips">${[
+   ...Object.entries(SHOP).map(([s, r]) => [s, r.name]),
+   ['quests', `Challenges ${won}/${Object.keys(QUESTS).length}`],
+ ]
+   .map(([s, name]) => `<button id="s_${s}" aria-pressed="${rack === s}">${name}</button>`)
+   .join('')}</div>${rack === 'quests' ? questList() : wares(rack)}
+ <p>Find honeycombs on the maps while you fly. You keep them even if you lose. Beating a boss gives ${COMB.boss}, and so does your first daily challenge each day.</p></div></div>`;
+}
+function outfitsOn() {
   viewer.show($('fit'), (flap) => MODELS.bee(flap, OUTFITS.look(trying)), {
-    zoom: 0.262,
-    up: 0.3,
+    zoom: 0.235,
+    up: 0.42,
     after: (g, now) => OUTFITS.showTrail(g, now, trying),
   });
-  for (const s in SHOP)
-    for (const i in SHOP[s].items)
-      $(`w_${s}_${i}`).onclick = () => {
-        asked = [s, i];
-        trying[s] = i;
-        if (owns(s, i)) wear(s, i);
-        shop();
-      };
+  for (const s of [...Object.keys(OUTFITS.SHOP), 'quests'])
+    $('s_' + s).onclick = () => {
+      rack = s;
+      shop();
+    };
+  const tap = (s, i) => () => {
+    asked = [s, i];
+    trying[s] = i;
+    if (owns(s, i)) wear(s, i);
+    shop();
+  };
+  if (rack === 'quests') {
+    for (const id in QUESTS) $('q_' + id.replace('.', '_')).onclick = tap(...id.split('.'));
+  } else for (const [i] of onRack(rack)) $(`w_${rack}_${i}`).onclick = tap(rack, i);
   if ($('b_buy'))
     $('b_buy').onclick = () => {
+      const [slot, k] = asked,
+        cost = OUTFITS.SHOP[slot].items[k][1];
       if (M.combs < cost) return;
       M.combs -= cost;
       M.own.push(slot + '.' + k);
       wear(slot, k);
       sfx.buy();
       shop();
-      $(`w_${slot}_${k}`).focus({ preventScroll: true });
+      $(`w_${slot}_${k}`)?.focus({ preventScroll: true });
     };
-  $('b_shut').onclick = home;
 }
 function wear(slot, k) {
   M.wear = { ...M.wear, [slot]: k };

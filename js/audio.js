@@ -442,6 +442,28 @@ const sfx = Object.fromEntries(
       seq('box', [84, 91], 0.07, 0.17);
       voice(bus.fx, t, midi(96), 0.18, 0.05, [['triangle', 1, 1]]);
     },
+    // ---- crates ----
+    unlock(t) {
+      hiss(bus.fx, t, 0.09, 0.3, 'bandpass', 1500, 700, 1.4);
+      voice(bus.fx, t + 0.09, 190, 0.2, 0.3, [['triangle', 1, 1]], { slide: 90 });
+      seq('box', [67, 74], 0.1, 0.12);
+    },
+    // one tile passing the marker. It drops in pitch as the reel slows down
+    click2(t, k) {
+      voice(bus.fx, t, 1500 - 700 * k, 0.045, 0.1 + 0.08 * k, [['triangle', 1, 1]]);
+    },
+    // the better the prize, the longer the tune
+    prize(t, tier) {
+      const n = ['common', 'rare', 'epic', 'legendary', 'mythic'].indexOf(tier);
+      seq('box', [72, 76, 79, 84, 88, 91, 96].slice(0, 3 + n), 0.085, 0.2);
+      if (n > 1) seq('whistle', [84, 88, 91], 0.14, 0.08, 0.25);
+      if (n > 2) hiss(bus.fx, t, 0.9, 0.05, 'highpass', 4000, 9000);
+    },
+    // the honeycomb wave between pages
+    sweep(t) {
+      hiss(bus.fx, t, 0.55, 0.12, 'bandpass', 500, 2600, 0.9, 0.2);
+      seq('marimba', [60, 64, 67, 72], 0.07, 0.08);
+    },
     dash(t) {
       hiss(bus.fx, t, 0.26, 0.3, 'bandpass', 500, 3600, 1.1, 0.02);
       voice(

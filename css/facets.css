@@ -106,6 +106,8 @@ button,
 .det button:not(:disabled),
 .comb .own,
 .comb .sel,
+.tabs [aria-selected='true'],
+.chips [aria-pressed='true'],
 .tut-panel .tut-next {
   background-image: var(--stone);
 }

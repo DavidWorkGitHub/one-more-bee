@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4
+
+**Crates and secret skins**
+
+- Five crates to open: meadow, sunshine, spooky, starlight and royal, with 85 new skins between them. There are two new kinds, glasses and wings.
+- Clear days 2, 4, 7 and 9 of a run to find a crate. Bosses drop a royal crate and its key. You can also buy crates and keys with honeycombs, and everyone starts with one of each.
+- Skins now have a rarity: common, rare, epic, legendary or mythic. There is one mythic in each crate, hidden until you win it.
+- The chances are on screen, and a crate never gives you the same thing twice. Honeycombs only come from playing, and nothing you win makes the game easier or harder.
+- Ten skins can only be won by finishing a challenge. Three say what to do. The other seven are secret, with a riddle and a count of how close you are.
+- The shop has two pages, Outfits and Crates, with a wave of honeycomb between them.
+- With a controller, the shoulder buttons switch between the two pages.
+
 ## 2.3
 
 **The bug book**

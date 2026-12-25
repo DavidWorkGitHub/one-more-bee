@@ -1,5 +1,6 @@
-// Everything the shop sells: hats, colours and dash trails for your bees.
-// Outfits are only for looks. Prices are fixed, in honeycombs, and nothing here changes how the game plays.
+// What your bees can wear: hats, glasses, wings, colours and dash trails.
+// Outfits are only for looks. Nothing here changes how the game plays.
+// The things found in crates and won in challenges are added by crate-items.js.
 
 const OUTFITS = (() => {
   const both = (fn) => [-1, 1].forEach(fn);
@@ -315,62 +316,82 @@ const OUTFITS = (() => {
       }
       g.stroke();
     },
-    rainbow: 'ribbon',
+    rainbow: { ribbon: ['#ef4a4a', '#ff9a2b', '#ffd23a', '#4fc46a', '#4a9cf0', '#8a5fe0'] },
   };
-  const RIBBON = ['#ef4a4a', '#ff9a2b', '#ffd23a', '#4fc46a', '#4a9cf0', '#8a5fe0'];
 
-  // ==== What is for sale: name, price ====
+  // ==== Rarities ====
+  // odds is the share of crate openings that land on each one, while any are left
+  const TIERS = {
+    common: { name: 'Common', col: '#9fc2b4', odds: 60 },
+    rare: { name: 'Rare', col: '#5cb4f0', odds: 26 },
+    epic: { name: 'Epic', col: '#c58af5', odds: 10 },
+    legendary: { name: 'Legendary', col: '#ffc021', odds: 3 },
+    mythic: { name: 'Mythic', col: '#ff5f7e', odds: 1 },
+  };
+
+  // ==== Every item: name, price, rarity ====
+  // A price of null means it is not for sale. Then the fourth entry says where it comes from: a crate, or 'quest'
   const SHOP = {
     hat: {
       name: 'Hats',
       free: 'none',
       items: {
         none: ['No hat', 0],
-        party: ['Party hat', 25],
-        straw: ['Straw hat', 40],
-        santa: ['Santa hat', 50],
-        cowboy: ['Cowboy hat', 60],
-        top: ['Top hat', 80],
-        viking: ['Viking helmet', 100],
-        wizard: ['Wizard hat', 120],
-        halo: ['Halo', 150],
-        crown: ['Royal crown', 200],
+        party: ['Party hat', 25, 'common'],
+        straw: ['Straw hat', 40, 'common'],
+        santa: ['Santa hat', 50, 'common'],
+        cowboy: ['Cowboy hat', 60, 'rare'],
+        top: ['Top hat', 80, 'rare'],
+        viking: ['Viking helmet', 100, 'rare'],
+        wizard: ['Wizard hat', 120, 'epic'],
+        halo: ['Halo', 150, 'epic'],
+        crown: ['Royal crown', 200, 'legendary'],
       },
     },
+    face: { name: 'Glasses', free: 'none', items: { none: ['Nothing', 0] } },
+    wings: { name: 'Wings', free: 'bee', items: { bee: ['Bee wings', 0] } },
     coat: {
       name: 'Colours',
       free: 'honey',
       items: {
         honey: ['Honey', 0],
-        berry: ['Strawberry', 40],
-        mint: ['Mint', 40],
-        blue: ['Blueberry', 60],
-        plum: ['Plum', 60],
-        snow: ['Snow', 90],
-        night: ['Midnight', 90],
-        rainbow: ['Rainbow', 180],
+        berry: ['Strawberry', 40, 'common'],
+        mint: ['Mint', 40, 'common'],
+        blue: ['Blueberry', 60, 'rare'],
+        plum: ['Plum', 60, 'rare'],
+        snow: ['Snow', 90, 'rare'],
+        night: ['Midnight', 90, 'rare'],
+        rainbow: ['Rainbow', 180, 'legendary'],
       },
     },
     trail: {
-      name: 'Dash trails',
+      name: 'Trails',
       free: 'none',
       items: {
         none: ['No trail', 0],
-        petals: ['Petals', 30],
-        bubbles: ['Bubbles', 50],
-        hearts: ['Hearts', 60],
-        stars: ['Stars', 70],
-        snow: ['Snowflakes', 80],
-        rainbow: ['Rainbow', 150],
+        petals: ['Petals', 30, 'common'],
+        bubbles: ['Bubbles', 50, 'common'],
+        hearts: ['Hearts', 60, 'rare'],
+        stars: ['Stars', 70, 'rare'],
+        snow: ['Snowflakes', 80, 'rare'],
+        rainbow: ['Rainbow trail', 150, 'epic'],
       },
     },
   };
+  const FACES = {},
+    WINGS = {};
   // What the bees have on. Without an argument, that is what the player has chosen
   const wearing = (slot, set = M.wear) => (SHOP[slot].items[set?.[slot]] ? set[slot] : SHOP[slot].free);
   // The same, in the form models.js wants
   const look = (set) => {
     const hat = wearing('hat', set);
-    return { coat: COATS[wearing('coat', set)], hat: HATS[hat], open: hat === 'none' || OPEN.includes(hat) };
+    return {
+      coat: COATS[wearing('coat', set)],
+      hat: HATS[hat],
+      face: FACES[wearing('face', set)],
+      wings: WINGS[wearing('wings', set)],
+      open: hat === 'none' || OPEN.includes(hat),
+    };
   };
 
   // ==== Trails in the field ====
@@ -380,7 +401,7 @@ const OUTFITS = (() => {
   // Leaves pieces behind the swarm: plenty in a dash, a few in normal flight
   function shed(dt) {
     const kind = wearing('trail');
-    bits = bits.filter((b) => (b.l -= dt * (kind === 'rainbow' ? 1.9 : 1.15)) > 0);
+    bits = bits.filter((b) => (b.l -= dt * (TRAILS[kind]?.ribbon ? 1.9 : 1.15)) > 0);
     if (kind === 'none') return;
     const going = Math.hypot(G.x - (G.px ?? G.x), G.y - (G.py ?? G.y)) / Math.max(dt, 0.001) > 40;
     G.px = G.x;
@@ -388,7 +409,7 @@ const OUTFITS = (() => {
     rest -= dt;
     if (!going || rest > 0) return;
     const dash = G.dash > 0;
-    if (kind === 'rainbow') {
+    if (TRAILS[kind].ribbon) {
       rest = 0.016;
       return bits.push({ x: G.x, y: G.y, l: 1, big: dash });
     }
@@ -409,8 +430,9 @@ const OUTFITS = (() => {
     const kind = wearing('trail'),
       art = TRAILS[kind];
     if (!art || !bits.length) return;
-    if (art === 'ribbon') {
+    if (art.ribbon) {
       g.lineCap = 'butt';
+      const middle = (art.ribbon.length - 1) / 2;
       for (let i = 1; i < bits.length; i++) {
         const [p, q] = [bits[i - 1], bits[i]],
           d = Math.hypot(q.x - p.x, q.y - p.y);
@@ -419,8 +441,8 @@ const OUTFITS = (() => {
           w = (q.big ? 6.5 : 4) * q.l + 1;
         g.lineWidth = w + 0.5;
         g.globalAlpha = Math.min(1, q.l * 1.4) * 0.9;
-        RIBBON.forEach((col, k) => {
-          const o = (k - 2.5) * w;
+        art.ribbon.forEach((col, k) => {
+          const o = (k - middle) * w;
           g.strokeStyle = col;
           g.beginPath();
           g.moveTo(p.x + u * o, p.y + v * o);
@@ -449,13 +471,17 @@ const OUTFITS = (() => {
     if (!art) return;
     g.save();
     g.globalCompositeOperation = 'destination-over';
-    if (art === 'ribbon')
-      RIBBON.forEach((col, k) => {
+    if (art.ribbon)
+      art.ribbon.forEach((col, k) => {
         g.strokeStyle = col;
         g.lineWidth = size * 0.036;
         g.beginPath();
         for (let x = 0; x <= size; x += size / 12)
-          g.lineTo(x, size * (0.52 + (k - 2.5) * 0.034) + Math.sin((x / size) * 5 + now / 500) * size * 0.05);
+          g.lineTo(
+            x,
+            size * (0.52 + (k - (art.ribbon.length - 1) / 2) * 0.034) +
+              Math.sin((x / size) * 5 + now / 500) * size * 0.05,
+          );
         g.stroke();
       });
     else
@@ -476,15 +502,19 @@ const OUTFITS = (() => {
 
   return {
     SHOP,
+    TIERS,
     HATS,
+    FACES,
+    WINGS,
     COATS,
     TRAILS,
-    RIBBON,
+    OPEN,
     wearing,
     look,
     shed,
     drawTrail,
     showTrail,
     clear: () => (bits = []),
+    tools: { both, brim, star, shape },
   };
 })();

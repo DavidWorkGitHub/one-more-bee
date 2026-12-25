@@ -41,12 +41,18 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Keep flying:** after a win, carry the same run on past day 10 and see how far it gets
 - **17 achievements** that pay royal jelly
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
-- **A shop:** collect honeycombs on the maps and spend them on hats, colours and dash trails for your bees. Prices are fixed and it's all just for looks
+- **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
+- **5 crates with 85 skins inside,** from common to mythic. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
+- **10 challenge skins,** and 7 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+| Open a crate | Win a skin |
+| --- | --- |
+| ![The reel of prizes spinning past the marker](docs/crate.png) | ![A bee wearing its new prize](docs/prize.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
 
@@ -93,7 +99,10 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/loading.js`](js/loading.js) | The loading screen, and the list of art to draw before the game opens |
 | [`js/lowpoly.js`](js/lowpoly.js) | A small 3D renderer that turns simple shapes into low-poly pictures |
 | [`js/models.js`](js/models.js) | The bees, enemies and bosses as 3D models |
-| [`js/outfits.js`](js/outfits.js) | Hats, colours and trails, with their prices |
+| [`js/outfits.js`](js/outfits.js) | Hats, glasses, wings, colours and trails, with their prices and rarities |
+| [`js/crate-items.js`](js/crate-items.js) | The five crates, and every skin that comes from a crate or a challenge |
+| [`js/crates.js`](js/crates.js) | Finding and opening crates, and the chances |
+| [`js/quests.js`](js/quests.js) | The challenge skins and their riddles |
 | [`js/shop.js`](js/shop.js) | Honeycombs on the map, and the shop that takes them |
 | [`js/bugbook.js`](js/bugbook.js) | The bug book and what it says about each creature |
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |

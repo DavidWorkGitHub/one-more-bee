@@ -138,23 +138,28 @@ const MODELS = (() => {
         );
       });
   }
+  // Wing outlines, one wing long, starting from the root
+  const WING = {
+    bee: '.06,0 .24,.55 .08,1 -.18,.72 -.08,0',
+    round: '.08,0 .4,.34 .48,.72 .2,.98 -.24,.88 -.34,.5 -.1,0',
+    bat: '.08,0 .24,.5 .16,1.02 -.08,.76 -.26,.86 -.24,.54 -.42,.5 -.28,.24 -.1,0',
+    feather: '.08,0 .3,.42 .26,1.06 .06,.88 -.06,.96 -.16,.74 -.3,.76 -.34,.46 -.12,0',
+    thin: '.05,0 .13,.6 .07,1.16 -.09,.95 -.06,0',
+  };
+  for (const k in WING) WING[k] = WING[k].split(' ').map((p) => p.split(',').map(Number));
+  // col is one colour, or { shape, front, back, size } where front and back may be a colour for each facet
   function wings(m, flap, col, len) {
+    const { shape = 'bee', front = col, back = front, size = 1 } = typeof col === 'object' ? col : {};
     for (const i of [0, 1])
       both((s) =>
         m.at(
           { x: 0.12 - i * 0.24, y: 0.34, z: s * 0.12, rx: -s * (flap - i * 0.2), ry: s * (0.35 + i * 0.4) },
           () => {
-            const l = s * len * (1 - i * 0.3);
+            const l = s * len * size * (1 - i * 0.3);
             m.plate(
-              [
-                [0.06, 0],
-                [0.24, l * 0.55],
-                [0.08, l],
-                [-0.18, l * 0.72],
-                [-0.08, 0],
-              ],
+              WING[shape].map(([x, z]) => [x, z * l]),
               0.012,
-              col,
+              i ? back : front,
             );
           },
         ),
@@ -195,7 +200,7 @@ const MODELS = (() => {
         0.5 * fat,
         6,
         stripes,
-        (i) => (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
+        (i, j) => p.paint?.(i, j) ?? (p.rings ? p.rings[i % p.rings.length] : i % 2 ? p.a : p.b),
         (t) => Math.sin(Math.pow(t, sharp ? 0.6 : 0.8) * Math.PI),
       );
       m.tube(
@@ -209,12 +214,19 @@ const MODELS = (() => {
       );
     });
     m.at({ x: 0.06, y: 0.08 }, () =>
-      m.ball(0.48, 0.45 * fat, 0.45 * fat, 7, 5, (i, j) => fur || (j % 2 ? p.head : p.a)),
+      m.ball(
+        0.48,
+        0.45 * fat,
+        0.45 * fat,
+        7,
+        5,
+        (i, j) => p.paint?.(i + 2, j) ?? fur ?? (j % 2 ? p.head : p.a),
+      ),
     );
     if (walks) legs(m, p.b, boot);
     wings(m, flap, p.wing, wing);
     m.at({ x: 0.68, y: 0.36 }, () => {
-      m.ball(head, head * 0.96, head, 8, 6, (i) => (i < 1 ? p.b : p.head));
+      m.ball(head, head * 0.96, head, 8, 6, (i, j) => (i < 1 ? p.b : (p.paint?.(i + 5, j) ?? p.head)));
       bigEyes(m, head, brow);
       if (antennae) feelers(m, head, p.b, p.a);
       if (brow) scowl(m, head);
@@ -227,14 +239,15 @@ const MODELS = (() => {
   // ==== Bees ====
   const BEE = { boot: '#e2553d', wing: 1.45, fur: '#ffdf7a' };
   // Dresses a bee in what OUTFITS.look() describes: a coat of colours, and a hat that may cover the feelers
-  function dressed(flap, { coat, hat, open = true } = {}, o = {}) {
-    return flyer({ ...PALETTE.bee, ...coat }, flap, {
+  function dressed(flap, { coat, hat, face, wings: own, open = true } = {}, o = {}) {
+    return flyer({ ...PALETTE.bee, ...coat, ...(own && { wing: own }) }, flap, {
       ...BEE,
       fur: coat?.fur || BEE.fur,
       ...o,
       feelers: open,
       wears: (m, R) => {
         o.wears?.(m, R);
+        if (face) m.at({ s: R }, () => face(m));
         if (hat) m.at({ x: -R * 0.1, y: R * 0.78, rz: 0.16, s: R * (o.big || 1) }, () => hat(m));
       },
     }).tris;
