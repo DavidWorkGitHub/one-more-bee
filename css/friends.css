@@ -281,3 +281,13 @@
     font-size: 29px;
   }
 }
+
+/* .tabs moves to the bottom of the shop on phones, but not here */
+.palmain .tabs {
+  position: static;
+  order: 0;
+  margin: 4px 0 10px;
+}
+.board .points {
+  font-variant-numeric: tabular-nums;
+}

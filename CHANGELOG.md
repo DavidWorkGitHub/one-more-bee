@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.26
+
+**Race the clock**
+
+- The daily challenge has a clock. It only runs while you fly, so take your time in the menus.
+- The friends page has a leaderboard of today's times. Whoever gets furthest is on top, and if that is a tie, the fastest. The board with points is still there next to it.
+- While you play, the clock shows when your fastest friend had finished the same day, and turns red when you are behind. In the evening you hear how many seconds ahead or behind you are.
+- The game remembers your fastest win, and friends can see it.
+
 ## 2.25
 
 **Four new queens**

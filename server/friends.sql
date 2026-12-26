@@ -53,11 +53,16 @@ language sql stable set search_path = '' as $$
     'wins', hive.num(s->'wins', 99999),
     'ach', (select least(count(*), 999) from jsonb_object_keys(
       case when jsonb_typeof(s->'ach') = 'object' then s->'ach' else '{}' end)),
+    'quick', hive.num(s->'quick', 999999),
     'wear', (select coalesce(jsonb_object_agg(k, s->'wear'->>k), '{}')
       from unnest(array['hat', 'face', 'wings', 'coat', 'trail']) k
       where s->'wear'->>k ~ '^[A-Za-z0-9]{1,24}$'),
     'day', case when s->'daily'->>'date' ~ '^\d{4}-\d\d-\d\d$' then jsonb_build_object(
-      'date', s->'daily'->>'date', 'best', hive.num(s->'daily'->'best', 99999), 'days', hive.num(s->'daily'->'days', 10))
+      'date', s->'daily'->>'date', 'best', hive.num(s->'daily'->'best', 99999), 'days', hive.num(s->'daily'->'days', 10),
+      -- the clock at the end of each day, in tenths of a second
+      'laps', (select coalesce(jsonb_agg(hive.num(v, 99999) order by i), '[]') from jsonb_array_elements(
+        case when jsonb_typeof(s->'daily'->'laps') = 'array' then s->'daily'->'laps' else '[]' end)
+        with ordinality as l (v, i) where i <= 10))
       end);
 $$;
 

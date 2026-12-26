@@ -47,7 +47,7 @@ function over(win, why) {
     }
   }
   if (!win && R.day === 1) earn('oops');
-  const extra = dareResult(win, done);
+  const extra = (win ? winTime() : '') + dareResult(win, done);
   logRun(win, why);
   M.run = null;
   save();
@@ -303,6 +303,7 @@ function panel(h, dim) {
 function pause() {
   if (mode !== 'day' || cutscene.on || G.boss?.gone !== undefined) return;
   mode = 'pause';
+  holdClock();
   panel(
     `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
     1,
@@ -357,6 +358,7 @@ function hud() {
     );
     change('stage', b.ward ? 'ward' : 's' + (b.rage || 0), (v) => ($('boss').className = v));
   }
+  clockHud(change);
   hide('home', !(mode === 'day' && !b && G.got >= G.quota));
   change('dash', (1 - Math.max(0, G.cd) / G.s.cd).toFixed(2), (v) => $('dash').style.setProperty('--p', v));
   change('ready', G.cd <= 0, (v) => $('dash').classList.toggle('ready', v));

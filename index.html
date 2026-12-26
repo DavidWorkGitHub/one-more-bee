@@ -17,14 +17,14 @@
     <meta property="og:image" content="https://davidworkgithub.github.io/one-more-bee/docs/title.png" />
     <link rel="icon" href="assets/icon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/touch-icon.png" />
-    <link rel="stylesheet" href="css/style.css?v=2.25" />
-    <link rel="stylesheet" href="css/tutorial.css?v=2.25" />
-    <link rel="stylesheet" href="css/loading.css?v=2.25" />
-    <link rel="stylesheet" href="css/shop.css?v=2.25" />
-    <link rel="stylesheet" href="css/medals.css?v=2.25" />
-    <link rel="stylesheet" href="css/cards.css?v=2.25" />
-    <link rel="stylesheet" href="css/friends.css?v=2.25" />
-    <link rel="stylesheet" href="css/facets.css?v=2.25" />
+    <link rel="stylesheet" href="css/style.css?v=2.26" />
+    <link rel="stylesheet" href="css/tutorial.css?v=2.26" />
+    <link rel="stylesheet" href="css/loading.css?v=2.26" />
+    <link rel="stylesheet" href="css/shop.css?v=2.26" />
+    <link rel="stylesheet" href="css/medals.css?v=2.26" />
+    <link rel="stylesheet" href="css/cards.css?v=2.26" />
+    <link rel="stylesheet" href="css/friends.css?v=2.26" />
+    <link rel="stylesheet" href="css/facets.css?v=2.26" />
   </head>
   <body>
     <div id="loading">
@@ -95,6 +95,7 @@
         <div id="cnt">
           <svg aria-hidden="true"><use href="#bee" /></svg><span class="big" id="hbees">8</span>
         </div>
+        <div id="clock" hidden><b></b><small></small></div>
         <button id="pause" aria-label="Pause">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 2h5v16H3zM12 2h5v16h-5z" fill="#fff3cf" />
@@ -119,67 +120,68 @@
     <div id="ov"></div>
     <div id="toast" role="status" hidden></div>
 
-    <script src="js/letters.js?v=2.25"></script>
+    <script src="js/letters.js?v=2.26"></script>
     <script
-      src="js/loading.js?v=2.25"
+      src="js/loading.js?v=2.26"
       onerror="document.querySelector('#loading p').textContent = 'The game did not load. Please refresh the page.'"
     ></script>
-    <script src="js/config.js?v=2.25"></script>
-    <script src="js/state.js?v=2.25"></script>
-    <script src="js/online.js?v=2.25"></script>
-    <script src="js/friends.js?v=2.25"></script>
-    <script src="js/story.js?v=2.25"></script>
-    <script src="js/cards.js?v=2.25"></script>
-    <script src="js/supers.js?v=2.25"></script>
-    <script src="js/routes.js?v=2.25"></script>
-    <script src="js/audio.js?v=2.25"></script>
-    <script src="js/bosses.js?v=2.25"></script>
-    <script src="js/bossmoves.js?v=2.25"></script>
-    <script src="js/bossfinales.js?v=2.25"></script>
-    <script src="js/bossdraw.js?v=2.25"></script>
-    <script src="js/game.js?v=2.25"></script>
-    <script src="js/cardplay.js?v=2.25"></script>
-    <script src="js/queens.js?v=2.25"></script>
-    <script src="js/champions.js?v=2.25"></script>
-    <script src="js/ui.js?v=2.25"></script>
-    <script src="js/settings.js?v=2.25"></script>
-    <script src="js/onlinepage.js?v=2.25"></script>
-    <script src="js/friendspage.js?v=2.25"></script>
-    <script src="js/achievements.js?v=2.25"></script>
-    <script src="js/medals.js?v=2.25"></script>
-    <script src="js/challenge.js?v=2.25"></script>
-    <script src="js/feedback.js?v=2.25"></script>
-    <script src="js/lowpoly.js?v=2.25"></script>
-    <script src="js/models.js?v=2.25"></script>
-    <script src="js/champmodels.js?v=2.25"></script>
-    <script src="js/outfits.js?v=2.25"></script>
-    <script src="js/crate-items.js?v=2.25"></script>
-    <script src="js/scenery.js?v=2.25"></script>
-    <script src="js/bossmodels.js?v=2.25"></script>
-    <script src="js/bossacts.js?v=2.25"></script>
-    <script src="js/bakery.js?v=2.25"></script>
-    <script src="js/recipes.js?v=2.25"></script>
-    <script src="js/art.js?v=2.25"></script>
-    <script src="js/bossanim.js?v=2.25"></script>
-    <script src="js/cardicons.js?v=2.25"></script>
-    <script src="js/icons.js?v=2.25"></script>
-    <script src="js/cardfx.js?v=2.25"></script>
-    <script src="js/render.js?v=2.25"></script>
-    <script src="js/viewer.js?v=2.25"></script>
-    <script src="js/quests.js?v=2.25"></script>
-    <script src="js/crates.js?v=2.25"></script>
-    <script src="js/opening.js?v=2.25"></script>
-    <script src="js/pages.js?v=2.25"></script>
-    <script src="js/cutscene.js?v=2.25"></script>
-    <script src="js/shop.js?v=2.25"></script>
-    <script src="js/festive.js?v=2.25"></script>
-    <script src="js/sharepic.js?v=2.25"></script>
-    <script src="js/bugbook.js?v=2.25"></script>
-    <script src="js/cardbook.js?v=2.25"></script>
-    <script src="js/gamepad.js?v=2.25"></script>
-    <script src="js/tutorial-steps.js?v=2.25"></script>
-    <script src="js/tutorial.js?v=2.25"></script>
-    <script src="js/touch.js?v=2.25"></script>
-    <script src="js/main.js?v=2.25"></script>
+    <script src="js/config.js?v=2.26"></script>
+    <script src="js/state.js?v=2.26"></script>
+    <script src="js/online.js?v=2.26"></script>
+    <script src="js/clock.js?v=2.26"></script>
+    <script src="js/friends.js?v=2.26"></script>
+    <script src="js/story.js?v=2.26"></script>
+    <script src="js/cards.js?v=2.26"></script>
+    <script src="js/supers.js?v=2.26"></script>
+    <script src="js/routes.js?v=2.26"></script>
+    <script src="js/audio.js?v=2.26"></script>
+    <script src="js/bosses.js?v=2.26"></script>
+    <script src="js/bossmoves.js?v=2.26"></script>
+    <script src="js/bossfinales.js?v=2.26"></script>
+    <script src="js/bossdraw.js?v=2.26"></script>
+    <script src="js/game.js?v=2.26"></script>
+    <script src="js/cardplay.js?v=2.26"></script>
+    <script src="js/queens.js?v=2.26"></script>
+    <script src="js/champions.js?v=2.26"></script>
+    <script src="js/ui.js?v=2.26"></script>
+    <script src="js/settings.js?v=2.26"></script>
+    <script src="js/onlinepage.js?v=2.26"></script>
+    <script src="js/friendspage.js?v=2.26"></script>
+    <script src="js/achievements.js?v=2.26"></script>
+    <script src="js/medals.js?v=2.26"></script>
+    <script src="js/challenge.js?v=2.26"></script>
+    <script src="js/feedback.js?v=2.26"></script>
+    <script src="js/lowpoly.js?v=2.26"></script>
+    <script src="js/models.js?v=2.26"></script>
+    <script src="js/champmodels.js?v=2.26"></script>
+    <script src="js/outfits.js?v=2.26"></script>
+    <script src="js/crate-items.js?v=2.26"></script>
+    <script src="js/scenery.js?v=2.26"></script>
+    <script src="js/bossmodels.js?v=2.26"></script>
+    <script src="js/bossacts.js?v=2.26"></script>
+    <script src="js/bakery.js?v=2.26"></script>
+    <script src="js/recipes.js?v=2.26"></script>
+    <script src="js/art.js?v=2.26"></script>
+    <script src="js/bossanim.js?v=2.26"></script>
+    <script src="js/cardicons.js?v=2.26"></script>
+    <script src="js/icons.js?v=2.26"></script>
+    <script src="js/cardfx.js?v=2.26"></script>
+    <script src="js/render.js?v=2.26"></script>
+    <script src="js/viewer.js?v=2.26"></script>
+    <script src="js/quests.js?v=2.26"></script>
+    <script src="js/crates.js?v=2.26"></script>
+    <script src="js/opening.js?v=2.26"></script>
+    <script src="js/pages.js?v=2.26"></script>
+    <script src="js/cutscene.js?v=2.26"></script>
+    <script src="js/shop.js?v=2.26"></script>
+    <script src="js/festive.js?v=2.26"></script>
+    <script src="js/sharepic.js?v=2.26"></script>
+    <script src="js/bugbook.js?v=2.26"></script>
+    <script src="js/cardbook.js?v=2.26"></script>
+    <script src="js/gamepad.js?v=2.26"></script>
+    <script src="js/tutorial-steps.js?v=2.26"></script>
+    <script src="js/tutorial.js?v=2.26"></script>
+    <script src="js/touch.js?v=2.26"></script>
+    <script src="js/main.js?v=2.26"></script>
   </body>
 </html>

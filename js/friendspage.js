@@ -73,7 +73,7 @@ const roll = () => {
 };
 function joinPage() {
   panel(
-    `<h2>Friends</h2><div class="palsjoin">${palPic(M.wear)}<div><p>See how your friends dress their bees, race them for the best score in the daily challenge, and send each other honeycombs.</p><p>Everybody gets a made-up bee name, and there is no chat. Pick the name your friends will see:</p>${nameBox(offer)}<div class="row"><button class="go" id="f_join">Join as this bee</button><button id="f_roll">Another name</button></div><p id="f_said" role="status"></p></div></div>${online.link() ? '' : '<p class="tip">This also saves your bees online. Your save code will be in Settings. Never give that one to anybody: friends only need your friend code.</p>'}${friends.invite ? '<p class="tip">The code from your friend is ready for when you have joined.</p>' : ''}${backRow}`,
+    `<h2>Friends</h2><div class="palsjoin">${palPic(M.wear)}<div><p>See how your friends dress their bees, race them for the fastest time in the daily challenge, and send each other honeycombs.</p><p>Everybody gets a made-up bee name, and there is no chat. Pick the name your friends will see:</p>${nameBox(offer)}<div class="row"><button class="go" id="f_join">Join as this bee</button><button id="f_roll">Another name</button></div><p id="f_said" role="status"></p></div></div>${online.link() ? '' : '<p class="tip">This also saves your bees online. Your save code will be in Settings. Never give that one to anybody: friends only need your friend code.</p>'}${friends.invite ? '<p class="tip">The code from your friend is ready for when you have joined.</p>' : ''}${backRow}`,
     1,
   );
   palPics();
@@ -95,10 +95,11 @@ function joinPage() {
 }
 
 // ==== The page itself ====
+let byTime = true; // which of the two boards is showing
 const boardRow = (r, i) =>
-  `<li class="${r.me ? 'me' : ''}" style="--m:${DAY_ICON[i] || '#6f9488'}"><b class="place">${i + 1}</b>${palPic(r.wear)}<span><b>${r.name}</b><small>${plural(r.days, 'day')}</small></span><b class="points">${fmt(r.points)}</b></li>`;
+  `<li class="${r.me ? 'me' : ''}" style="--m:${DAY_ICON[i] || '#6f9488'}"><b class="place">${i + 1}</b>${palPic(r.wear)}<span><b>${r.name}</b><small>${byTime ? (r.laps.length === DAYS ? 'All ten days!' : r.laps.length ? plural(r.laps.length, 'day') + ' cleared' : 'No day cleared yet') : plural(r.days, 'day')}</small></span><b class="points">${byTime ? (r.laps.length ? clockText(r.laps.at(-1)) : '&ndash;') : fmt(r.points)}</b></li>`;
 function boardBox(c) {
-  const list = friends.board(),
+  const list = byTime ? friends.times() : friends.board(),
     left = c.friends.filter((f) => f.day?.date !== today()).length,
     played = list.some((r) => r.me),
     { queen, dares: rules } = dailyRules(today());
@@ -106,12 +107,12 @@ function boardBox(c) {
     .map((k) => DARES[k][1].toLowerCase())
     .join(', ')
     .replace(/, ([^,]*)$/, ' and $1')}.</p>
- ${list.length ? `<ol class="board">${list.map(boardRow).join('')}</ol>` : '<p>Nobody has played yet. Be the first!</p>'}
+ ${list.length ? `<div class="tabs small" role="tablist"><button role="tab" id="f_time" aria-selected="${byTime}">Fastest</button><button role="tab" id="f_pts" aria-selected="${!byTime}">Most points</button></div><ol class="board">${list.map(boardRow).join('')}</ol>${byTime ? '<p class="tip">Whoever gets furthest wins. If it is a tie, the fastest does.</p>' : ''}` : '<p>Nobody has played yet. Be the first!</p>'}
  <div class="row"><button class="${played ? '' : 'go'}" id="f_day">${played ? 'Try again' : 'Play today'}</button>${left && list.length ? `<span class="tip">${plural(left, 'friend')} still to play</span>` : ''}</div></section>`;
 }
 const palCard = (f) => {
   const n = friends.waitingFrom(f) * friends.PRESENT;
-  return `<li class="pal" id="p_${f.key}">${palPic(f.wear)}<div><b>${f.name}</b><p>${f.far > DAYS ? `Flew for ${f.far} days` : f.best ? `Best run: ${f.best} of ${DAYS} days` : 'Has only just started'}</p><small>${[f.feats && plural(f.feats, 'achievement'), f.wins && plural(f.wins, 'win')].filter(Boolean).join(', ')}</small></div>
+  return `<li class="pal" id="p_${f.key}">${palPic(f.wear)}<div><b>${f.name}</b><p>${f.far > DAYS ? `Flew for ${f.far} days` : f.best ? `Best run: ${f.best} of ${DAYS} days` : 'Has only just started'}</p><small>${[f.feats && plural(f.feats, 'achievement'), f.wins && plural(f.wins, 'win'), f.quick && `fastest win ${clockText(f.quick)}`].filter(Boolean).join(', ')}</small></div>
  <div class="row">${n ? `<button class="go" id="g_${f.key}" aria-label="Collect ${n} honeycombs from ${f.name}">${combPay(n)}</button>` : ''}<button id="s_${f.key}" ${f.gave ? 'disabled' : ''} aria-label="${f.gave ? `Present sent to ${f.name}` : `Send ${f.name} a present`}">${f.gave ? 'Sent today' : 'Send a present'}</button><button class="quiet" id="x_${f.key}" aria-label="Remove ${f.name}">Remove</button></div></li>`;
 };
 let told = '', // the last thing said next to the code box
@@ -283,6 +284,15 @@ function palsOn(c) {
 
   // friends
   if ($('f_day')) $('f_day').onclick = (e) => begin(e.currentTarget, startDaily);
+  for (const [id, on] of [
+    ['f_time', true],
+    ['f_pts', false],
+  ])
+    if ($(id))
+      $(id).onclick = () => {
+        byTime = on;
+        palsPage(id);
+      };
   if ($('f_more'))
     $('f_more').onclick = () => {
       box.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });

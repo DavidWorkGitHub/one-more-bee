@@ -54,7 +54,9 @@ function dareResult(win, days) {
   }
   if (!R.daily)
     return `<p>Challenge run with ${n === 1 ? '1 rule' : n + ' rules'}: +${Math.round(n * DARE_PAY * 100)}% royal jelly.</p>`;
-  const pts = score(days),
+  const laps = cleanLaps(R.laps),
+    first = laps.length && quicker(laps, M.daily?.date === R.daily ? M.daily.laps : null),
+    pts = score(days),
     old = M.daily?.date === R.daily ? M.daily : null,
     best = !old || pts > old.best;
   if (!old) bank(COMB.daily);
@@ -62,20 +64,24 @@ function dareResult(win, days) {
     date: R.daily,
     best: Math.max(pts, old?.best || 0),
     days: best ? days : old.days,
+    laps: quicker(laps, old?.laps) ? laps : old.laps,
     tries: (old?.tries || 0) + 1,
   };
   earn('daily');
-  return `<p><b>Daily challenge, ${niceDate(R.daily)}: ${fmt(pts)} points.</b> ${old ? (best ? 'A new best today!' : `Your best today is ${fmt(M.daily.best)}.`) : 'Can you beat it on a second try?'}</p>${friendRank()}`;
+  return `<p><b>Daily challenge, ${niceDate(R.daily)}: ${fmt(pts)} points.</b> ${old ? (best ? 'A new best today!' : `Your best today is ${fmt(M.daily.best)}.`) : 'Can you beat it on a second try?'}</p>${laps.length ? `<p><b>${days === 1 ? '1 day' : days + ' days'} in ${clockText(laps.at(-1))}.</b> ${first ? (old ? 'That is your fastest today!' : '') : `Your fastest today is ${dayTime(M.daily.laps)}.`}</p>` : ''}${friendRank()}`;
 }
+const dayTime = (laps) =>
+  `${laps.length === 1 ? '1 day' : laps.length + ' days'} in ${clockText(laps.at(-1))}`;
 // How that compares with what friends have done today
 function friendRank() {
-  const list = friends.board(),
+  const list = friends.times().filter((r) => r.laps.length),
     at = list.findIndex((r) => r.me);
   if (at < 0 || list.length < 2) return '';
-  return `<p>${at ? `${list[at - 1].name} is just ahead of you with ${fmt(list[at - 1].points)} points.` : `The best of your friends today, ahead of ${list[1].name}!`}</p>`;
+  const r = list[at ? at - 1 : 1];
+  return `<p>${at ? `${r.name} is just ahead of you, with ${dayTime(r.laps)}.` : `The fastest of your friends today, ahead of ${r.name}!`}</p>`;
 }
 const dailyText = () =>
-  `One More Bee daily challenge, ${niceDate(M.daily.date)}\n${M.daily.best.toLocaleString('en-US')} points, ${M.daily.days} of ${DAYS} days\nCan you beat me? ${link}`;
+  `One More Bee daily challenge, ${niceDate(M.daily.date)}\n${M.daily.best.toLocaleString('en-US')} points, ${M.daily.days} of ${DAYS} days${M.daily.laps?.length ? `\nFastest: ${dayTime(M.daily.laps)}` : ''}\nCan you beat me? ${link}`;
 async function copyDaily(btn) {
   try {
     await navigator.clipboard.writeText(dailyText());
@@ -90,11 +96,11 @@ function dares() {
   const t = dailyRules(today()),
     d = M.daily?.date === today() ? M.daily : null,
     on = (M.dares ??= []),
-    rival = friends.board().find((r) => !r.me);
+    rival = friends.times().find((r) => !r.me && r.laps.length);
   return `<section class="wide" id="challenge"><h2>Challenge mode</h2><div class="chal">
  <div class="daily"><h3>Daily challenge</h3><p>${niceDate(today())}. Everyone gets the same queen and rules, and permanent upgrades are switched off, so scores are fair.</p>
  <div class="tags"><span>${ic(QUEENS[t.queen][0])}${QUEENS[t.queen][1]}</span></div><ul>${t.dares.map((k) => `<li>${ic(DARES[k][0])}<span><b>${DARES[k][1]}.</b> ${DARES[k][2]}</span></li>`).join('')}</ul>
- <p>${d ? `<b>Your best today: ${fmt(d.best)} points.</b> ` : ''}${rival ? `<b>${rival.name} has ${fmt(rival.points)}.</b> ` : ''}1,000 points a day, 20 for each enemy beaten and 5 for each bee left.</p>
+ <p>${d ? `<b>Your best today: ${fmt(d.best)} points${d.laps?.length ? `, and ${dayTime(d.laps)}` : ''}.</b> ` : ''}${rival ? `<b>The time to beat: ${rival.name}, ${dayTime(rival.laps)}.</b> ` : ''}The clock runs while you fly, so go home as soon as you can. You also get 1,000 points a day, 20 for each enemy beaten and 5 for each bee left.</p>
  <div class="row"><button class="go" id="b_day">${d ? 'Try again' : 'Play today'}</button>${d ? '<button id="b_dc">Copy my score</button>' : ''}</div></div>
  <div><h3>Make your own</h3><p>Pick the rules. Each one adds ${DARE_PAY * 100}% royal jelly.${M.dareBest ? ` Most rules beaten in one win: ${M.dareBest}.` : ''}</p>
  <div class="dares">${Object.entries(DARES)

@@ -480,7 +480,10 @@ function step(dt) {
   const s = G.s;
   combs(dt);
   OUTFITS.shed(dt);
-  if (G.boss?.gone === undefined) G.t -= dt;
+  if (G.boss?.gone === undefined) {
+    G.t -= dt;
+    tickClock(dt);
+  }
   G.cd = Math.max(0, G.cd - dt);
   G.fr = Math.max(0, G.fr - dt);
   G.ga += dt * 2.6;
@@ -820,7 +823,7 @@ function endDay(ok, why) {
   if (!ok && R.life > 0) {
     R.life--;
     const c = M.run;
-    R = { ...c, life: R.life, bees: Math.max(c.bees, 6) };
+    R = { ...c, life: R.life, bees: Math.max(c.bees, 6), clock: R.clock };
     note = 'Your spare queen saved the run. Try day ' + R.day + ' again.';
     keep('day');
     mode = 'over';
@@ -840,14 +843,15 @@ function endDay(ok, why) {
   else sfx.day();
   // the bees that were only knocked away find their way back
   const back = G.boss ? Math.floor((G.lost - G.home) * (1 - (1 - BAL.home) * (2 / 3) ** u('search'))) : 0;
-  const extra = cardsAtDusk();
+  const extra = cardsAtDusk(),
+    lap = lapDone();
   R.bees += back;
   if (won) return over(true);
   note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen${found ? ` and ${combCount(found)}` : ''}.${extra}`;
   if (R.day === 5) R.bees += 5;
   if (back > 0) note += ` ${fmt(back)} of the bees you lost found their way home.`;
   if (R.day === LAST) note += ' You have beaten every boss there is!';
-  note += routeReward() + champsAtDusk() + loot + bugNews();
+  note += routeReward() + champsAtDusk() + loot + bugNews() + lap;
   nextDay();
 }
 function nextDay() {

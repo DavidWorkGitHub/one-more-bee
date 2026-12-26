@@ -41,9 +41,9 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and every fight has three stages with an enormous finale between them
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
-- **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
+- **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules, and a clock shows how you are doing against your fastest friend
 - **Seven queens with their own voices and rules.** Foxglove never has more than 24 bees, but trains them hard. Dandelion is too lazy to dash and whistles for her drones. Bramble lives off hunting, Primrose buys everything at half price, and Marigold, Thistle and Clover are there too. All against Vespera, the Hornet Queen
-- **Friends:** swap friend codes, see each other's bees, race for the best daily score and send presents. Made with children in mind: names are made up by the game, and there is no chat
+- **Friends:** swap friend codes, see each other's bees, race for the fastest time in the daily challenge and send presents. Made with children in mind: names are made up by the game, and there is no chat
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
@@ -131,6 +131,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/online.js`](js/online.js) | Keeps the save online as well, and sorts out two devices |
 | [`js/onlinepage.js`](js/onlinepage.js) | The save code pages |
 | [`server/saves.sql`](server/saves.sql) | The database for online saves: one table and three functions |
+| [`js/clock.js`](js/clock.js) | The clock: times in the daily challenge and the fastest win |
 | [`js/friends.js`](js/friends.js) | Friend codes, bee names, today's scores and presents |
 | [`js/friendspage.js`](js/friendspage.js) | The friends page |
 | [`server/friends.sql`](server/friends.sql) | The database for friends |

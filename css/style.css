@@ -189,6 +189,38 @@ button:focus-visible {
 #cnt .big {
   font-size: 20px;
 }
+/* the clock of the daily challenge, under the jar */
+#hud #clock {
+  grid-column: 1 / -1;
+  grid-row: 3; /* below the boss */
+  justify-self: start;
+  gap: 9px;
+  height: 34px;
+  padding: 0 15px 2px 13px;
+  font-size: 14px;
+}
+#hud #clock[hidden] {
+  display: none;
+}
+#clock b {
+  min-width: 62px;
+  font:
+    400 19px/1 Caprasimo,
+    Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  color: #bff5a8;
+}
+#clock.late b {
+  color: #ff9a85;
+}
+#clock small {
+  font-size: 13px;
+  opacity: 0.9;
+}
+#clock small:empty {
+  display: none;
+}
 #pause {
   pointer-events: auto;
   width: 52px;

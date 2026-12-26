@@ -1,7 +1,7 @@
 // Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.25',
+  VERSION = '2.26',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online

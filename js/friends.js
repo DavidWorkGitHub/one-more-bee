@@ -91,9 +91,15 @@ const friends = (() => {
         feats: whole(f.ach, Object.keys(ACH).length),
         gave: f.gave === true,
         got: whole(f.got, 1e6),
+        quick: whole(f.quick, 999999),
         day:
           f.day && whole(f.day.best, 1e6) <= MOST
-            ? { date: String(f.day.date), best: whole(f.day.best, MOST), days: whole(f.day.days, DAYS) }
+            ? {
+                date: String(f.day.date),
+                best: whole(f.day.best, MOST),
+                days: whole(f.day.days, DAYS),
+                laps: cleanLaps(f.day.laps),
+              }
             : null,
       })),
       asks: list(c.asks).map((f) => ({
@@ -221,6 +227,20 @@ const friends = (() => {
       M.combs += n;
       save();
       return n;
+    },
+    // The same people by the clock: whoever got furthest, and then whoever was there first
+    times() {
+      const day = today(),
+        me = M.daily?.date === day ? M.daily : null;
+      return [
+        ...(mine()?.friends || [])
+          .filter((f) => f.day?.date === day)
+          .map((f) => ({ name: f.name, wear: f.wear, laps: f.day.laps })),
+        ...(me ? [{ me: true, name: 'You', wear: M.wear, laps: me.laps || [] }] : []),
+      ].sort(
+        (a, b) =>
+          b.laps.length - a.laps.length || (a.laps.at(-1) || 0) - (b.laps.at(-1) || 0) || !!b.me - !!a.me,
+      );
     },
     // Today's daily challenge: everybody who has played it, best first, with the player among them
     board() {
