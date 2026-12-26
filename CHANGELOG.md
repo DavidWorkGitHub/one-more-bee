@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.24
+
+**Champions**
+
+- From day 3, somebody bigger than the rest can turn up during a day. There are nine of them: Double Doug, Bubblewrap Beryl, Turbo Trev, Nurse Nettle, Big Mum, Sticky Steve, Short Fuse Susan, Massive Dave and Boo.
+- Each has a trick of its own. Doug splits in two, Steve runs off with your pollen, Susan explodes, and Boo can't be touched while she is invisible.
+- Beating one leaves a prize: honeycombs, royal jelly, bees, pollen or one more free card that evening.
+- They have their own shelf in the bug book, and there are two new achievements.
+
 ## 2.23
 
 **Card combos**

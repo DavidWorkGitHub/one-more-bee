@@ -812,6 +812,28 @@ const sfx = Object.fromEntries(
       if (n > 1) seq('whistle', [84, 88, 91], 0.14, 0.08, 0.25);
       if (n > 2) hiss(bus.fx, t, 0.9, 0.05, 'highpass', 4000, 9000);
     },
+    // somebody big is coming
+    champ(t) {
+      voice(
+        bus.fx,
+        t,
+        98,
+        0.5,
+        0.3,
+        [
+          ['sawtooth', 1, 0.6],
+          ['square', 0.5, 0.4],
+        ],
+        { slide: 73, lp: 900 },
+      );
+      seq('marimba', [43, 43, 46, 50], 0.13, 0.3, 0.04);
+      hiss(bus.fx, t, 0.5, 0.1, 'bandpass', 300, 1400, 0.9, 0.3);
+    },
+    // and is on the floor
+    win2(t) {
+      voice(bus.fx, t, 140, 0.4, 0.34, [['sine', 1, 1]], { slide: 42 });
+      seq('box', [67, 71, 74, 79, 83], 0.07, 0.2, 0.08);
+    },
     // two cards rush together, meet, and turn into something better
     fuse(t) {
       hiss(bus.fx, t, 0.75, 0.16, 'bandpass', 400, 5200, 1.2, 0.6);

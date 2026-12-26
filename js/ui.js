@@ -122,7 +122,7 @@ function draft() {
     ct = price(12),
     x = R.extra || 0;
   panel(
-    `${dots(R.day - 1)}<div class="row sp"><div><h2>${R.picked ? 'Spend your pollen, then choose where to fly' : R.free > 1 ? 'Choose 2 free upgrades' : 'Choose a free upgrade'}</h2><p>${note}</p></div><div class="jel" aria-label="${fmt(R.stash)} pollen in your stash">${ic('jarI')}${fmt(R.stash)} pollen</div></div>${speech(R.queen, eveningLine())}
+    `${dots(R.day - 1)}<div class="row sp"><div><h2>${R.picked ? 'Spend your pollen, then choose where to fly' : R.free > 1 ? `Choose ${R.free} free upgrades` : 'Choose a free upgrade'}</h2><p>${note}</p></div><div class="jel" aria-label="${fmt(R.stash)} pollen in your stash">${ic('jarI')}${fmt(R.stash)} pollen</div></div>${speech(R.queen, eveningLine())}
  <div class="cards">${
    R.cards
      .map((k, i) =>

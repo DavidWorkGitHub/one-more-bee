@@ -41,7 +41,7 @@ const bitten = () => 0.8 ** u('tight'); // how close something has to be to bite
 // ==== Hurting things ====
 const targets = () => {
   const b = G.boss,
-    list = G.ws.filter((w) => w.hp > 0 && !(w.born > 0));
+    list = G.ws.filter((w) => w.hp > 0 && !(w.born > 0) && !w.gone);
   if (b && b.gone === undefined && !(b.up > 0.25)) list.push(b);
   return list;
 };

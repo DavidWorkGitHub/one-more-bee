@@ -48,6 +48,10 @@ const FRAMES = {
   bear: () => posed('bear', [MODELS.bear(0, -1), MODELS.bear(0, 1), MODELS.bear(1), MODELS.bear(2)]),
 };
 
+// The champions, all on the same camera
+for (const k in CHAMP_MODELS)
+  FRAMES['c_' + k] = () => [260, { zoom: 0.262, up: 0.37 }, flaps(CHAMP_MODELS[k])];
+
 const RECIPES = {
   flower: (k) => [SCENERY.flower(KIND[k])],
   scene: (name, view, night) => [SCENERY.draw(name, view, night)],

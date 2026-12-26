@@ -32,6 +32,8 @@ function paint() {
       ...G.flies,
       ...G.stars,
       ...G.holes,
+      ...G.fuses,
+      ...G.loot,
       ...(G.decoy ? [G.decoy] : []),
       ...(G.twister ? [G.twister] : []),
       G,
@@ -123,6 +125,7 @@ function draw(now) {
   if (fused('hot')) for (const h of G.hz) honeyFlames(h, t);
   g.globalAlpha = 1;
   cardsUnder(t);
+  champGround(t);
   for (const f of G.fl) {
     const gl = f.k === 'gold',
       p = f.a / f.max,
@@ -197,6 +200,7 @@ function draw(now) {
       continue;
     }
     const ball = w.k === 'roller' && w.arm;
+    if (w.champ) champUnder(w, t);
     if (w.st === 'aim') {
       g.lineCap = 'round';
       g.strokeStyle = ball ? 'rgba(40,110,200,.42)' : 'rgba(200,50,220,.4)';
@@ -214,8 +218,16 @@ function draw(now) {
         moth: [mothS, 112, 62],
         roller: [ball ? rollerS : looseS, ball ? 124 : 84, 140],
         spider: [weaverS, 88, 110],
-      }[w.k],
+        champ: [() => champPic(w.champ), w.size, w.champ === 'giant' ? 70 : 45],
+      }[w.champ ? 'champ' : w.k],
       list = set();
+    if (w.gone) {
+      // Boo is only a shimmer until she is back
+      g.globalAlpha = 0.13;
+      spr(list[0], w.x, w.y, size, w.f);
+      g.globalAlpha = 1;
+      continue;
+    }
     ell(g, w.x + 4, w.y + (walks ? 30 : 28), walks ? 30 : 20, walks ? 9 : 6, 'rgba(5,30,25,.26)');
     spr(
       list[Math.floor(ball ? (w.roll || 0) * 2 : now / pace + w.w) % list.length],
@@ -225,7 +237,8 @@ function draw(now) {
       w.f,
     );
     if (w.pz > 0) toxic(w, t, 20);
-    if (w.hp < w.max) {
+    if (w.champ) champOver(w, t);
+    else if (w.hp < w.max) {
       g.fillStyle = '#0b2b26';
       g.fillRect(w.x - 21, w.y - 36, 42, 8);
       g.fillStyle = '#ff5440';
@@ -274,6 +287,7 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   drawCall();
+  champBanner();
   if (G.intro > 0 && mode === 'day') {
     const y = WH * 0.34;
     g.fillStyle = 'rgba(15,58,51,.93)';

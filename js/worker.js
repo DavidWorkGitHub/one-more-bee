@@ -6,7 +6,7 @@ self.document = { createElement: () => new OffscreenCanvas(1, 1), getElementById
 self.M = { wear: {}, own: [], bugs: {} };
 self.R = self.G = null;
 importScripts(
-  ...'config lowpoly models outfits crate-items scenery bossmodels bossacts crates festive bugbook cardicons icons recipes'
+  ...'config lowpoly models champmodels outfits crate-items scenery bossmodels bossacts crates festive bugbook cardicons icons recipes'
     .split(' ')
     .map((f) => `${f}.js${self.location.search}`),
 );

@@ -118,6 +118,23 @@ const ACH = {
     medal: 'bronze',
     jelly: 1,
   },
+  champ: {
+    group: 'fight',
+    icon: '@c_giant',
+    name: 'Pick on somebody your own size',
+    text: 'Beat a champion',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  champs: {
+    group: 'fight',
+    icon: '@c_ghost',
+    name: 'The whole gang',
+    text: 'Beat all nine champions',
+    medal: 'gold',
+    goal: 9,
+    have: () => Object.keys(CHAMPS).filter((k) => M.bugs?.['c_' + k] > 0).length,
+  },
   shells: {
     group: 'fight',
     icon: 'ring',

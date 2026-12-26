@@ -160,6 +160,7 @@ function startDay() {
     meet(G.boss.kind);
   }
   cardsAtDawn();
+  champsAtDawn();
   mode = 'day';
   acting.ahead();
   paint();
@@ -286,6 +287,7 @@ function gatherFrom(f, dt, part = 1) {
 }
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
 function moveEnemy(w, dx, dy, d, dt) {
+  if (w.champ && champMove(w, dx, dy, d, dt)) return;
   w.kx *= 0.92;
   w.ky *= 0.92;
   if (w.k === 'fly') {
@@ -574,6 +576,7 @@ function step(dt) {
   });
   // wasps
   cardsStep(dt, hurt, rad);
+  champsStep(dt, rad);
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
     G.sp =
@@ -587,7 +590,7 @@ function step(dt) {
   for (const w of G.ws) {
     if (w.born > 0) {
       w.born -= dt;
-      if (w.born <= 0) meet(w.k);
+      if (w.born <= 0 && !w.champ) meet(w.k);
       continue;
     }
     w.cd -= dt;
@@ -610,7 +613,7 @@ function step(dt) {
     w.f = (w.st === 'roll' ? w.vx : dx) < 0;
     const ball = w.k === 'roller' && w.arm;
     if (G.dash > 0) {
-      if (d < (rad + (ball ? 34 : 24)) * s.wide && !G.hit.has(w)) {
+      if (d < (rad + (ball ? 34 : 24)) * s.wide + (w.big || 0) && !w.gone && !G.hit.has(w)) {
         G.hit.add(w);
         w.st = 'hover';
         w.t = 1.7;
@@ -626,7 +629,13 @@ function step(dt) {
           crack(w);
           ball ? sfx.smash() : sfx.clank();
           if (ball) burst(w.x, w.y, 2, '#ffffff');
-          say(w.x, w.y, ball ? 'Snowball smashed!' : 'Shell cracked!', ball ? '#e6f6ff' : '#9ff0dc');
+          if (w.champ) w.trick = 5; // until the bubble is back
+          say(
+            w.x,
+            w.y,
+            ball ? 'Snowball smashed!' : w.champ ? 'Bubble popped!' : 'Shell cracked!',
+            ball ? '#e6f6ff' : '#9ff0dc',
+          );
         }
         if (!armour || u('shell')) {
           w.hp -= hard;
@@ -640,16 +649,23 @@ function step(dt) {
           cardsAfterHit(w);
         }
       }
-    } else if (d < (rad * 0.75 + (ball ? 26 : 12)) * bitten() && w.cd <= 0 && w.hp > 0) {
+    } else if (
+      d < (rad * 0.75 + (ball ? 26 : 12)) * bitten() + (w.big || 0) &&
+      w.cd <= 0 &&
+      w.hp > 0 &&
+      !w.gone
+    ) {
       w.cd = 1.3;
-      lose(nip(w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1), w.x, w.y);
+      if (!champBite(w))
+        lose(nip(champNip(w) || (w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1)), w.x, w.y);
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
       if (u('thorn')) w.hp -= w.max * 0.8 * u('thorn');
     }
     if (w.hp <= 0) {
       R.kills++;
-      meet(w.k, 1);
+      if (!w.champ) meet(w.k, 1);
+      else champBeaten(w);
       if (G.dash > 0) tallyBest('combo', (G.combo = (G.combo || 0) + 1));
       if (u('chain')) G.cd = 0;
       if (u('plague') && w.pz > 0)
@@ -826,7 +842,7 @@ function endDay(ok, why) {
   if (R.day === 5) R.bees += 5;
   if (back > 0) note += ` ${fmt(back)} of the bees you lost found their way home.`;
   if (R.day === LAST) note += ' You have beaten every boss there is!';
-  note += routeReward() + loot + bugNews();
+  note += routeReward() + champsAtDusk() + loot + bugNews();
   nextDay();
 }
 function nextDay() {

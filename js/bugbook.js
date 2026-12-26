@@ -11,6 +11,29 @@ const perform =
       p = once || fit ? Math.min(1, (now % LONG) / (fit ? 620 : slow * n)) : (now / (slow * n)) % 1;
     return make(p, Math.round(p * (n - 1)));
   };
+// A page for one of the champions, which are listed in champions.js
+const champ = (k, about, tip, col, him) => ({
+  name: {
+    split: 'Double Doug',
+    shield: 'Bubblewrap Beryl',
+    rush: 'Turbo Trev',
+    nurse: 'Nurse Nettle',
+    mum: 'Big Mum',
+    thief: 'Sticky Steve',
+    bomb: 'Short Fuse Susan',
+    giant: 'Massive Dave',
+    ghost: 'Boo',
+  }[k],
+  where: k === 'giant' ? 'Champion, from day 6' : 'Champion, from day 3',
+  about,
+  tip,
+  col,
+  him,
+  extra: true,
+  champ: true,
+  model: (flap) => CHAMP_MODELS[k](flap),
+  view: { zoom: k === 'giant' ? 0.225 : 0.245, up: 0.32 },
+});
 const BUGS = {
   bee: {
     name: 'Your bees',
@@ -164,6 +187,70 @@ const BUGS = {
     model: perform('bear', 'move', 'wind', 'cut', 'roar'),
     view: { zoom: 0.165, up: 0.46 },
   },
+  // ==== Champions ====
+  c_split: champ(
+    'split',
+    'Went to a magician once, to be sawn in half. Never went back to be put together.',
+    'Save your dash for when he falls apart, and catch both halves in one go.',
+    '#8fd0ff',
+    'him',
+  ),
+  c_shield: champ(
+    'shield',
+    'Ordered a parcel, and kept the packaging.',
+    'The first dash only pops her bubble. Hit her again within five seconds, before the next one is ready.',
+    '#ffb4d6',
+    'her',
+  ),
+  c_rush: champ(
+    'rush',
+    'Has had eleven speeding tickets. In a meadow.',
+    'He charges in a straight line, again and again. Step out of the stripe, then dash into him as he turns.',
+    '#ff8a7a',
+    'him',
+  ),
+  c_nurse: champ(
+    'nurse',
+    'Very kind. To the wrong side.',
+    'Go for her first. Every enemy near her keeps getting better.',
+    '#b8f0c8',
+    'her',
+  ),
+  c_mum: champ(
+    'mum',
+    'Has forty children, and knows all of their names. Most of them.',
+    'She calls two of her kids every few seconds. The longer you wait, the bigger the family.',
+    '#e0b4f0',
+    'her',
+  ),
+  c_thief: champ(
+    'thief',
+    'Says he found it. Says he finds a lot of things.',
+    'He takes pollen out of your jar and runs. Catch him, and you get back more than he took.',
+    '#ffd9a0',
+    'him',
+  ),
+  c_bomb: champ(
+    'bomb',
+    'Counts to ten when she is angry. Never gets past three.',
+    'When she is beaten there is a red circle around her. Get out of it, and leave the other enemies in it.',
+    '#ff9a7a',
+    'her',
+  ),
+  c_giant: champ(
+    'giant',
+    "Ate his breakfast. Then everybody else's. Then the table.",
+    'He is slow, so hit him and get away again. One of his bites is worth four of the others.',
+    '#e0b080',
+    'him',
+  ),
+  c_ghost: champ(
+    'ghost',
+    'Used to be a wasp. Is still not over it.',
+    'Nothing can touch her while she is invisible. Wait until she is back, and keep a dash ready.',
+    '#e8f2ff',
+    'her',
+  ),
 };
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
@@ -196,20 +283,23 @@ const mug = (k) => bakery.get('mug', k, met(k), k === 'bee' ? JSON.stringify(M.w
 if (typeof importScripts === 'undefined')
   for (const k in BUGS)
     bakery.want(
-      true,
+      !BUGS[k].champ,
       'mug',
       k,
       k === 'bee' || Number.isFinite(SAVED?.bugs?.[k]),
       k === 'bee' ? JSON.stringify(OUTFITS.worn(SAVED)) : '{}',
     );
 function bugBook() {
-  const all = Object.keys(BUGS);
-  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div><div class="book">${all
-    .map((k) => {
-      const b = BUGS[k];
-      return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
-    })
-    .join('')}</div></section>`;
+  const all = Object.keys(BUGS),
+    champs = all.filter((k) => BUGS[k].champ);
+  const shelf = (list) =>
+    `<div class="book">${list
+      .map((k) => {
+        const b = BUGS[k];
+        return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
+      })
+      .join('')}</div>`;
+  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ))}<h3 class="champs">Champions</h3>${shelf(champs)}</section>`;
 }
 function bugBookOn() {
   for (const k in BUGS) if (met(k)) $('g_' + k).onclick = () => openBug(k);
@@ -223,7 +313,7 @@ function openBug(k) {
   panel(
     `<div class="page"><div class="fitting"><canvas id="bugv" width="440" height="440" style="--f:${b.col}" role="img" aria-label="${b.name}, turning around"></canvas></div>
  <div class="facts"><h2>${b.name}</h2><p>${b.where}.${k === 'bee' ? '' : n ? ` Beaten ${n === 1 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : ' Not beaten yet.'}</p><p class="quip">${b.about}</p>
- <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + ({ weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
+ <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + (b.him || { weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
  <div class="row">${known.length > 1 ? '<button id="b_prev" aria-label="Previous creature">Previous</button><button id="b_next" aria-label="Next creature">Next</button>' : ''}<button class="go" id="b_shut">Close the book</button></div></div></div>`,
     1,
   );
