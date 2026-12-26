@@ -13,7 +13,9 @@
   <img src="https://img.shields.io/badge/dependencies-0-ffb81f?labelColor=0f3a33" alt="Zero dependencies">
 </p>
 
-<p align="center"><img src="docs/gameplay.gif" alt="A bee swarm gathering pollen and dashing through wasps" width="640"></p>
+<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4"><img src="docs/trailer.jpg" alt="Watch the 30-second trailer" width="720"></a></p>
+
+<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4">Watch the 30-second trailer</a>, with sound. All of it is the real game.</p>
 
 ## How to play
 
