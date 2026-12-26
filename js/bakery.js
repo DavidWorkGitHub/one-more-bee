@@ -7,7 +7,7 @@
 // opened as a file, the page simply does all of them itself.
 
 const bakery = (() => {
-  const LINKS = ['icon', 'thumb', 'crate', 'gift', 'mug']; // these end up in <img>, so they are kept as links
+  const LINKS = ['icon', 'thumb', 'crate', 'gift', 'mug', 'pal']; // these end up in <img>, so they are kept as links
   const made = new Map(), // name -> finished pictures
     open = new Map(), // name -> a job that has not been finished
     lists = { true: [], false: [] }; // names still to start, the ones the game can't open without first

@@ -124,6 +124,8 @@ function start() {
   checkQuests(true);
   tutorial.launch();
   home();
+  // somebody who came in through a friend's link, unless they are still being shown around
+  if (friends.invite && mode === 'home' && !tutorial.active) openFriends();
   wake();
   const ro = new ResizeObserver(paint);
   ro.observe($('stage'));

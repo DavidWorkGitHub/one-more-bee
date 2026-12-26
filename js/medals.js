@@ -108,12 +108,19 @@ function collect(k, focus) {
     return count();
   }
   count();
+  combRain(from, n, (worth) => {
+    purse += worth;
+    count();
+  });
+}
+// n honeycombs jump out of a button and fly to the number in the corner. landed gets a part of them each time
+function combRain(from, n, landed) {
+  if (still.matches) return landed(n);
   const pieces = Math.min(10, Math.max(5, Math.round(n / 5)));
   for (let i = 0; i < pieces; i++) {
     const worth = Math.floor(((i + 1) * n) / pieces) - Math.floor((i * n) / pieces);
     flyComb(from, i, () => {
-      purse += worth;
-      count();
+      landed(worth);
       sfx.comb();
       $('a_bank')?.animate({ scale: ['1.14', '1'] }, 180);
     });

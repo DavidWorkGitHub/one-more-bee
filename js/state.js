@@ -42,6 +42,7 @@ let M = {
     keys: { meadow: 1 },
     tally: {}, // counts for the challenge skins
     north: 0, // 1 once the player has reached the Frozen north
+    mates: {}, // for each friend, how many of their presents have been collected
     gift: 0, // the year of the last Christmas present opened
     asked: false, // whether the game has mentioned saving online
     run: null,

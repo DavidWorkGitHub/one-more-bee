@@ -65,7 +65,14 @@ function dareResult(win, days) {
     tries: (old?.tries || 0) + 1,
   };
   earn('daily');
-  return `<p><b>Daily challenge, ${niceDate(R.daily)}: ${fmt(pts)} points.</b> ${old ? (best ? 'A new best today!' : `Your best today is ${fmt(M.daily.best)}.`) : 'Can you beat it on a second try?'}</p>`;
+  return `<p><b>Daily challenge, ${niceDate(R.daily)}: ${fmt(pts)} points.</b> ${old ? (best ? 'A new best today!' : `Your best today is ${fmt(M.daily.best)}.`) : 'Can you beat it on a second try?'}</p>${friendRank()}`;
+}
+// How that compares with what friends have done today
+function friendRank() {
+  const list = friends.board(),
+    at = list.findIndex((r) => r.me);
+  if (at < 0 || list.length < 2) return '';
+  return `<p>${at ? `${list[at - 1].name} is just ahead of you with ${fmt(list[at - 1].points)} points.` : `The best of your friends today, ahead of ${list[1].name}!`}</p>`;
 }
 const dailyText = () =>
   `One More Bee daily challenge, ${niceDate(M.daily.date)}\n${M.daily.best.toLocaleString('en-US')} points, ${M.daily.days} of ${DAYS} days\nCan you beat me? ${link}`;
@@ -82,11 +89,12 @@ const dareTag = (k) => `<span>${ic(DARES[k][0])}${DARES[k][1]}</span>`;
 function dares() {
   const t = dailyRules(today()),
     d = M.daily?.date === today() ? M.daily : null,
-    on = (M.dares ??= []);
+    on = (M.dares ??= []),
+    rival = friends.board().find((r) => !r.me);
   return `<section class="wide" id="challenge"><h2>Challenge mode</h2><div class="chal">
  <div class="daily"><h3>Daily challenge</h3><p>${niceDate(today())}. Everyone gets the same queen and rules, and permanent upgrades are switched off, so scores are fair.</p>
  <div class="tags"><span>${ic(QUEENS[t.queen][0])}${QUEENS[t.queen][1]}</span></div><ul>${t.dares.map((k) => `<li>${ic(DARES[k][0])}<span><b>${DARES[k][1]}.</b> ${DARES[k][2]}</span></li>`).join('')}</ul>
- <p>${d ? `<b>Your best today: ${fmt(d.best)} points.</b> ` : ''}1,000 points a day, 20 for each enemy beaten and 5 for each bee left.</p>
+ <p>${d ? `<b>Your best today: ${fmt(d.best)} points.</b> ` : ''}${rival ? `<b>${rival.name} has ${fmt(rival.points)}.</b> ` : ''}1,000 points a day, 20 for each enemy beaten and 5 for each bee left.</p>
  <div class="row"><button class="go" id="b_day">${d ? 'Try again' : 'Play today'}</button>${d ? '<button id="b_dc">Copy my score</button>' : ''}</div></div>
  <div><h3>Make your own</h3><p>Pick the rules. Each one adds ${DARE_PAY * 100}% royal jelly.${M.dareBest ? ` Most rules beaten in one win: ${M.dareBest}.` : ''}</p>
  <div class="dares">${Object.entries(DARES)

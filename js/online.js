@@ -218,6 +218,7 @@ const online = (() => {
   return {
     ready,
     link,
+    call,
     read,
     typo,
     nudge,

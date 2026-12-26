@@ -15,7 +15,7 @@ self.onmessage = async ({ data: { name, what } }) => {
   try {
     const [kind, ...args] = what,
       list = RECIPES[kind](...args);
-    if (['icon', 'thumb', 'crate', 'gift', 'mug'].includes(kind))
+    if (['icon', 'thumb', 'crate', 'gift', 'mug', 'pal'].includes(kind))
       postMessage({ name, blob: await list[0].convertToBlob() });
     else {
       const pictures = list.map((c) => c.transferToImageBitmap());

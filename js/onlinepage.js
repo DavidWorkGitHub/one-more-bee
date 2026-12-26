@@ -94,7 +94,7 @@ function saveSectionOn() {
   );
   twice(
     'o_erase',
-    'This deletes the online save for every device, and the code stops working. This device keeps its progress.',
+    `This deletes the online save for every device, and the code stops working. This device keeps its progress${friends.circle ? ', but your friends are gone' : ''}.`,
     'Tap again to delete',
     () => online.erase(),
   );
@@ -124,9 +124,11 @@ function findPage(typed = '') {
     const code = online.read(box.value);
     if (!code) {
       const w = box.value.trim() && online.typo(box.value);
-      said.textContent = w
-        ? `"${w.toUpperCase()}" is not one of the words we use. Check the spelling.`
-        : 'A save code has four words and then four digits.';
+      said.textContent = friends.find(box.value)
+        ? 'That is a friend code. It goes on the Friends page.'
+        : w
+          ? `"${w.toUpperCase()}" is not one of the words we use. Check the spelling.`
+          : 'A save code has four words and then four digits.';
       return box.focus();
     }
     $('o_find').disabled = true;

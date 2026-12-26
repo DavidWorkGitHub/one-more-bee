@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.19
+
+**Friends**
+
+- Add friends with a friend code such as KX7-QP42, or send them a link that fills it in. They have to say yes first.
+- Everybody gets a made-up bee name, like Breezy Badger. There is no chat, and nobody can type a name.
+- See how your friends dress their bees, their best run, their achievements and their wins.
+- A board shows how you and your friends did in today's daily challenge. The results of a daily challenge also say who is just ahead of you.
+- Send each friend a present of 5 honeycombs every day. It costs you nothing.
+- Remove a friend, change your name, get a new code or leave, whenever you like.
+- Joining also saves your bees online, because that is where your friends are kept. The friend code and the save code are two different things. Keep the save code to yourself.
+
 ## 2.18
 
 - Saving online is switched on. You can find it in Settings, under Your save.

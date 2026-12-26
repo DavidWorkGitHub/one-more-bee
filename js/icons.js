@@ -650,6 +650,21 @@ const ICONS = (() => {
       }),
       { ...PROP, yaw: 0.42, zoom: 0.275, up: 0 },
     ],
+    // two bees who get on well
+    pals: [
+      build((m) =>
+        m.at({ y: 1.12, rz: Math.PI }, () => {
+          for (const s of [-1, 1])
+            m.at({ x: s * 0.24, y: -0.18 }, () => m.ball(0.34, 0.34, 0.24, 8, 6, '#ff5d6c'));
+          m.at({ y: 0.12 }, () => m.ball(0.38, 0.42, 0.24, 7, 5, '#ff5d6c'));
+        }),
+      ),
+      { ...PROP, yaw: 0, pitch: 0.1, zoom: 0.31, up: 0 },
+      [
+        mini(() => MODELS.bee(0.6), -0.62, -0.28, 0.72),
+        mini(() => MODELS.bee(0.6, OUTFITS.look({ coat: 'blue' })), 0.66, -0.36, 0.72),
+      ],
+    ],
     face_honey: [build(marigold), FACE],
     face_war: [build(thistle), FACE],
     face_nurse: [build(clover), { ...FACE, up: 0.3 }],

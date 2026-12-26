@@ -300,6 +300,10 @@ function openSettings() {
       if (sure) return swapSave(sure);
       if (!text) return code.focus();
       if (online.ready() && online.read(text)) return findPage(text);
+      if (friends.ready() && friends.read(text) && !Object.hasOwn(GIFTS, scramble(text))) {
+        friends.keep(friends.read(text));
+        return openFriends();
+      }
       if (text.startsWith(PACK)) {
         sure = unpackSave(text);
         said.textContent = sure

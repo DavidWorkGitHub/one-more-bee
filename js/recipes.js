@@ -88,6 +88,18 @@ const RECIPES = {
     }
     return [c];
   },
+  // a friend's bee, dressed, with its trail
+  pal: (wear) => {
+    const set = JSON.parse(wear),
+      c = lowpoly.bake(170, MODELS.bee(0.6, OUTFITS.look(set)), {
+        yaw: 0.85,
+        pitch: 0.18,
+        zoom: 0.25,
+        up: 0.36,
+      });
+    OUTFITS.showTrail(c.getContext('2d'), 900, set);
+    return [c];
+  },
   // one thing in the shop
   thumb: (slot, k) => {
     const size = 120,

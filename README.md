@@ -41,6 +41,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
 - **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
+- **Friends:** swap friend codes, see each other's bees, race for the best daily score and send presents. Made with children in mind: names are made up by the game, and there is no chat
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
@@ -65,6 +66,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![The reel of prizes spinning past the marker](docs/crate.png) | ![A bee wearing its new prize](docs/prize.png) |
 
 ![The shop, with a bee trying on a wizard hat](docs/shop.png)
+
+![The friends page, with today's scores and everybody's bee](docs/friends.png)
 
 ![The achievements page, with medals and honeycombs to collect](docs/achievements.png)
 
@@ -113,6 +116,9 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/online.js`](js/online.js) | Keeps the save online as well, and sorts out two devices |
 | [`js/onlinepage.js`](js/onlinepage.js) | The save code pages |
 | [`server/saves.sql`](server/saves.sql) | The database for online saves: one table and three functions |
+| [`js/friends.js`](js/friends.js) | Friend codes, bee names, today's scores and presents |
+| [`js/friendspage.js`](js/friendspage.js) | The friends page |
+| [`server/friends.sql`](server/friends.sql) | The database for friends |
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
 | [`js/story.js`](js/story.js) | The characters and everything they say |
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
@@ -165,12 +171,13 @@ Players can press **Give feedback** in the game to copy a message with their ans
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
 - **Saving online:** optional, with a small Postgres database at Supabase. There are no accounts. A player gets a code of four random words and a number, about 45 bits, and the database only stores a SHA-256 hash of it next to the save. The table can't be reached from outside. Three Postgres functions are the only way in, and each one needs the hash of a single save.
 - **Two devices:** every change has a number, and the database turns down a change that was based on an older one. If only one device has changed, the game carries on with that one. If both have, the player chooses. It never waits for the network, so it plays the same without internet.
+- **Friends:** a bee name is stored as a number from 0 to 4095, and the game has the words that go with it, so there is no text to moderate. What friends see is read from the save by one function that picks out the outfit, best run, achievements, wins and today's score. The hash of a save opens it, so it never leaves the database: friends only know the number of their friendship. Presents are counted, and the save remembers how many have been collected, so a lost answer can't lose or double one.
 
 ### Change the difficulty
 
 Edit `BAL` at the top of `js/config.js`. For example, `quotaGrow` sets how quickly pollen targets rise, and `boss10` sets the Hornet Queen's health.
 
-To use online saves in a copy of the game, create a Supabase project of your own, run [`server/saves.sql`](server/saves.sql) in its SQL editor, and put the project's address and publishable key in `ONLINE` in `js/config.js`. Never put a secret key there.
+To use online saves in a copy of the game, create a Supabase project of your own, run [`server/saves.sql`](server/saves.sql) and then [`server/friends.sql`](server/friends.sql) in its SQL editor, and put the project's address and publishable key in `ONLINE` in `js/config.js`. Never put a secret key there.
 
 When you release a change, update `VERSION` in `js/config.js` and the `?v=` numbers in `index.html` and `playtest.html`. This makes browsers fetch the new files, and lets the playtest page compare versions.
 
