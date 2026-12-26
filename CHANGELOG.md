@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.27
+
+- Fixed: version 2.26 forgot the setting that skips crate openings. If you had it on, please switch it on again in Settings.
+- Dandelion's whistle has a sound of its own.
+
 ## 2.26
 
 **Race the clock**

@@ -46,7 +46,7 @@ let M = {
     gift: 0, // the year of the last Christmas present opened
     cards: {}, // how often each upgrade card has been taken
     supers: {}, // how often each card combo has been made
-    quick: 0, // the fastest win, in tenths of a second
+    fastest: 0, // the fastest win, in tenths of a second
     asked: false, // whether the game has mentioned saving online
     run: null,
   },

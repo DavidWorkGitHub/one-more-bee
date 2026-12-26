@@ -115,7 +115,7 @@ function load(o) {
     if (r.cards) r.cards = r.cards.map((k) => (Object.hasOwn(UPS, k) ? k : null));
   }
   if (M.daily) M.daily.laps = cleanLaps(M.daily.laps);
-  M.quick = Math.max(0, Math.floor(M.quick) || 0);
+  M.fastest = Math.max(0, Math.floor(M.fastest) || 0);
   checkCards();
   checkSupers();
 }

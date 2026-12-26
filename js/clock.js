@@ -69,8 +69,8 @@ function clockHud(change) {
 function winTime() {
   const n = clockNow();
   if (!n || (R.laps?.length || 0) < DAYS) return '';
-  const best = !M.quick || n < M.quick;
-  if (best) M.quick = n;
+  const best = !M.fastest || n < M.fastest;
+  if (best) M.fastest = n;
   if (R.daily) return best ? '<p><b>Your fastest win ever!</b></p>' : ''; // the daily challenge shows the time itself
-  return `<p><b>All ten days in ${clockText(n)}.</b> ${best ? 'Your fastest win yet!' : `Your fastest win is ${clockText(M.quick)}.`}</p>`;
+  return `<p><b>All ten days in ${clockText(n)}.</b> ${best ? 'Your fastest win yet!' : `Your fastest win is ${clockText(M.fastest)}.`}</p>`;
 }

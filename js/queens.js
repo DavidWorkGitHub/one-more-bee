@@ -29,7 +29,7 @@ function whistle() {
   }
   if (u('frenzy')) G.fr = 2;
   cardsAtLanding(sting() * spirit());
-  sfx.whistle();
+  sfx.toot();
 }
 // A drone on its way after a whistle. It hits like a small dash
 function rushing(q, i, dt, hurt) {
