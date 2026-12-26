@@ -45,6 +45,7 @@ let M = {
     mates: {}, // for each friend, how many of their presents have been collected
     gift: 0, // the year of the last Christmas present opened
     cards: {}, // how often each upgrade card has been taken
+    supers: {}, // how often each card combo has been made
     asked: false, // whether the game has mentioned saving online
     run: null,
   },

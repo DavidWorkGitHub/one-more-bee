@@ -78,7 +78,11 @@ const lootLine = () =>
 const tags = () => {
   const k = Object.keys(R.up).filter((i) => UPS[i]);
   return k.length
-    ? `<div class="tags">${k.map((i) => `<span>${ic(UPS[i][0])}${UPS[i][2]}${R.up[i] > 1 ? ' x' + R.up[i] : ''}</span>`).join('')}</div>`
+    ? `<div class="tags">${fusedNow()
+        .map((i) => `<span class="gem">${ic(SUPERS[i][0])}${SUPERS[i][2]}</span>`)
+        .join(
+          '',
+        )}${k.map((i) => `<span>${ic(UPS[i][0])}${UPS[i][2]}${R.up[i] > 1 ? ' x' + R.up[i] : ''}</span>`).join('')}</div>`
     : '';
 };
 function retry() {
@@ -100,6 +104,13 @@ const cardFace = (k) => {
   ICONS.need(UPS[k][0]);
   return `<span class="art">${ic(UPS[k][0])}${UPS[k][4] === 'common' ? '' : `<i class="tier">${tierOf(k).name}</i>`}${M.cards[k] ? '' : '<i class="fresh">New</i>'}</span><b>${UPS[k][2]}</b><span>${cardText(k)}</span>`;
 };
+// "Combo!" on a card that would join with one the player has
+const joinTag = (k) => {
+  const s = wouldFuse(k);
+  if (!s) return '';
+  const other = SUPERS[s][1].find((c) => c !== k);
+  return `<strong class="joint">${ic(UPS[other][0])}${M.supers[s] ? `Makes ${SUPERS[s][2]}` : `Combo with ${UPS[other][2]}!`}</strong>`;
+};
 function draft() {
   // gets tomorrow's map ready while the player is choosing
   setTimeout(() => mode === 'draft' && map(), 400);
@@ -116,7 +127,7 @@ function draft() {
    R.cards
      .map((k, i) =>
        k
-         ? `<button class="card ${UPS[k][4]}" id="c${i}" style="--f:${F[UPS[k][1]]};--t:${tierOf(k).col}" ${R.picked && R.stash < cd ? 'disabled' : ''}>${cardFace(k)}<em>${BUILDS[UPS[k][1]][0]} build, ${R.picked ? fmt(cd) + ' pollen' : 'free'}${u(k) ? `. You have ${u(k)}` : ''}</em></button>`
+         ? `<button class="card ${UPS[k][4]} ${wouldFuse(k) ? 'joins' : ''}" id="c${i}" style="--f:${F[UPS[k][1]]};--t:${tierOf(k).col}" ${R.picked && R.stash < cd ? 'disabled' : ''}>${cardFace(k)}<em>${BUILDS[UPS[k][1]][0]} build, ${R.picked ? fmt(cd) + ' pollen' : 'free'}${u(k) ? `. You have ${u(k)}` : ''}</em>${joinTag(k)}</button>`
          : '',
      )
      .join('') || '<p>You took every card.</p>'
@@ -149,8 +160,10 @@ function draft() {
         R.cards[i] = null;
         takeCard(k);
         if (k === 'dip') note = `The lucky dip gave you ${R.dip.join(' and ')}!`;
-        sfx.pick();
+        const made = newSupers();
         keep('draft');
+        if (made.length) return showSupers(made, draft);
+        sfx.pick();
         draft();
       };
   });

@@ -6,8 +6,8 @@ function cardsUnder(t) {
   for (const q of G.thumps) {
     const p = 1 - q.l;
     g.globalAlpha = q.l * 0.75;
-    g.lineWidth = 16 * q.l + 2;
-    g.strokeStyle = '#fff0c8';
+    g.lineWidth = (q.honey ? 30 : 16) * q.l + 2;
+    g.strokeStyle = q.honey ? '#ffc021' : '#fff0c8';
     g.beginPath();
     g.ellipse(q.x, q.y + 6, q.far * (0.3 + 0.7 * p), q.far * (0.3 + 0.7 * p) * 0.8, 0, 0, TAU);
     g.stroke();
@@ -15,6 +15,7 @@ function cardsUnder(t) {
     ell(g, q.x, q.y + 6, q.far * (0.25 + 0.7 * p), q.far * (0.25 + 0.7 * p) * 0.8, '#ffcf6b');
   }
   g.globalAlpha = 1;
+  for (const h of G.holes) blackHole(h, t);
   const d = G.decoy;
   if (d) {
     // a cardboard bee on a stick. It wobbles, and shakes when it is nearly out of time
@@ -51,17 +52,19 @@ function cardsOver(now, t) {
     spr(beeS[Math.floor(now / 30 + q.a) % 3], q.x, q.y, 50, q.f);
     if (Math.sin(t * 9 + q.a) > 0) ell(g, q.x + (q.f ? 13 : -13), q.y + 2, 3.5, 3.5, '#ff4a3a');
   }
+  if (G.twister) tornado(G.twister, t);
   g.lineCap = 'round';
+  const green = fused('toxic');
   for (const p of G.darts) {
     const [x, y] = [Math.cos(p.a), Math.sin(p.a)];
-    g.strokeStyle = 'rgba(255,220,120,.4)';
+    g.strokeStyle = green ? 'rgba(140,240,90,.5)' : 'rgba(255,220,120,.4)';
     g.lineWidth = 5;
     g.beginPath();
     g.moveTo(p.x - x * 30, p.y - y * 30);
     g.lineTo(p.x, p.y);
     g.stroke();
-    g.fillStyle = '#fff6da';
-    g.strokeStyle = '#6b3d0c';
+    g.fillStyle = green ? '#c8ff9a' : '#fff6da';
+    g.strokeStyle = green ? '#255c12' : '#6b3d0c';
     g.lineWidth = 2;
     g.beginPath();
     g.moveTo(p.x + x * 13, p.y + y * 13);
@@ -71,6 +74,18 @@ function cardsOver(now, t) {
     g.stroke();
     g.fill();
   }
+  for (const w of G.ws) if (w.out > 0.15) dizzyStars(w, t);
+  for (const c of G.confetti) {
+    g.globalAlpha = Math.min(1, c.l * 2);
+    g.save();
+    g.translate(c.x, c.y);
+    g.rotate(c.a + t * 6);
+    g.fillStyle = c.c;
+    const tip = Math.abs(Math.cos(t * 9 + c.a));
+    g.fillRect(-7, -4.5 * tip, 14, 9 * tip + 1.5);
+    g.restore();
+  }
+  g.globalAlpha = 1;
   if (u('thunder')) stormCloud(t);
   for (const z of G.zaps)
     for (const [w, c] of [
@@ -159,10 +174,15 @@ function fiveStar(r, col, edge) {
 }
 function stormCloud(t) {
   const c = stormAt(),
-    hot = G.thunderT < 0.3;
+    hot = G.thunderT < 0.3,
+    big = fused('storm') ? 1.75 : 1;
+  g.save();
+  g.translate(c.x, c.y);
+  g.scale(big, big);
+  c.x = c.y = 0;
   for (const [dy, col] of [
-    [3, '#2e3a55'],
-    [0, hot ? '#a9b8dc' : '#6d7b9c'],
+    [3, big > 1 ? '#1d2338' : '#2e3a55'],
+    [0, hot ? '#a9b8dc' : big > 1 ? '#4a5474' : '#6d7b9c'],
   ])
     for (const [x, y, r] of [
       [-19, 2, 12],
@@ -182,6 +202,7 @@ function stormCloud(t) {
     g.lineTo(c.x - 17 + i * 10, c.y + 20 + y);
   }
   g.stroke();
+  g.restore();
 }
 // The honey bubble, or part of it while it grows back
 function bubble(t, part) {
@@ -200,4 +221,116 @@ function bubble(t, part) {
   g.setLineDash([]);
   if (part === 1) ell(g, G.x - r * 0.45, G.y - r * 0.5, r * 0.2, r * 0.1, 'rgba(255,255,255,.75)');
   g.globalAlpha = 1;
+}
+
+// ==== The super cards ====
+// Little flames on the honey
+function hotHoney(h) {
+  ell(g, h.x, h.y + 3, 33, 20, '#7a1f08');
+  ell(g, h.x, h.y, 31, 18, '#ff6a1f');
+  ell(g, h.x, h.y - 1, 20, 11, '#ffb52a');
+}
+function honeyFlames(h, t) {
+  g.globalAlpha = Math.min(1, h.l * 1.5);
+  for (let i = 0; i < 3; i++) {
+    const x = h.x + (i - 1) * 17,
+      tall = 26 + 10 * Math.sin(t * 11 + (h.w || 0) + i * 2.3);
+    for (const [k, c] of [
+      [1, '#ff7a2a'],
+      [0.55, '#ffe27a'],
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(x - 9 * k, h.y + 2);
+      g.lineTo(x + Math.sin(t * 8 + i) * 3, h.y + 2 - tall * k);
+      g.lineTo(x + 9 * k, h.y + 2);
+      g.fill();
+    }
+  }
+}
+function blackHole(h, t) {
+  const p = Math.min(1, (1.1 - h.t) * 6) * Math.min(1, h.t * 5),
+    r = Math.max(46, G.rad + 20) * p;
+  g.save();
+  g.translate(h.x, h.y);
+  g.globalAlpha = 0.35 * p;
+  g.lineWidth = 3;
+  g.strokeStyle = '#c9a8ff';
+  for (let i = 0; i < 4; i++) {
+    // arms that wind towards the middle
+    g.beginPath();
+    for (let j = 0; j < 14; j++) {
+      const a = i * 1.57 + j * 0.24 - t * 7,
+        q = r * 0.8 + (h.far * 0.62 - r) * (j / 13) * p;
+      g.lineTo(Math.cos(a) * q, Math.sin(a) * q * 0.86);
+    }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  ell(g, 0, 0, r * 1.25, r * 1.08, '#8a4af0');
+  ell(g, 0, 0, r * 1.08, r * 0.93, '#ffb84a');
+  ell(g, 0, 0, r * 0.94, r * 0.8, '#0d0618');
+  g.restore();
+}
+function tornado(q, t) {
+  ell(g, q.x + 4, q.y + 8, 34, 11, 'rgba(5,30,25,.25)');
+  for (let i = 0; i < 8; i++) {
+    const k = i / 7,
+      y = q.y + 4 - k * 82,
+      x = q.x + Math.sin(t * 5 + k * 5) * 9 * k,
+      w = 11 + k * 34;
+    g.globalAlpha = 0.8;
+    ell(g, x, y, w, w * 0.3, i % 2 ? '#ffe9a6' : '#fff8e2');
+    g.globalAlpha = 0.9;
+    g.lineWidth = 3;
+    g.strokeStyle = i % 2 ? '#e0a83a' : '#ffd257';
+    const a = t * 9 + i * 1.3;
+    g.beginPath();
+    g.ellipse(x, y, w, w * 0.3, 0, a, a + 2.4);
+    g.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = t * 6 + i * 0.9,
+      k = (i / 7 + t * 0.35) % 1;
+    ell(
+      g,
+      q.x + Math.cos(a) * (18 + k * 34),
+      q.y - k * 80 + Math.sin(a) * 8,
+      4,
+      4,
+      i % 2 ? '#ffb52a' : '#ff8fb8',
+    );
+  }
+  g.globalAlpha = 1;
+}
+// Round the head of an enemy that has been knocked out
+function dizzyStars(w, t) {
+  for (let i = 0; i < 3; i++) {
+    const a = t * 5 + i * 2.09;
+    g.save();
+    g.translate(w.x + Math.cos(a) * 24, w.y - 30 + Math.sin(a) * 8);
+    fiveStar(7, '#ffe36b', '#7a4a00');
+    g.restore();
+  }
+}
+// For the guard bees of the Royal army
+function smallCrown(x, y) {
+  g.beginPath();
+  for (const [a, b] of [
+    [-9, 4],
+    [-11, -8],
+    [-4, -2],
+    [0, -11],
+    [4, -2],
+    [11, -8],
+    [9, 4],
+  ])
+    g.lineTo(x + a, y + b);
+  g.closePath();
+  g.lineWidth = 3;
+  g.lineJoin = 'round';
+  g.strokeStyle = '#6b3d0c';
+  g.stroke();
+  g.fillStyle = '#ffd23a';
+  g.fill();
 }

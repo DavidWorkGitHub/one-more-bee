@@ -369,6 +369,7 @@ const chance = (k) => {
     (1 + later * Math.min(R.day, 20)) *
     (1 + 0.14 * Math.min(6, picks(build))) *
     (u(k) ? 1.5 : 1) *
+    (wouldFuse(k) ? 3.2 : 1) * // one card away from a combo
     (k === 'plague' ? 4 : 1)
   );
 };

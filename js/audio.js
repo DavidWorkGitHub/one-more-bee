@@ -812,6 +812,14 @@ const sfx = Object.fromEntries(
       if (n > 1) seq('whistle', [84, 88, 91], 0.14, 0.08, 0.25);
       if (n > 2) hiss(bus.fx, t, 0.9, 0.05, 'highpass', 4000, 9000);
     },
+    // two cards rush together, meet, and turn into something better
+    fuse(t) {
+      hiss(bus.fx, t, 0.75, 0.16, 'bandpass', 400, 5200, 1.2, 0.6);
+      voice(bus.fx, t + 0.72, 95, 0.5, 0.4, [['sine', 1, 1]], { slide: 40 });
+      hiss(bus.fx, t + 0.72, 0.5, 0.2, 'highpass', 2600, 7000);
+      seq('box', [67, 72, 76, 79, 84, 88], 0.075, 0.2, 0.76);
+      seq('whistle', [79, 84, 91], 0.13, 0.08, 1.0);
+    },
     // the honeycomb wave between pages
     sweep(t) {
       hiss(bus.fx, t, 0.55, 0.12, 'bandpass', 500, 2600, 0.9, 0.2);

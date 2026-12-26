@@ -31,7 +31,9 @@ function paint() {
       ...G.drones,
       ...G.flies,
       ...G.stars,
+      ...G.holes,
       ...(G.decoy ? [G.decoy] : []),
+      ...(G.twister ? [G.twister] : []),
       G,
       ...(G.boss ? [G.boss] : []),
     ]) {
@@ -110,10 +112,15 @@ function draw(now) {
   if (G.shake > 0 && !still.matches && M.shake !== false) g.translate(rnd(4, -4), rnd(4, -4));
   for (const h of G.hz) {
     g.globalAlpha = Math.min(0.85, h.l * 0.6);
+    if (fused('hot')) {
+      hotHoney(h);
+      continue;
+    }
     ell(g, h.x, h.y + 3, 33, 20, '#b86400');
     ell(g, h.x, h.y, 31, 18, '#ffb52a');
     ell(g, h.x - 9, h.y - 6, 10, 4, '#fff0ae');
   }
+  if (fused('hot')) for (const h of G.hz) honeyFlames(h, t);
   g.globalAlpha = 1;
   cardsUnder(t);
   for (const f of G.fl) {
@@ -177,7 +184,8 @@ function draw(now) {
   if (u('orbit') && G.rad)
     for (const q of guards(G.rad)) {
       g.drawImage(glow, q.x - 30, q.y - 30, 60, 60);
-      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, 61, q.y > G.y);
+      spr(beeS[Math.floor(now / 30) % 3], q.x, q.y, fused('royal') ? 72 : 61, q.y > G.y);
+      if (fused('royal')) smallCrown(q.x + (q.y > G.y ? -12 : 12), q.y - 20);
     }
   for (const w of G.ws) {
     if (w.born > 0) {

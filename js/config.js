@@ -1,7 +1,7 @@
 // Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.22',
+  VERSION = '2.23',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
@@ -38,7 +38,7 @@ const BAL = {
   home: 0.5, // share of the bees lost to a boss that come home once it is beaten
 
   quota: 78,
-  quotaGrow: 2.03,
+  quotaGrow: 2.07,
   flower: 11,
   flowerGrow: 1.2,
   // Health. hit is how hard one dash of an ordinary swarm lands on each day, foe is how many of those a wasp takes, and

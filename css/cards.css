@@ -119,3 +119,232 @@
     font-size: 17px;
   }
 }
+
+/* ==== Combos ==== */
+.card.joins {
+  outline: 4px solid var(--honey);
+  outline-offset: -4px;
+}
+.card .joint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: start;
+  margin: 2px 13px 11px;
+  padding: 4px 13px 5px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #3a1c08;
+  background: var(--honey);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.card .joint svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.tags .gem {
+  color: #3a1c08;
+  font-weight: 700;
+  background-color: var(--honey);
+}
+.fuse {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 10px 0 6px;
+  text-align: center;
+}
+.fuse h1 {
+  margin: 0;
+}
+.fuse p {
+  max-width: 46ch;
+}
+.fuse .fused {
+  font:
+    400 26px/1 Caprasimo,
+    Georgia,
+    serif;
+  color: var(--honey);
+}
+.fuse .first {
+  padding: 5px 14px 6px;
+  color: #3a1c08;
+  font-weight: 700;
+  background: var(--honey);
+  clip-path: var(--chop);
+  --cut: 9px;
+}
+.melt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(480px, 100%);
+  height: 250px;
+}
+.melt > * {
+  grid-area: 1 / 1;
+}
+.melt::before {
+  grid-area: 1 / 1;
+  content: '';
+  width: 420px;
+  height: 420px;
+  margin: -85px;
+  background: repeating-conic-gradient(#ffd25766 0 9deg, transparent 9deg 24deg);
+  mask: radial-gradient(circle, #000 20%, transparent 68%);
+  opacity: 0;
+  animation:
+    fusein 0.5s 0.78s both,
+    rays 30s linear infinite;
+}
+.half {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 146px;
+  height: 180px;
+  padding: 10px;
+  color: #12332d;
+  font-size: 15px;
+  background: linear-gradient(var(--f) 62%, var(--cream) 62%);
+  clip-path: var(--chop);
+  --cut: 16px;
+}
+.half svg {
+  width: 96px;
+  height: 96px;
+}
+.half b {
+  display: grid;
+  align-items: center;
+  height: 44px;
+  line-height: 1.1;
+}
+.half.one {
+  animation: melt 0.8s cubic-bezier(0.6, -0.35, 0.7, 0.4) both;
+  --from: -150px;
+}
+.half.two {
+  animation: melt 0.8s cubic-bezier(0.6, -0.35, 0.7, 0.4) both;
+  --from: 150px;
+}
+.super {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 214px;
+  height: 236px;
+  background: linear-gradient(120deg, #fff6 40%, transparent calc(40% + 0.6px)) #8160e6;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  animation: superin 0.6s 0.74s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.super canvas {
+  width: 172px;
+  height: 172px;
+}
+@keyframes melt {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: none;
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes superin {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes fusein {
+  to {
+    opacity: 1;
+  }
+}
+.fuse > :is(h1, p:not(.fused), button) {
+  animation: fuseup 0.4s 1.05s both;
+}
+@keyframes fuseup {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 520px) {
+  .half {
+    width: 118px;
+    height: 156px;
+  }
+  .half.one {
+    --from: -92px;
+  }
+  .half.two {
+    --from: 92px;
+  }
+  .half svg {
+    width: 78px;
+    height: 78px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .half {
+    display: none;
+  }
+  .fuse *,
+  .melt::before {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}
+.calm .half {
+  display: none;
+}
+.supercard .pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+  opacity: 1;
+}
+.supercard .pair i {
+  font-style: normal;
+  font-weight: 700;
+}
+.supercard .part {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+  background: var(--f);
+  clip-path: var(--hex);
+}
+.supercard .part.dark {
+  color: var(--cream);
+  background: #0d352d;
+}
+.supercard .part svg,
+.supercard.unseen .part svg {
+  width: 28px;
+  height: 28px;
+  filter: none;
+  opacity: 1;
+}
+@media (max-width: 520px) {
+  .card .joint {
+    grid-column: 2;
+    margin: 0 10px 10px 13px;
+  }
+}

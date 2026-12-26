@@ -12,7 +12,7 @@ function checkCards() {
 function cardShelf() {
   const n = cardsFound().length,
     all = Object.keys(UPS);
-  return `<section class="wide shelf"><div class="row sp"><h2>Card book</h2><span>${n} of ${all.length} found</span></div><div class="piles">${Object.keys(
+  return `<section class="wide shelf"><div class="row sp"><h2>Card book</h2><span>${n} of ${all.length} found, and ${supersFound().length} of ${Object.keys(SUPERS).length} combos</span></div><div class="piles">${Object.keys(
     BUILDS,
   )
     .map((b) => {
@@ -43,6 +43,7 @@ function openCards() {
      return `<span class="tally" style="--m:${t.col}"><i></i>${t.name} ${mine.filter((k) => M.cards[k]).length}/${mine.length}</span>`;
    })
    .join('')}</div>
+ <section><h3>Combos</h3><p>Some cards join into a super card when you have both of them in the same run. You have found ${supersFound().length} of ${Object.keys(SUPERS).length}.</p><ul class="leaves">${Object.keys(SUPERS).map(bookSuper).join('')}</ul></section>
  ${Object.keys(BUILDS)
    .map(
      (b) =>

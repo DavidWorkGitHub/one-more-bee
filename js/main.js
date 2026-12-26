@@ -115,6 +115,7 @@ function load(o) {
     if (r.cards) r.cards = r.cards.map((k) => (Object.hasOwn(UPS, k) ? k : null));
   }
   checkCards();
+  checkSupers();
 }
 // Leaving the page while a beaten boss is still flying off counts as the win it is
 addEventListener('pagehide', () => mode === 'day' && G?.boss?.gone !== undefined && endDay(true));

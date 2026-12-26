@@ -280,7 +280,8 @@ function gatherFrom(f, dt, part = 1) {
   if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
   say(f.x, f.y, '+' + fmt(f.max * s.yield * harvest() * (1 + 0.33 * u('plate'))));
   if (f.k === 'gold' && u('feast')) join(2 * u('feast'), f.x, f.y - 26);
-  if (f.k === 'bell') join(2 + 2 * u('bells'), f.x, f.y - 26);
+  if (f.k === 'bell')
+    join(2 + 2 * u('bells') + (fused('boom') ? Math.floor(Math.min(R.bees, CROWD) / 10) : 0), f.x, f.y - 26);
   cardsAtFlower(f);
 }
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
@@ -434,7 +435,7 @@ function sideDamage(w, hurt, rad, dt, big) {
     w.hp -= w.pd * part * dt;
   }
   w.slow = G.hz.some((h) => Math.hypot(h.x - w.x, h.y - w.y) < (big ? 60 : 38));
-  if (w.slow) w.hp -= hurt * 0.55 * u('honey') * part * dt;
+  if (w.slow) w.hp -= hurt * (fused('hot') ? 1.65 : 0.55) * u('honey') * part * dt;
   w.oc = (w.oc || 0) - dt;
   if (
     u('orbit') &&
@@ -443,7 +444,7 @@ function sideDamage(w, hurt, rad, dt, big) {
   ) {
     w.oc = 0.7;
     if (w.arm) crack(w);
-    else w.hp -= hurt * 0.4;
+    else w.hp -= hurt * (fused('royal') ? 0.8 : 0.4);
     burst(w.x, w.y, 0.8, '#ffb81f');
     sfx.hit();
   }
@@ -454,7 +455,7 @@ function crack(w) {
   if ((M.shells = (M.shells || 0) + 1) >= goalOf('shells')) earn('shells');
 }
 const guards = (rad) =>
-  [...Array(2 * u('orbit'))].map((_, i, a) => ({
+  [...Array(2 * u('orbit') + (fused('royal') ? 3 : 0))].map((_, i, a) => ({
     x: G.x + Math.cos(G.ga + (i / a.length) * 6.283) * (rad + 36),
     y: G.y + Math.sin(G.ga + (i / a.length) * 6.283) * (rad + 36),
   }));
@@ -495,7 +496,7 @@ function step(dt) {
     G.dash -= dt;
     G.tr.push({ x: G.x, y: G.y, l: 1 });
     if (u('honey') && !G.hz.some((h) => Math.hypot(h.x - G.x, h.y - G.y) < 20 && h.l > 2.5))
-      G.hz.push({ x: G.x, y: G.y, l: 3 });
+      G.hz.push({ x: G.x, y: G.y, l: 3, w: rnd(6) });
     G.x += G.dx * 760 * dt;
     G.y += G.dy * 760 * dt;
     // with keys or a stick there is nothing to fly back to afterwards. A mouse or a finger is still where it was
@@ -590,6 +591,7 @@ function step(dt) {
       continue;
     }
     w.cd -= dt;
+    if (w.out > 0) w.out -= dt; // knocked out
     w.w += dt * 5;
     const dx = G.x - w.x,
       dy = G.y - w.y,

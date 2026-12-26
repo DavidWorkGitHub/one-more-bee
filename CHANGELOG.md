@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.23
+
+**Card combos**
+
+- Some cards join into a super card when you have both of them in the same run. There are 16 to find, and each has an effect of its own: a thunderstorm, drones that shoot, a pollen tornado, a black hole, a dash that bounces around like a pinball, an all-day breakfast and more.
+- A card that would make a combo says so, and those cards turn up more often.
+- The card book has a page for combos. It gives a hint once you have picked one of the two cards.
+- Two new achievements.
+- Pollen targets grow a little faster, to make up for it.
+
 ## 2.22
 
 **Way more cards**
