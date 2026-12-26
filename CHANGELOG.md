@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.21
+
+- If a file gets lost while the game is loading, it tries again by itself before asking you to refresh the page.
+
 ## 2.20
 
 - Invitations now say "Bee my friend".

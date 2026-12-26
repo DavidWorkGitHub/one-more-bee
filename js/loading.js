@@ -55,11 +55,25 @@ const loading = (() => {
     box.remove();
     bakery.finish();
   }
+  // One file lost on the way, out of more than fifty, is mostly bad luck. So the page starts over once by itself
+  function again() {
+    const KEEP = 'one-more-bee-again';
+    try {
+      if (Date.now() - sessionStorage.getItem(KEEP) < 60000) return false;
+      sessionStorage.setItem(KEEP, Date.now());
+    } catch {
+      return false; // it couldn't tell whether this was the second time
+    }
+    setTimeout(() => location.reload(), 900);
+    return true;
+  }
   // If one of the game's scripts is missing or broken, say so instead of opening half a game
   function failed(e) {
     const ours = e.target.tagName === 'SCRIPT' ? e.target.src : e.filename;
     if (!ours?.startsWith(location.origin)) return;
+    if (broken) return;
     broken = true;
+    if (again()) return;
     box.querySelector('p').textContent = 'The game did not load. Check your connection and refresh the page.';
     box.classList.add('stuck');
   }
