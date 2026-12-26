@@ -271,7 +271,7 @@ const ACH = {
     group: 'hive',
     icon: 'face_honey',
     name: 'Full court',
-    text: 'Own all three queens',
+    text: 'Own every queen',
     medal: 'silver',
     jelly: 1,
   },

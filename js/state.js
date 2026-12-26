@@ -66,6 +66,7 @@ function save() {
   online.nudge();
 }
 const keep = (ph) => {
+  squeeze();
   R.phase = ph;
   M.run = clone(R);
   save();
@@ -79,9 +80,13 @@ function stats() {
     m = u('mighty') ? 2 : 1;
   return {
     speed:
-      225 * (q === 'nurse' ? 0.9 : 1) * 1.22 ** u('wings') * 1.05 ** mu('fly') * (u('allwings') ? 1.12 : 1),
-    yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1) * (built('pollen') ? 1.3 : 1),
-    reach: 1.25 ** u('tongue'),
+      225 *
+      ({ nurse: 0.9, tiny: 1.2 }[q] || 1) *
+      1.22 ** u('wings') *
+      1.05 ** mu('fly') *
+      (u('allwings') ? 1.12 : 1),
+    yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.88 : 1) * (built('pollen') ? 1.3 : 1),
+    reach: 1.25 ** u('tongue') * (q === 'tiny' ? 1.3 : 1),
     dmg:
       1.5 ** u('sting') *
       1.2 ** u('stun') *

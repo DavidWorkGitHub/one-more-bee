@@ -182,7 +182,15 @@ function draw(now) {
   for (const m of G.mo)
     ell(g, m.x, m.y, 1.5 + 2.5 * m.l, 1.5 + 2.5 * m.l, m.c === 'bell' ? '#c4f4ff' : '#ffe14f');
   ell(g, G.x + 6, G.y + 26, (G.rad || 20) * 1.05, (G.rad || 20) * 0.5, 'rgba(5,35,25,.24)');
-  const z = G.bs.length > 120 ? 35 : G.bs.length > 40 ? 42 : 50;
+  // Foxglove's bees grow with their training
+  const z =
+    R.queen === 'tiny'
+      ? Math.min(82, 54 + (R.trained || 0) * 0.13)
+      : G.bs.length > 120
+        ? 35
+        : G.bs.length > 40
+          ? 42
+          : 50;
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
   if (u('orbit') && G.rad)
     for (const q of guards(G.rad)) {

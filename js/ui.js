@@ -132,7 +132,7 @@ function draft() {
      )
      .join('') || '<p>You took every card.</p>'
  }</div>
- <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+${3 + 3 * u('lunch')} bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
+ <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+${3 + 3 * u('lunch')} bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${eachWorth()}${x ? `, +${x * 5} seconds` : ''}</span></div>
  ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="next"><p><b>${R.picked ? '' : 'Pick your upgrade first. '}${R.offer ? `Day ${R.day}: where next?` : R.day === DAYS ? 'Final day: Vespera, the Hornet Queen' : `Next: ${bossKind() === 'queen' ? 'Vespera is back' : BOSSES[bossKind()].next}`}</b>${R.offer ? `<span class="foes">${foeLine()}</span>` : ''}</p>${R.offer ? `<div class="routes">${R.offer.map(routeCard).join('')}</div>` : `<button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button>`}</div>`,
     1,
   );
@@ -180,7 +180,7 @@ function foeLine() {
     hp = foeHp('wasp', s),
     hit = sting(s),
     n = Math.ceil(hp / hit - 0.001);
-  return `${ic('wasp')} A wasp takes <b>${n === 1 ? 'one dash' : n + ' dashes'}</b> (${fmt(Math.ceil(hp))} health)`;
+  return `${ic('wasp')} A wasp takes <b>${R.queen === 'lazy' ? (n === 1 ? 'one good sting' : n + ' good stings') : n === 1 ? 'one dash' : n + ' dashes'}</b> (${fmt(Math.ceil(hp))} health)`;
 }
 
 // ==== Hive (home) ====
@@ -297,6 +297,7 @@ function panel(h, dim) {
   const d = mode === 'day';
   $('hud').hidden = !d;
   $('dash').hidden = !d;
+  if (d) $('dash').querySelector('b').textContent = R.queen === 'lazy' ? 'Whistle' : 'Dash';
   if (!d) $('home').hidden = $('hint').hidden = true;
 }
 function pause() {

@@ -46,7 +46,7 @@ function onDay(list, day, more = 1) {
   return list[a] * (list[b] / list[a]) ** ((day - a) / (b - a));
 }
 // How hard one dash hits
-const sting = (s = G.s) => (3 + R.bees * 0.5) * s.dmg;
+const sting = (s = G.s) => (3 + flock() * 0.5) * s.dmg;
 // Health that goes up with the days, and part of the way with the swarm
 const tough = (list, mine, part, more) => {
   const usual = onDay(BAL.hit, R.day, BAL.bossEnd),
@@ -76,8 +76,9 @@ const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
 function startDay() {
   if (inNorth()) M.north = 1;
   keep('day');
-  if (built('swarm')) R.bees += moreBees(Math.max(2, Math.floor(Math.min(R.bees, CROWD) * 0.15)));
+  if (built('swarm')) R.bees += moreBees(Math.max(2, Math.floor(Math.min(flock(), CROWD) * 0.15)));
   if (u('dawn')) R.bees += moreBees((3 + R.day) * u('dawn'));
+  squeeze();
   const b = bossDay() || inLair(),
     t =
       (b ? BAL.bossTime : BAL.time) +
@@ -190,7 +191,8 @@ const bloomAs = (k) => {
     (k === 'gold' ? 4 * 1.5 ** u('gold') : 1) *
     1.4 ** u('bloom') *
     (1 + 0.08 * R.day * u('green')) *
-    (wet() ? 1.4 : 1);
+    (wet() ? 1.4 : 1) *
+    (R.queen === 'hunter' ? 0.46 : 1);
   return { k, a, max: a, life: k === 'gold' ? 6 : 99 };
 };
 // A flower in a free place, or a certain one in a certain spot
@@ -258,7 +260,7 @@ function gatherFrom(f, dt, part = 1) {
   const s = G.s,
     n = Math.min(
       f.a,
-      (4 + R.bees * 0.9) *
+      (4 + flock() * 0.9) *
         part *
         (G.fr > 0 ? 3 : 1) *
         (G.t < 10 ? 1 + 0.6 * u('last') : 1) *
@@ -282,7 +284,7 @@ function gatherFrom(f, dt, part = 1) {
   say(f.x, f.y, '+' + fmt(f.max * s.yield * harvest() * (1 + 0.33 * u('plate'))));
   if (f.k === 'gold' && u('feast')) join(2 * u('feast'), f.x, f.y - 26);
   if (f.k === 'bell')
-    join(2 + 2 * u('bells') + (fused('boom') ? Math.floor(Math.min(R.bees, CROWD) / 10) : 0), f.x, f.y - 26);
+    join(2 + 2 * u('bells') + (fused('boom') ? Math.floor(Math.min(flock(), CROWD) / 10) : 0), f.x, f.y - 26);
   cardsAtFlower(f);
 }
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
@@ -423,6 +425,7 @@ function dash() {
     G.dy = dy / d;
   }
   cardsAtDash();
+  if (R.queen === 'lazy') return whistle();
   G.dash = 0.24 * 1.35 ** u('long');
   if (G.cd > 0) G.cd = Math.max(G.cd, G.dash + 0.4);
   G.hit.clear();
@@ -468,6 +471,7 @@ const poison = (w, hurt) => {
 const keys = {};
 function step(dt) {
   const [wasX, wasY] = [G.x, G.y];
+  squeeze();
   if (G.intro > 0) {
     G.intro -= dt;
     if (!keys.any && !G.moved) return;
@@ -583,8 +587,9 @@ function step(dt) {
       Math.max(1.8, BAL.spawn - R.day * BAL.spawnFall - R.winter * 0.4) *
       (wx() === 'mist' ? 1.7 : 1) *
       (dare('foes') ? 0.5 : 1) *
+      (R.queen === 'hunter' ? 0.55 : 1) *
       ({ quiet: 2, nest: 0.5 }[R.route] || 1);
-    if (G.ws.length < (2 + R.day) * (dare('foes') || R.route === 'nest' ? 1.6 : 1))
+    if (G.ws.length < (2 + R.day) * (dare('foes') || R.route === 'nest' || R.queen === 'hunter' ? 1.6 : 1))
       wasp(null, null, enemyKind());
   }
   for (const w of G.ws) {
@@ -679,8 +684,8 @@ function step(dt) {
       G.stop = 0.04;
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
-      if (u('bounty')) {
-        const p = 12 * u('bounty') * 1.4 ** (R.day - 1);
+      if (u('bounty') || R.queen === 'hunter') {
+        const p = 12 * u('bounty') * 1.4 ** (R.day - 1) + huntPay() * (w.champ ? 3 : 1);
         G.got += p;
         say(w.x, w.y - 16, '+' + fmt(p));
       }
@@ -850,6 +855,7 @@ function nextDay() {
   offerRoutes();
   R.buys = 0;
   R.picked = false;
+  merchantEvening();
   deal();
   mode = 'draft';
   G = null;

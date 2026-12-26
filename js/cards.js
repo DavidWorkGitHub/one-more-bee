@@ -373,7 +373,8 @@ const chance = (k) => {
     (k === 'plague' ? 4 : 1)
   );
 };
-const possible = (k) => !(rule(k).once && u(k)) && (rule(k).can?.() ?? true);
+const possible = (k) =>
+  !(R.queen === 'lazy' && HER_DASH.includes(k)) && !(rule(k).once && u(k)) && (rule(k).can?.() ?? true);
 // n different cards, the likely ones first in line
 function pickCards(n, ok = () => true) {
   const left = Object.keys(UPS).filter((k) => possible(k) && ok(k)),

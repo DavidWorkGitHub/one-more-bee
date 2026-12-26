@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.25
+
+**Four new queens**
+
+- **Bramble, hunting queen:** beating enemies pays pollen. Twice as many turn up, and flowers hold half.
+- **Primrose, trading queen:** no free cards in the evening, but everything costs half as much.
+- **Foxglove, tiny queen:** never more than 24 bees. Spare ones train the others, so each one hits harder and flies faster.
+- **Dandelion, lazy queen:** she never dashes. The Dash button is a whistle that sends out her drones.
+- They all have their own portrait and plenty to say. The daily challenge picks from all seven, so you can try one before you buy her.
+- Thistle, the war queen, now loses 12% of her pollen instead of 20%.
+
 ## 2.24
 
 **Champions**

@@ -233,6 +233,188 @@ const ICONS = (() => {
     });
   }
 
+  // Bramble: a blackberry for a hat, an eye patch and no patience
+  function bramble(m) {
+    face(m, { brow: DARK, frown: true });
+    m.at({ x: -0.16, y: 0.92, rz: 0.14 }, () => {
+      for (let r = 0; r < 4; r++) {
+        const n = [8, 7, 5, 1][r],
+          far = [0.74, 0.6, 0.34, 0][r];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * 2 * Math.PI + r * 0.4;
+          m.at({ x: Math.cos(a) * far, y: r * 0.3, z: Math.sin(a) * far }, () =>
+            m.ball(0.27, 0.25, 0.27, 6, 5, (r + i) % 2 ? '#5b2a86' : '#7a3fb0'),
+          );
+        }
+      }
+      for (const a of [0, 1.05, 2.1, 3.14, 4.2, 5.2])
+        m.at({ y: 1.12, ry: a, rz: -1.05 }, () =>
+          m.plate(
+            [
+              [0, 0],
+              [0.12, 0.2],
+              [0.02, 0.52],
+              [-0.12, 0.2],
+            ],
+            0.04,
+            LEAF,
+          ),
+        );
+    });
+    m.at({ x: 0.96, y: 0.24, z: 0.47, ry: 0.42 }, () =>
+      m.at({ ry: Math.PI / 2 }, () => m.gem(star(8, [0.44]), DARK, { h: 0.06, thick: 0.12 })),
+    );
+    m.tube(
+      [
+        [0.86, 0.5, 0.72],
+        [0.96, 0.62, 0.1],
+        [0.76, 0.76, -0.56],
+      ],
+      0.055,
+      4,
+      DARK,
+    );
+  }
+  // Primrose: a top hat with a flower in the band, a monocle and pearls
+  function primrose(m) {
+    face(m);
+    cheeks(m, 1);
+    m.at({ x: -0.18, y: 0.74, rz: 0.16 }, () => {
+      m.lathe(
+        [
+          [0, 1.02],
+          [0.1, 1.04],
+        ],
+        12,
+        '#1f5a46',
+      );
+      m.lathe(
+        [
+          [0.08, 0.68],
+          [0.96, 0.78],
+          [1, 0.74],
+        ],
+        12,
+        '#2c7a5e',
+      );
+      m.lathe(
+        [
+          [0.12, 0.71],
+          [0.34, 0.74],
+        ],
+        12,
+        '#ffd23a',
+      );
+      m.at({ x: 0.74, y: 0.28, z: 0.3, ry: Math.PI / 2 - 0.35 }, () =>
+        m.at({ s: 0.34 }, () => blossom(m, 5, 1, 0.5, '#fff0a0', { core: 0.4 })),
+      );
+    });
+    m.at({ x: 1.12, y: 0.24, z: -0.47, ry: Math.PI / 2 }, () => m.hoop(0.44, 0.44, 0.07, 6, '#ffd23a'));
+    m.tube(
+      [
+        [1.06, -0.18, -0.6],
+        [0.94, -0.56, -0.74],
+        [0.66, -0.86, -0.7],
+      ],
+      0.03,
+      4,
+      '#ffd23a',
+    );
+    for (let i = -3; i <= 3; i++)
+      m.at({ x: 0.72 - Math.abs(i) * 0.12, y: -0.86 - (3 - Math.abs(i)) * 0.05, z: i * 0.24 }, () =>
+        m.ball(0.12, 0.12, 0.12, 6, 5, '#fbf8ee'),
+      );
+  }
+  // Foxglove: hardly bigger than her hat, which is a foxglove
+  function foxglove(m) {
+    face(m, { brow: '#7a2f10' });
+    cheeks(m, 1, '#ff7a5a');
+    m.at({ x: -0.2, y: 0.62, rz: 0.24 }, () => {
+      m.lathe(
+        [
+          [-0.12, 1.12],
+          [0.06, 0.96],
+          [0.5, 0.82],
+          [0.96, 0.52],
+          [1.22, 0.14],
+        ],
+        9,
+        (i, j) => (i === 0 ? '#ffc4dc' : j % 2 ? '#d9529a' : '#e874b0'),
+      );
+      m.tube(
+        [
+          [0, 1.18, 0],
+          [-0.1, 1.5, 0],
+          [-0.42, 1.66, 0],
+        ],
+        [0.09, 0.07, 0.03],
+        5,
+        STEM,
+      );
+      for (const [x, y, z] of [
+        [0.82, 0.24, 0.34],
+        [0.78, 0.3, -0.36],
+        [0.66, 0.62, 0.02],
+      ])
+        m.at({ x, y, z }, () => m.ball(0.09, 0.11, 0.1, 5, 4, '#fff0f6'));
+    });
+    // little fox ears
+    both((s) =>
+      m.at({ x: 0.02, y: 0.62, z: s * 0.98, rx: s * 0.62 }, () => {
+        m.tube(
+          [
+            [0, 0, 0],
+            [0, 0.72, 0],
+          ],
+          [0.34, 0.01],
+          4,
+          '#ff8a3c',
+        );
+        m.tube(
+          [
+            [0.12, 0.04, 0],
+            [0.1, 0.5, 0],
+          ],
+          [0.2, 0.01],
+          4,
+          '#fff3cf',
+        );
+      }),
+    );
+  }
+  // Dandelion: a head full of fluff, and eyes that are only half open
+  function dandelion(m) {
+    face(m, { frown: false });
+    both((s) =>
+      m.at({ x: 0.74, y: 0.33, z: s * 0.47 }, () =>
+        m.ball(0.385, 0.29, 0.385, 8, 6, (i) => (i % 2 ? '#e0a012' : GOLD)),
+      ),
+    );
+    m.at({ x: -0.24, y: 0.62 }, () => {
+      m.ball(0.5, 0.5, 0.6, 7, 5, '#e8dcc0');
+      for (let i = 0; i < 46; i++) {
+        const y = 1 - (i / 45) * 1.35,
+          r = Math.sqrt(Math.max(0, 1 - y * y)),
+          a = i * 2.39996,
+          [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
+        if (x > 0.55 && y < 0.35) continue; // not in front of the face
+        const far = 1.12;
+        m.tube(
+          [
+            [x * 0.4, y * 0.4, z * 0.4],
+            [x * far, y * far, z * far * 1.08],
+          ],
+          [0.02, 0.035],
+          3,
+          '#d8cfb8',
+        );
+        m.at({ x: x * far, y: y * far, z: z * far * 1.08 }, () =>
+          m.ball(0.15, 0.15, 0.15, 5, 4, i % 3 ? '#ffffff' : '#eef6fb'),
+        );
+      }
+    });
+  }
+
   // ==== The list: model, then how to view it ====
   const BUG = { yaw: 0.85, pitch: 0.2, zoom: 0.28, up: 0.12 },
     PROP = { yaw: 0.35, pitch: 0.28, zoom: 0.31, bright: 1.14 },
@@ -680,8 +862,15 @@ const ICONS = (() => {
     face_honey: [build(marigold), FACE],
     face_war: [build(thistle), FACE],
     face_nurse: [build(clover), { ...FACE, up: 0.3 }],
+    face_hunter: [build(bramble), { ...FACE, zoom: 0.25, up: 0.56 }],
+    face_trade: [build(primrose), { ...FACE, zoom: 0.275, up: 0.36 }],
+    face_tiny: [build(foxglove), { ...FACE, zoom: 0.27, up: 0.46 }],
+    face_lazy: [build(dandelion), { ...FACE, zoom: 0.29, up: 0.4 }],
   };
-  const FIRST = 'hive comb face_honey face_war face_nurse bee sting wing jarI flower queen'.split(' ');
+  const FIRST =
+    'hive comb face_honey face_war face_nurse face_hunter face_trade face_tiny face_lazy bee sting wing jarI flower queen'.split(
+      ' ',
+    );
 
   // Draws one icon. Creatures inside an icon get their own view, so they always look their best.
   // wear is only for the bee, which has on whatever the player's bees do

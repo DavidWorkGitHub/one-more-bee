@@ -20,7 +20,7 @@ const spirit = () =>
 // How much more pollen everything pays right now
 const harvest = () =>
   (1 + 0.025 * Math.min(G.done || 0, 32) * u('roll')) *
-  (1 + Math.min(0.6, R.bees * 0.005) * u('hands')) *
+  (1 + Math.min(0.6, flock() * 0.005) * u('hands')) *
   (G.age < 8 ? 1 + u('early') : fused('brunch') ? 1.5 : 1) *
   (R.bees < G.dawnBees ? 1 + 0.4 * u('underdog') : 1);
 // What one dash is worth on average once the cards that only count now and then are added. The health of enemies goes by it
@@ -106,7 +106,7 @@ function cardsAtDawn() {
   G.confetti = [];
   G.twister = fused('twister') ? { x: G.x, y: G.y - 120, a: 0 } : null;
   if (fused('flame')) R.risen = 0;
-  G.drones = Array.from({ length: 3 * u('drones') }, (_, i) => ({ x: G.x, y: G.y, cd: i * 0.3, a: i * 2.1 }));
+  G.drones = Array.from({ length: crewSize() }, (_, i) => ({ x: G.x, y: G.y, cd: i * 0.3, a: i * 2.1 }));
   G.flies = Array.from({ length: u('butterfly') + (fused('garden') ? 2 : 0) }, (_, i) => ({
     x: G.x + 60 * (i % 2 ? -1 : 1),
     y: G.y - 60 + 40 * Math.floor(i / 2),
@@ -193,7 +193,7 @@ function longer(what, sec, most) {
 function cardsAtKill(w, hurt) {
   if (u('stopwatch')) longer('stopwatch', u('stopwatch'), 8);
   if (u('pop')) G.pops.push([w.x, w.y, hurt * 0.8 * u('pop')]);
-  if (u('adopt') && G.kills % 3 === 0) join((1 + Math.floor(R.bees * 0.02)) * u('adopt'), w.x, w.y - 26);
+  if (u('adopt') && G.kills % 3 === 0) join((1 + Math.floor(flock() * 0.02)) * u('adopt'), w.x, w.y - 26);
 }
 function cardsAtFlower(f) {
   G.done++;
@@ -365,6 +365,7 @@ const stormAt = () => ({ x: G.x + Math.sin(G.age * 1.3) * 14, y: G.y - (G.rad ||
 function dronesStep(dt, hurt, rad) {
   const list = near(G.x, G.y, 430);
   G.drones.forEach((q, i) => {
+    if (q.rush > 0 && rushing(q, i, dt, hurt)) return;
     q.cd -= dt;
     q.a += dt * 2.2;
     const w = q.cd <= 0 && list[i % Math.max(1, list.length)],
@@ -421,7 +422,7 @@ function cardsAtDusk() {
     if (n) line += ` Your search party found ${n === 1 ? 'a lost bee' : n + ' lost bees'}.`;
   }
   if (u('spotless') && !G.lost) {
-    const n = moreBees(Math.max(3, Math.round(Math.min(R.bees, CROWD) * 0.2 * u('spotless'))));
+    const n = moreBees(Math.max(3, Math.round(Math.min(flock(), CROWD) * 0.2 * u('spotless'))));
     R.bees += n;
     line += ` Spotless! ${n} bees joined you.`;
   }

@@ -32,7 +32,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 
 - **83 upgrade cards** and 4 builds to combine during a run, from sharper stingers to drones, lightning and falling stars. They come as common, rare, epic and legendary
 - **16 secret combos:** two certain cards join into a super card, like a thunderstorm, a black hole or an all-day breakfast
-- **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
+- **Progress between runs:** royal jelly buys 6 permanent upgrades and 6 extra queens with their own play styles
 - **A choice of route each day:** a safe meadow, a wasp nest with a second upgrade, or a harder garden that pays royal jelly
 - **5 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, dragonflies that dart in a line, and two more that live in the snow
 - **9 champions:** once a day somebody bigger turns up, like Massive Dave, Short Fuse Susan or Sticky Steve, who runs off with your pollen. Each has a trick of its own and leaves a prize behind
@@ -42,7 +42,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules and can share a score
-- **Three queens with their own voices:** kind Marigold, fierce Thistle and fussy Clover, against Vespera, the Hornet Queen
+- **Seven queens with their own voices and rules.** Foxglove never has more than 24 bees, but trains them hard. Dandelion is too lazy to dash and whistles for her drones. Bramble lives off hunting, Primrose buys everything at half price, and Marigold, Thistle and Clover are there too. All against Vespera, the Hornet Queen
 - **Friends:** swap friend codes, see each other's bees, race for the best daily score and send presents. Made with children in mind: names are made up by the game, and there is no chat
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
@@ -135,6 +135,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/friendspage.js`](js/friendspage.js) | The friends page |
 | [`server/friends.sql`](server/friends.sql) | The database for friends |
 | [`js/game.js`](js/game.js) | The rules: movement, flowers, wasps, bosses and how a day ends |
+| [`js/queens.js`](js/queens.js) | What makes the newer queens play differently |
 | [`js/champions.js`](js/champions.js) | The champions: their tricks, their prizes and when they turn up |
 | [`js/champmodels.js`](js/champmodels.js) | The champions as 3D models |
 | [`js/story.js`](js/story.js) | The characters and everything they say |

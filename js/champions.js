@@ -63,7 +63,7 @@ const CHAMP_LOOT = {
   bees: [
     'bee',
     22,
-    () => (join(Math.max(5, Math.round(Math.min(R.bees, CROWD) * 0.15)), G.x, G.y - 26), 'New friends!'),
+    () => (join(Math.max(5, Math.round(Math.min(flock(), CROWD) * 0.15)), G.x, G.y - 26), 'New friends!'),
   ],
   pollen: ['jarI', 20, () => ((G.got += G.quota * 0.3), `+${fmt(G.quota * 0.3)} pollen!`)],
   card: ['k_dip', 14, () => ((G.extraCard = 1), 'One more free card tonight!')],

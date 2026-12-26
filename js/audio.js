@@ -812,6 +812,12 @@ const sfx = Object.fromEntries(
       if (n > 1) seq('whistle', [84, 88, 91], 0.14, 0.08, 0.25);
       if (n > 2) hiss(bus.fx, t, 0.9, 0.05, 'highpass', 4000, 9000);
     },
+    // two fingers in the mouth
+    whistle(t) {
+      voice(bus.fx, t, 1500, 0.12, 0.14, [['sine', 1, 1]], { slide: 2300 });
+      voice(bus.fx, t + 0.13, 2300, 0.2, 0.15, [['sine', 1, 1]], { slide: 1500 });
+      hiss(bus.fx, t, 0.3, 0.04, 'bandpass', 2400, 3000, 2, 0.02);
+    },
     // somebody big is coming
     champ(t) {
       voice(

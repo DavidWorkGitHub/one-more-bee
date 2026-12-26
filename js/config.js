@@ -1,7 +1,7 @@
 // Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.24',
+  VERSION = '2.25',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
@@ -100,9 +100,10 @@ const price = (k) =>
       BAL.priceGrow ** (R.day - 1) *
       BAL.priceLate ** Math.max(0, R.day - 5) *
       (1 + 0.6 * R.buys) *
-      0.75 ** u('deal'),
+      0.75 ** u('deal') *
+      (R.queen === 'trade' ? 0.5 : 1),
   );
-const broodSize = () => Math.max(4, Math.floor(Math.min(R.bees, CROWD) * BAL.brood));
+const broodSize = () => Math.max(4, Math.floor(Math.min(flock(), CROWD) * BAL.brood));
 const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
 // Builds: taking BUILD_AT upgrades of one kind switches on that kind's bonus for the rest of the run
@@ -123,8 +124,36 @@ const META = {
 };
 const QUEENS = {
   honey: ['face_honey', 'Marigold, honey queen', 'A steady start, good at everything.', 0, '#5fc0d8'],
-  war: ['face_war', 'Thistle, war queen', 'Dash hits twice as hard, but 20% less pollen.', 12, '#ffcf57'],
+  war: ['face_war', 'Thistle, war queen', 'Dash hits twice as hard, but 12% less pollen.', 12, '#ffcf57'],
   nurse: ['face_nurse', 'Clover, nurse queen', 'Starts with Nursery, but flies 10% slower.', 18, '#f06a9b'],
+  hunter: [
+    'face_hunter',
+    'Bramble, hunting queen',
+    'Beating enemies pays pollen. Twice as many turn up, and flowers hold half.',
+    16,
+    '#a98af0',
+  ],
+  trade: [
+    'face_trade',
+    'Primrose, trading queen',
+    'No free cards in the evening, but everything costs half as much.',
+    20,
+    '#8fd08a',
+  ],
+  tiny: [
+    'face_tiny',
+    'Foxglove, tiny queen',
+    'Never more than 24 bees. Spare ones train the others, and they fly 20% faster.',
+    24,
+    '#ff9d6b',
+  ],
+  lazy: [
+    'face_lazy',
+    'Dandelion, lazy queen',
+    'She never dashes. She has drones for that, and a whistle to send them.',
+    28,
+    '#8ab8f5',
+  ],
 };
 // Weather gives each day a trade-off. The first entry is the default.
 const WX = {

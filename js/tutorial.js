@@ -248,7 +248,7 @@ const tutorial = (() => {
     M.tutorialKeep = { run: M.run, runs: M.runs };
     M.run = null;
     begin(true);
-    newRun();
+    newRun({ queen: 'honey' });
   };
   T.frozen = () => T.active && entered && !ui.hidden && !!step()?.freeze;
   // After each game step: keeps the first day gentle while a calm step is showing
