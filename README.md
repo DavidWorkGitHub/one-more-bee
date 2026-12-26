@@ -13,9 +13,9 @@
   <img src="https://img.shields.io/badge/dependencies-0-ffb81f?labelColor=0f3a33" alt="Zero dependencies">
 </p>
 
-<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4"><img src="docs/trailer.jpg" alt="Watch the 30-second trailer" width="720"></a></p>
+<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4"><img src="docs/trailer.jpg" alt="Watch the one-minute trailer" width="720"></a></p>
 
-<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4">Watch the 30-second trailer</a>, with sound. All of it is the real game.</p>
+<p align="center"><a href="https://davidworkgithub.github.io/one-more-bee/docs/trailer.mp4">Watch the one-minute trailer</a>, with sound. It mixes real gameplay with 3D film shots made from the game's own models.</p>
 
 ## How to play
 
@@ -205,3 +205,5 @@ When you release a change, update `VERSION` in `js/config.js` and the `?v=` numb
 ## Credits
 
 A game by [David](https://github.com/DavidWorkGitHub), D² Studios. Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
+
+The trailer music is a new arrangement of "Flight of the Bumblebee" (1900) by Nikolai Rimsky-Korsakov, played with the FluidR3 instrument samples by Frank Wen. The trailer titles are set in Cinzel.
