@@ -30,7 +30,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 
 ## What's in it
 
-- **27 upgrades** and 4 builds to combine during a run, from sharper stingers to a nursery that hatches bees as you gather
+- **83 upgrade cards** and 4 builds to combine during a run, from sharper stingers to drones, lightning and falling stars. They come as common, rare, epic and legendary
 - **Progress between runs:** royal jelly buys 6 permanent upgrades and 2 extra queens with their own play styles
 - **A choice of route each day:** a safe meadow, a wasp nest with a second upgrade, or a harder garden that pays royal jelly
 - **5 kinds of enemy:** wasps that chase you, armoured beetles that need their shell cracked first, dragonflies that dart in a line, and two more that live in the snow
@@ -45,7 +45,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **43 achievements,** from bronze to royal, that pay honeycombs for the shop. Five are secret
+- **45 achievements,** from bronze to royal, that pay honeycombs for the shop. Five are secret
+- **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
 - **9 crates with 154 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
@@ -56,6 +57,10 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | Choose an upgrade | Fight the Hornet Queen |
 | --- | --- |
 | ![Upgrade cards between days](docs/upgrades.png) | ![The Hornet Queen lining up a charge](docs/boss.png) |
+
+| Cards at work | Collect them all |
+| --- | --- |
+| ![A storm cloud striking two enemies, drones, a butterfly and a honey bubble around the swarm](docs/effects.png) | ![The card book, with some cards still in shadow](docs/cards.png) |
 
 ![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
 
@@ -111,7 +116,12 @@ Players can press **Give feedback** in the game to copy a message with their ans
 
 | File | What it does |
 | --- | --- |
-| [`js/config.js`](js/config.js) | Balance numbers, upgrades, queens, flowers and areas |
+| [`js/config.js`](js/config.js) | Balance numbers, builds, queens, flowers and areas |
+| [`js/cards.js`](js/cards.js) | Every upgrade card, how rare it is, and how three are picked to choose from |
+| [`js/cardplay.js`](js/cardplay.js) | What the cards do during a day |
+| [`js/cardfx.js`](js/cardfx.js) | What that looks like: lightning, drones, falling stars and more |
+| [`js/cardicons.js`](js/cardicons.js) | The pictures on the cards as 3D models |
+| [`js/cardbook.js`](js/cardbook.js) | The card book |
 | [`js/state.js`](js/state.js) | Saved progress, the current run and the current day |
 | [`js/online.js`](js/online.js) | Keeps the save online as well, and sorts out two devices |
 | [`js/onlinepage.js`](js/onlinepage.js) | The save code pages |

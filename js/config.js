@@ -1,7 +1,7 @@
-// Game data: balance numbers, upgrades, queens, flowers and areas.
+// Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.21',
+  VERSION = '2.22',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
@@ -95,50 +95,16 @@ const target = (day) =>
 const quota = (route = R.route) =>
   Math.round(target(R.day) * 1.15 ** R.winter * (ROUTE_TARGET[route] || 1) * (dare('greed') ? 1.25 : 1));
 const price = (k) =>
-  Math.round(k * BAL.priceGrow ** (R.day - 1) * BAL.priceLate ** Math.max(0, R.day - 5) * (1 + 0.6 * R.buys));
+  Math.round(
+    k *
+      BAL.priceGrow ** (R.day - 1) *
+      BAL.priceLate ** Math.max(0, R.day - 5) *
+      (1 + 0.6 * R.buys) *
+      0.75 ** u('deal'),
+  );
 const broodSize = () => Math.max(4, Math.floor(Math.min(R.bees, CROWD) * BAL.brood));
 const nurseryCost = (n) => Math.round((BAL.nursery * BAL.nurseryGrow ** (R.day - 1)) / n);
 const F = { swarm: '#ffcf57', fly: '#5fc0d8', pollen: '#f06a9b', fight: '#d9452f' };
-const UPS = {
-  brood: ['bee', 'swarm', 'New brood', () => `+${broodSize()} bees right now`],
-  wings: ['wing', 'fly', 'Quick wings', 'Swarm flies 22% faster'],
-  basket: ['jarI', 'pollen', 'Deep baskets', '+35% pollen from flowers'],
-  tongue: ['flower', 'pollen', 'Long tongues', 'Gather from 25% further away'],
-  sting: ['sting', 'fight', 'Sharp stingers', 'Dash hits 50% harder'],
-  rapid: ['bolt', 'fly', 'Second wind', 'Dash recharges 32% faster'],
-  day: ['sun', 'fly', 'Longer days', '+8 seconds each day'],
-  gold: ['gold', 'pollen', 'Golden season', 'Golden flowers grow three times as often and hold 50% more'],
-  bloom: ['bud', 'pollen', 'Full bloom', 'Flowers hold 40% more pollen and empty 30% faster'],
-  nursery: [
-    'hive',
-    'swarm',
-    'Nursery',
-    () => `Hatch a bee for every ${nurseryCost((R.up.nursery || 0) + 1)} pollen you gather`,
-  ],
-  thorn: ['thorn', 'fight', 'Bitter bees', 'Enemies lose most of their health when they eat a bee'],
-  frenzy: ['flame', 'pollen', 'Frenzy', 'Gather 3x as fast for 2 seconds after a dash'],
-  guard: ['shield', 'swarm', 'Royal guard', 'The first 3 bees you lose each day survive'],
-  interest: ['pots', 'swarm', 'Honey stores', 'Your pollen stash grows 20% after each day'],
-  bounty: ['target', 'fight', 'Wasp bounty', 'Each wasp you beat drops pollen'],
-  wide: ['ring', 'fight', 'Wide charge', 'Dash hits enemies 40% further away'],
-  long: [
-    'speed',
-    'fly',
-    'Long dash',
-    'Dash travels 35% further, and nothing can bite you for a moment after it',
-  ],
-  stun: ['stars', 'fight', 'Dizzying sting', 'Dash hits 20% harder and stuns enemies 2 seconds longer'],
-  chain: ['chain', 'fight', 'Chain sting', 'Beating an enemy recharges your dash at once'],
-  feast: ['feast', 'swarm', 'Golden feast', 'Finishing a golden flower hatches 2 bees'],
-  last: ['moon', 'pollen', 'Last light', 'Gather 60% faster in the last 10 seconds of a day'],
-  orbit: ['orbit', 'swarm', 'Guard bees', '2 guard bees circle the swarm and sting whatever they touch'],
-  honey: ['drip', 'fly', 'Sticky trail', 'Dash leaves honey that slows and hurts enemies for 3 seconds'],
-  bomb: ['blast', 'pollen', 'Pollen burst', 'Finishing a flower blasts nearby enemies'],
-  venom: ['venom', 'fight', 'Venom', 'Dash hits poison enemies for 4 seconds'],
-  plague: ['cloud', 'fight', 'Contagion', 'Poisoned enemies spread their poison when they die'],
-  mighty: ['queen', 'fight', 'Few but mighty', 'Lose half your bees, but pollen and dash damage double'],
-};
-const ONCE = ['mighty', 'frenzy', 'chain', 'plague'];
 // Builds: taking BUILD_AT upgrades of one kind switches on that kind's bonus for the rest of the run
 const BUILD_AT = 5;
 const BUILDS = {

@@ -109,8 +109,12 @@ function load(o) {
     r.bees >= 1 &&
     QUEENS[r.queen] &&
     (r.phase !== 'draft' || Array.isArray(r.cards))
-  )
+  ) {
     M.run = r;
+    // cards this version doesn't have
+    if (r.cards) r.cards = r.cards.map((k) => (Object.hasOwn(UPS, k) ? k : null));
+  }
+  checkCards();
 }
 // Leaving the page while a beaten boss is still flying off counts as the win it is
 addEventListener('pagehide', () => mode === 'day' && G?.boss?.gone !== undefined && endDay(true));

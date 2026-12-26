@@ -54,9 +54,17 @@ const tough = (list, mine, part, more) => {
   return usual * onDay(list, R.day, more) * size ** part[size < 1 ? 0 : 1];
 };
 const FOE = { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.4 };
-const foeHp = (k, s) => tough(BAL.foe, sting(s), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
+const foeHp = (k, s) =>
+  tough(BAL.foe, sting(s) * punch() ** 0.3 * gamble(), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
 // For a boss everything counts that keeps hurting it: a dash that is ready sooner, poison, guard bees and honey
-const might = () => sting() * (1.7 / G.s.cd + 0.37 * u('venom') + 0.3 * u('orbit') + 0.2 * u('honey'));
+const might = () =>
+  sting() *
+  gamble() *
+  ((1.7 / dashes()) * punch() ** 0.55 * (1 + 0.2 * u('hunter')) +
+    0.37 * u('venom') +
+    0.3 * u('orbit') +
+    0.2 * u('honey') +
+    0.5 * helpers());
 const bossHp = () =>
   tough(BAL.boss, might(), BAL.bossFit, 1.3) *
   (BOSSES[bossKind()].tough || 1) *
@@ -68,7 +76,8 @@ const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
 function startDay() {
   if (inNorth()) M.north = 1;
   keep('day');
-  if (built('swarm')) R.bees += Math.max(2, Math.floor(Math.min(R.bees, CROWD) * 0.15));
+  if (built('swarm')) R.bees += moreBees(Math.max(2, Math.floor(Math.min(R.bees, CROWD) * 0.15)));
+  if (u('dawn')) R.bees += moreBees((3 + R.day) * u('dawn'));
   const b = bossDay() || inLair(),
     t =
       (b ? BAL.bossTime : BAL.time) +
@@ -114,18 +123,19 @@ function startDay() {
     vy: 0,
     sh: [],
     ga: 0,
-    ex: built('fly') ? 1 : 0,
+    ex: maxExtra(),
     exT: 0,
     shake: 0,
     intro: 2,
     dx: 0,
     dy: -1,
+    dawnBees: R.bees,
   };
   if (R.route === 'golden') G.s.gold += 0.17;
-  if (wet()) G.s.speed *= 0.88;
+  if (wet() && !u('allwings')) G.s.speed *= 0.88;
   if (wx() === 'wind') {
     const a = rnd(6.28);
-    G.wind = [Math.cos(a) * 46, Math.sin(a) * 46];
+    G.wind = u('allwings') ? null : [Math.cos(a) * 46, Math.sin(a) * 46];
     G.s.gold += 0.08;
   }
   if (b) {
@@ -149,6 +159,7 @@ function startDay() {
     taunt(G.boss);
     meet(G.boss.kind);
   }
+  cardsAtDawn();
   mode = 'day';
   acting.ahead();
   paint();
@@ -170,28 +181,35 @@ const skyline = () => (innerWidth <= 640 ? 128 : 114) / Z,
 // Is this spot behind the Dash button or the joystick? Their sides are up to the player
 const underDash = (x, y) =>
   (y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z)) || joy.covers(x, y);
-function flower() {
+// How much pollen a new flower of some kind holds
+const bloomAs = (k) => {
+  const a =
+    BAL.flower *
+    BAL.flowerGrow ** (R.day - 1) *
+    (k === 'gold' ? 4 * 1.5 ** u('gold') : 1) *
+    1.4 ** u('bloom') *
+    (1 + 0.08 * R.day * u('green')) *
+    (wet() ? 1.4 : 1);
+  return { k, a, max: a, life: k === 'gold' ? 6 : 99 };
+};
+// A flower in a free place, or a certain one in a certain spot
+function flower(x, y, kind) {
   const m = 34,
-    h = 74;
-  let x,
-    y,
-    n = 0;
-  do {
-    x = rnd(WW - m, m);
-    y = rnd(WH - m, G.boss ? skyline() + 30 : Math.max(h + 20, 96 / Z));
-  } while (
-    n++ < 20 &&
-    (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) || underDash(x, y) || blocked(x, y))
-  );
+    h = 74,
+    free = x === undefined;
+  let n = 0;
+  if (free)
+    do {
+      x = rnd(WW - m, m);
+      y = rnd(WH - m, G.boss ? skyline() + 30 : Math.max(h + 20, 96 / Z));
+    } while (
+      n++ < 20 &&
+      (G.fl.some((f) => Math.hypot(f.x - x, f.y - y) < 78) || underDash(x, y) || blocked(x, y))
+    );
   const r = Math.random(),
-    k = r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 && !G.boss ? 'bell' : 'std',
-    a =
-      BAL.flower *
-      BAL.flowerGrow ** (R.day - 1) *
-      (k === 'gold' ? 4 * 1.5 ** u('gold') : 1) *
-      1.4 ** u('bloom') *
-      (wet() ? 1.4 : 1);
-  G.fl.push({ x, y, k, a, max: a, c: Math.floor(rnd(3)), age: 0, life: k === 'gold' ? 6 : 99 });
+    k =
+      kind || (r < G.s.gold ? 'gold' : R.day > 1 && r > 0.94 - 0.06 * u('bells') && !G.boss ? 'bell' : 'std');
+  G.fl.push({ x, y, ...bloomAs(k), c: Math.floor(rnd(3)), age: 0 });
   if (k === 'bell' && G.ws.length < 12) wasp();
 }
 const burst = (x, y, s = 1, c = '#fff3cf') => {
@@ -233,6 +251,37 @@ function wasp(x, y, k = 'wasp') {
     t: 1.4,
     born,
   });
+}
+// Takes pollen out of a flower for a moment. part is less than 1 for a helper
+function gatherFrom(f, dt, part = 1) {
+  const s = G.s,
+    n = Math.min(
+      f.a,
+      (4 + R.bees * 0.9) *
+        part *
+        (G.fr > 0 ? 3 : 1) *
+        (G.t < 10 ? 1 + 0.6 * u('last') : 1) *
+        1.3 ** u('bloom') *
+        dt *
+        1.12 ** (R.day - 1),
+    ),
+    got = n * s.yield * harvest();
+  f.a -= n;
+  if (part === 1 && Math.random() < dt * 26 && G.mo.length < 90)
+    G.mo.push({ x: f.x + rnd(16, -16), y: f.y + rnd(16, -16), l: 1, c: f.k });
+  G.got += got;
+  G.hatch += got;
+  if (f.a > 0.01) return;
+  // that was the last of it
+  sfx.gather(f.k);
+  G.didFlower = 1;
+  tallyAdd('flowers');
+  if (u('bomb')) blast(f.x, f.y, 130, sting() * spirit() * 0.7 * u('bomb'), '#ffe14f');
+  if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
+  say(f.x, f.y, '+' + fmt(f.max * s.yield * harvest() * (1 + 0.33 * u('plate'))));
+  if (f.k === 'gold' && u('feast')) join(2 * u('feast'), f.x, f.y - 26);
+  if (f.k === 'bell') join(2 + 2 * u('bells'), f.x, f.y - 26);
+  cardsAtFlower(f);
 }
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
 function moveEnemy(w, dx, dy, d, dt) {
@@ -326,6 +375,8 @@ const say = (x, y, t, c = '#ffe36b') => {
 function lose(n, x, y) {
   if (G.boss?.gone !== undefined) return; // it is over
   if (G.safe > 0) return;
+  n = cardsAtBite(n, x, y);
+  if (!n) return;
   if (dare('frail')) n *= 2;
   n = Math.min(n, R.bees);
   const kept = Math.min(n, 3 * u('guard') - G.saved);
@@ -337,6 +388,7 @@ function lose(n, x, y) {
   if (n > 0) {
     G.lost += n;
     R.bees -= n;
+    cardsAtLoss();
     burst(x, y, 0.8, '#ff5440');
     // losses right after each other add up in one line, so a lot at once stays readable
     const last = G.ouch;
@@ -358,8 +410,7 @@ function dash() {
   if (mode !== 'day' || G.dash > 0 || G.intro > 0) return;
   if (G.cd > 0) {
     if (!G.ex) return;
-    G.ex = 0;
-    G.exT = G.s.cd * 2.5;
+    if (G.ex-- === maxExtra()) G.exT = G.s.cd * 2.5;
   } else G.cd = G.s.cd;
   let dx = G.tx - G.x,
     dy = G.ty - G.y,
@@ -368,6 +419,7 @@ function dash() {
     G.dx = dx / d;
     G.dy = dy / d;
   }
+  cardsAtDash();
   G.dash = 0.24 * 1.35 ** u('long');
   if (G.cd > 0) G.cd = Math.max(G.cd, G.dash + 0.4);
   G.hit.clear();
@@ -427,7 +479,10 @@ function step(dt) {
   G.ga += dt * 2.6;
   G.safe = Math.max(0, (G.safe || 0) - dt);
   G.hz = G.hz.filter((h) => (h.l -= dt) > 0);
-  if (built('fly') && !G.ex && (G.exT -= dt) <= 0) G.ex = 1;
+  if (G.ex < maxExtra() && (G.exT -= dt) <= 0) {
+    G.ex++;
+    G.exT = s.cd * 2.5;
+  }
   G.shake = Math.max(0, G.shake - dt);
   const kx = (keys.r || 0) - (keys.l || 0),
     ky = (keys.d || 0) - (keys.u || 0);
@@ -448,14 +503,17 @@ function step(dt) {
       G.tx = G.x;
       G.ty = G.y;
     }
-    if (G.dash <= 0 && u('frenzy')) G.fr = 2;
+    if (G.dash <= 0) {
+      if (u('frenzy')) G.fr = 2;
+      cardsAtLanding(sting() * spirit());
+    }
     // never long enough to last until the next dash, or nothing could ever hurt
     if (u('long')) G.safe = Math.min(0.45 + 0.15 * u('long'), G.cd * 0.5);
   } else {
     const dx = G.tx - G.x,
       dy = G.ty - G.y,
       d = Math.hypot(dx, dy),
-      v = Math.min(s.speed * (G.stuck || G.cold ? 0.45 : 1), d * 9);
+      v = Math.min(s.speed * (G.stuck || G.cold ? 0.45 : 1) * (G.hasteT > 0 ? 1.45 ** u('haste') : 1), d * 9);
     if (d > 1) {
       G.x += (dx / d) * v * dt;
       G.y += (dy / d) * v * dt;
@@ -486,65 +544,21 @@ function step(dt) {
     reach = (rad + 16) * s.reach;
   G.rad = rad;
   G.reach = reach;
-  const hurt = sting();
+  const hurt = sting() * spirit();
   // flowers
   for (const f of G.fl) {
     f.age += dt;
-    if (f.age > 0.25 && Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) {
-      const n = Math.min(
-        f.a,
-        (4 + R.bees * 0.9) *
-          (G.fr > 0 ? 3 : 1) *
-          (G.t < 10 ? 1 + 0.6 * u('last') : 1) *
-          1.3 ** u('bloom') *
-          dt *
-          1.12 ** (R.day - 1),
-      );
-      f.a -= n;
-      const got = n * s.yield;
-      if (Math.random() < dt * 26 && G.mo.length < 90)
-        G.mo.push({ x: f.x + rnd(16, -16), y: f.y + rnd(16, -16), l: 1, c: f.k });
-      G.got += got;
-      G.hatch += got;
-      if (f.a <= 0.01) {
-        sfx.gather(f.k);
-        G.didFlower = 1;
-        tallyAdd('flowers');
-        if (u('bomb')) {
-          burst(f.x, f.y, 2.6, '#ffe14f');
-          for (const w of [...G.ws, ...(G.boss ? [G.boss] : [])])
-            if (Math.hypot(w.x - f.x, w.y - f.y) < 130) {
-              w.hp -= hurt * 0.7 * u('bomb') * (w === G.boss ? 0.5 : 1);
-              burst(w.x, w.y);
-            }
-        }
-        if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
-        say(f.x, f.y, '+' + fmt(f.max * s.yield));
-        if (f.k === 'gold' && u('feast') && R.bees < CROWD) {
-          R.bees += 2 * u('feast');
-          sfx.hatch();
-          say(f.x, f.y - 26, `+${2 * u('feast')} bees`, '#fff');
-        }
-        if (f.k === 'bell') {
-          R.bees += 2;
-          say(f.x, f.y - 26, '+2 bees', '#c4f4ff');
-        }
-      }
-    }
+    if (f.age > 0.25 && Math.hypot(f.x - G.x, f.y - G.y) < reach + 8) gatherFrom(f, dt);
   }
   if (u('nursery')) {
     const need = nurseryCost(u('nursery'));
     while (G.hatch >= need) {
       G.hatch -= need;
-      if (R.bees < 400) {
-        R.bees++;
-        sfx.hatch();
-        say(G.x, G.y - 20, '+1 bee', '#fff');
-      }
+      if (R.bees < 400) join(1, G.x, G.y - 20);
     }
   }
   G.fl = G.fl.filter((f) => f.a > 0.01 && f.age < f.life);
-  while (G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4))) flower();
+  while (G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4)) + 2 * u('seeds')) flower();
   // cold air slows the swarm until it dashes through
   G.cold = false;
   G.ice = G.ice.filter((p) => {
@@ -554,10 +568,11 @@ function step(dt) {
       burst(p.x, p.y, 1.2, '#d6f1ff');
       return false;
     }
-    if (near && p.age > 0.4) G.cold = true;
+    if (near && p.age > 0.4 && !u('allwings')) G.cold = true;
     return p.age < 6;
   });
   // wasps
+  cardsStep(dt, hurt, rad);
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
     G.sp =
@@ -580,7 +595,16 @@ function step(dt) {
       dy = G.y - w.y,
       d = Math.hypot(dx, dy) || 1;
     sideDamage(w, hurt, rad, dt);
-    moveEnemy(w, dx, dy, d, (wx() === 'heat' ? dt * 1.15 : dt) * (w.slow ? 0.5 : 1));
+    const to = lure(w),
+      ax = to.x - w.x,
+      ay = to.y - w.y;
+    moveEnemy(
+      w,
+      ax,
+      ay,
+      Math.hypot(ax, ay) || 1,
+      (wx() === 'heat' ? dt * 1.15 : dt) * (w.slow ? 0.5 : 1) * drag(w, d),
+    );
     w.f = (w.st === 'roll' ? w.vx : dx) < 0;
     const ball = w.k === 'roller' && w.arm;
     if (G.dash > 0) {
@@ -594,18 +618,27 @@ function step(dt) {
         burst(w.x, w.y);
         G.didHit = 1;
         if (u('venom')) poison(w, hurt);
-        if (w.arm) {
+        const hard = hurt * cardsAtHit(w, hurt),
+          armour = w.arm;
+        if (armour) {
           crack(w);
           ball ? sfx.smash() : sfx.clank();
           if (ball) burst(w.x, w.y, 2, '#ffffff');
           say(w.x, w.y, ball ? 'Snowball smashed!' : 'Shell cracked!', ball ? '#e6f6ff' : '#9ff0dc');
-        } else {
-          w.hp -= hurt;
+        }
+        if (!armour || u('shell')) {
+          w.hp -= hard;
           sfx.hit();
-          say(w.x, w.y, fmt(hurt), '#fff');
+          say(
+            w.x,
+            w.y - (armour ? 18 : 0),
+            fmt(hard) + (w.crit ? '!' : ''),
+            w.crit || G.lucky ? '#ffb04a' : '#fff',
+          );
+          cardsAfterHit(w);
         }
       }
-    } else if (d < rad * 0.75 + (ball ? 26 : 12) && w.cd <= 0) {
+    } else if (d < (rad * 0.75 + (ball ? 26 : 12)) * bitten() && w.cd <= 0 && w.hp > 0) {
       w.cd = 1.3;
       lose(nip(w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1), w.x, w.y);
       w.kx = (-dx / d) * 300;
@@ -624,6 +657,7 @@ function step(dt) {
             burst(o.x, o.y, 0.8, '#8be04e');
           }
       if ((G.kills = (G.kills || 0) + 1) >= 10) earn('storm');
+      cardsAtKill(w, hurt);
       G.stop = 0.04;
       sfx.kill();
       burst(w.x, w.y, 1.5, '#ffb81f');
@@ -648,17 +682,18 @@ function step(dt) {
     const h0 = b.hp;
     sideDamage(b, hurt, rad, dt, true);
     if (b.ward) b.hp = h0 - (h0 - b.hp) * WARD;
-    b.t -= dt;
-    b.cd -= dt;
+    const bt = dt * (G.slowT > 0 ? 0.5 : 1); // its own time, which can be slower
+    b.t -= bt;
+    b.cd -= bt;
     const dx = G.x - b.x,
       dy = G.y - b.y,
       d = Math.hypot(dx, dy) || 1;
     b.f = (b.st === 'roll' ? b.vx : dx) < 0;
     const big = BOSSES[b.kind].big || 0,
       away = b.up > 0.25; // out of reach, high above the map
-    moveBoss(b, dt);
-    bossHazards(dt, rad);
-    if (R.bees <= 0) return endDay(false, bossName(b) + ' got every bee');
+    moveBoss(b, bt);
+    bossHazards(bt, rad);
+    if (fallen()) return endDay(false, bossName(b) + ' got every bee');
     b.x = Math.max(40, Math.min(WW - 40, b.x));
     b.y = Math.max(bossTop(b), Math.min(WH - 40, b.y));
     if (away) {
@@ -666,18 +701,28 @@ function step(dt) {
     } else if (G.dash > 0) {
       if (d < rad + 24 + 24 * s.wide + big && !G.hit.has(b)) {
         G.hit.add(b);
-        const hurts = hurt * guard(b) * (b.ward ? WARD : b.tired ? 1.5 : 1);
+        const hurts = hurt * cardsAtHit(b, hurt) * guard(b) * (b.ward ? WARD : b.tired ? 1.5 : 1);
         b.struck = (b.struck || 0) + 1; // for the flash
         b.cd = Math.max(b.cd, 0.75); // time to get off it again before it bites
         b.hp -= hurts;
         if (u('venom')) poison(b, hurt);
         burst(b.x, b.y, 1.8);
-        say(b.x, b.y - 30, fmt(hurts), b.tired ? '#ffe36b' : '#fff');
+        say(
+          b.x,
+          b.y - 30,
+          fmt(hurts) + (b.crit ? '!' : ''),
+          b.crit || G.lucky ? '#ffb04a' : b.tired ? '#ffe36b' : '#fff',
+        );
         G.stop = 0.06;
         rumble(0.9, 110);
         sfx.boss();
       }
-    } else if (!['leap', 'dizzy'].includes(b.st) && !b.tired && d < rad * 0.7 + 34 + big && b.cd <= 0) {
+    } else if (
+      !['leap', 'dizzy'].includes(b.st) &&
+      !b.tired &&
+      d < (rad * 0.7 + 34) * bitten() + big &&
+      b.cd <= 0
+    ) {
       b.cd = 1;
       lose(bossBite(b.st === 'rush' || b.st === 'roll' ? 2 : 1), b.x, b.y);
     }
@@ -739,8 +784,8 @@ function step(dt) {
     if (sec > 0) sfx.tick();
   }
   if (R.bees >= 100) earn('hundred');
-  if (R.bees <= 0) return endDay(false, 'The wasps got every bee');
-  if (G.t <= 0)
+  if (fallen()) return endDay(false, 'The wasps got every bee');
+  if (G.t <= 0 && sunset())
     endDay(
       !b && G.got >= G.quota,
       b ? 'You ran out of daylight before beating the boss' : 'You missed the pollen target',
@@ -771,10 +816,11 @@ function endDay(ok, why) {
   if (won) sfx.win();
   else sfx.day();
   // the bees that were only knocked away find their way back
-  const back = G.boss ? Math.floor(G.lost * BAL.home) : 0;
+  const back = G.boss ? Math.floor((G.lost - G.home) * (1 - (1 - BAL.home) * (2 / 3) ** u('search'))) : 0;
+  const extra = cardsAtDusk();
   R.bees += back;
   if (won) return over(true);
-  note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen${found ? ` and ${combCount(found)}` : ''}.`;
+  note = `Day ${R.day} cleared. You gathered ${fmt(got)} pollen${found ? ` and ${combCount(found)}` : ''}.${extra}`;
   if (R.day === 5) R.bees += 5;
   if (back > 0) note += ` ${fmt(back)} of the bees you lost found their way home.`;
   if (R.day === LAST) note += ' You have beaten every boss there is!';
@@ -800,14 +846,4 @@ function keepFlying() {
   R.free = 1;
   note = 'Your win is saved. You fly on, north into the snow. From here there is no last day.';
   nextDay();
-}
-function deal() {
-  const p = Object.keys(UPS).filter(
-      (k) =>
-        !(ONCE.includes(k) && u(k)) && !(k === 'plague' && !u('venom')) && !(k === 'mighty' && R.bees < 8),
-    ),
-    c = [];
-  while (c.length < 3 + mu('card') - (dare('slim') ? 1 : 0))
-    c.push(p.splice(Math.floor(rnd(p.length)), 1)[0]);
-  R.cards = c;
 }

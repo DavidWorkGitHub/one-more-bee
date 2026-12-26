@@ -96,6 +96,10 @@ const builds = () =>
     .join('')}</div>`;
 
 // ==== Between days ====
+const cardFace = (k) => {
+  ICONS.need(UPS[k][0]);
+  return `<span class="art">${ic(UPS[k][0])}${UPS[k][4] === 'common' ? '' : `<i class="tier">${tierOf(k).name}</i>`}${M.cards[k] ? '' : '<i class="fresh">New</i>'}</span><b>${UPS[k][2]}</b><span>${cardText(k)}</span>`;
+};
 function draft() {
   // gets tomorrow's map ready while the player is choosing
   setTimeout(() => mode === 'draft' && map(), 400);
@@ -110,14 +114,14 @@ function draft() {
     `${dots(R.day - 1)}<div class="row sp"><div><h2>${R.picked ? 'Spend your pollen, then choose where to fly' : R.free > 1 ? 'Choose 2 free upgrades' : 'Choose a free upgrade'}</h2><p>${note}</p></div><div class="jel" aria-label="${fmt(R.stash)} pollen in your stash">${ic('jarI')}${fmt(R.stash)} pollen</div></div>${speech(R.queen, eveningLine())}
  <div class="cards">${
    R.cards
-     .map((k, i) => {
-       if (!k) return '';
-       const c = UPS[k];
-       return `<button class="card" id="c${i}" style="--f:${F[c[1]]}" ${R.picked && R.stash < cd ? 'disabled' : ''}><span class="art">${ic(c[0])}</span><b>${c[2]}</b><span>${typeof c[3] === 'function' ? c[3]() : c[3]}</span><em>${BUILDS[c[1]][0]} build, ${R.picked ? fmt(cd) + ' pollen' : 'free'}</em></button>`;
-     })
+     .map((k, i) =>
+       k
+         ? `<button class="card ${UPS[k][4]}" id="c${i}" style="--f:${F[UPS[k][1]]};--t:${tierOf(k).col}" ${R.picked && R.stash < cd ? 'disabled' : ''}>${cardFace(k)}<em>${BUILDS[UPS[k][1]][0]} build, ${R.picked ? fmt(cd) + ' pollen' : 'free'}${u(k) ? `. You have ${u(k)}` : ''}</em></button>`
+         : '',
+     )
      .join('') || '<p>You took every card.</p>'
  }</div>
- <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+3 bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
+ <div class="row"><button id="b_be" ${R.stash < cb ? 'disabled' : ''}>+${3 + 3 * u('lunch')} bees, ${fmt(cb)}</button><button id="b_ti" ${R.stash < ct || x >= 3 ? 'disabled' : ''}>+5 seconds tomorrow, ${fmt(ct)}</button><button id="b_re" ${R.stash < cr ? 'disabled' : ''}>New cards, ${fmt(cr)}</button><span>${R.bees} bees${x ? `, +${x * 5} seconds` : ''}</span></div>
  ${builds()}${tags()}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<div class="next"><p><b>${R.picked ? '' : 'Pick your upgrade first. '}${R.offer ? `Day ${R.day}: where next?` : R.day === DAYS ? 'Final day: Vespera, the Hornet Queen' : `Next: ${bossKind() === 'queen' ? 'Vespera is back' : BOSSES[bossKind()].next}`}</b>${R.offer ? `<span class="foes">${foeLine()}</span>` : ''}</p>${R.offer ? `<div class="routes">${R.offer.map(routeCard).join('')}</div>` : `<button class="go" id="b_go" ${R.picked ? '' : 'disabled'}>Start day ${R.day}</button>`}</div>`,
     1,
   );
@@ -142,18 +146,16 @@ function draft() {
           R.free = (R.free || 1) - 1;
           R.picked = R.free <= 0;
         }
-        if (k === 'brood') R.bees += broodSize();
-        if (k === 'mighty') R.bees = Math.ceil(R.bees / 2);
-        R.up[k] = u(k) + 1;
-        if (built(UPS[k][1])) earn('builder');
         R.cards[i] = null;
+        takeCard(k);
+        if (k === 'dip') note = `The lucky dip gave you ${R.dip.join(' and ')}!`;
         sfx.pick();
         keep('draft');
         draft();
       };
   });
   buy('b_re', cr, deal);
-  buy('b_be', cb, () => (R.bees += 3));
+  buy('b_be', cb, () => (R.bees += moreBees(3 + 3 * u('lunch'))));
   buy('b_ti', ct, () => (R.extra = x + 1));
   if ($('b_go')) $('b_go').onclick = () => flyTo();
   R.offer?.forEach((_, i) => ($('r' + i).onclick = () => flyTo(i)));
@@ -201,7 +203,7 @@ function home() {
        `<button id="m_${k}" class="${k === sel ? 'sel' : mu(k) ? 'own' : ''}" aria-pressed="${k === sel}">${ic(v[0])}${v[1]}</button>`,
    )
    .join('')}</div>
- <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${bugBook()}${dares()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
+ <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${cardShelf()}${bugBook()}${dares()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
   $('b_n').onclick = (e) => begin(e.currentTarget, newRun);
   if (run)
     $('b_c').onclick = () => {
@@ -226,6 +228,7 @@ function home() {
   $('b_fb').onclick = () => pages.turn(feedback);
   daresOn();
   bugBookOn();
+  $('b_cards').onclick = () => pages.turn(openCards);
   friends.soon();
   for (const k in QUEENS)
     $('q_' + k).onclick = () => {

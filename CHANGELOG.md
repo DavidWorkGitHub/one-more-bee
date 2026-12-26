@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.22
+
+**Way more cards**
+
+- 56 new upgrade cards, so there are 83 now. Every one has a picture of its own.
+- Cards are common, rare, epic or legendary. The rarer ones turn up more often as the days go by, and cards of a build you have started turn up more often too.
+- Lots of them do something you can see: a drone squad, a storm cloud that follows you, stingers fired by your dash, stars that fall on the toughest enemy, a honey bubble that stops a bite, a cardboard bee that enemies chase, a butterfly that gathers for you, a phoenix, and more.
+- The card book in the hive keeps every card you have picked, and shows the rest as shadows. There are two new achievements for filling it.
+- Cards you have never picked say New, and cards you already have say how many.
+- Runs are a little harder than before, because there is more to choose from. Enemies take less notice of the new fighting cards, so those are worth picking.
+
 ## 2.21
 
 - If a file gets lost while the game is loading, it tries again by itself before asking you to refresh the page.

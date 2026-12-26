@@ -44,6 +44,7 @@ let M = {
     north: 0, // 1 once the player has reached the Frozen north
     mates: {}, // for each friend, how many of their presents have been collected
     gift: 0, // the year of the last Christmas present opened
+    cards: {}, // how often each upgrade card has been taken
     asked: false, // whether the game has mentioned saving online
     run: null,
   },
@@ -76,7 +77,8 @@ function stats() {
   const q = R.queen,
     m = u('mighty') ? 2 : 1;
   return {
-    speed: 225 * (q === 'nurse' ? 0.9 : 1) * 1.22 ** u('wings') * 1.05 ** mu('fly'),
+    speed:
+      225 * (q === 'nurse' ? 0.9 : 1) * 1.22 ** u('wings') * 1.05 ** mu('fly') * (u('allwings') ? 1.12 : 1),
     yield: 1.35 ** u('basket') * m * (q === 'war' ? 0.8 : 1) * (built('pollen') ? 1.3 : 1),
     reach: 1.25 ** u('tongue'),
     dmg:
@@ -84,6 +86,8 @@ function stats() {
       1.2 ** u('stun') *
       (1 + 0.12 * mu('dmg')) *
       m *
+      (u('shell') ? 1.2 : 1) *
+      (u('glass') ? 3 : 1) *
       (q === 'war' ? 2 : 1) *
       (built('fight') ? 1.5 : 1),
     cd: 1.7 * 0.68 ** u('rapid'),

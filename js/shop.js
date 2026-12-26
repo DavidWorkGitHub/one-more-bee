@@ -10,7 +10,7 @@ function combs(dt) {
   if (tutorial.active) return; // one thing at a time for new players
   G.combT = (G.combT ?? rnd(5, 3)) - dt;
   if (G.combT <= 0) {
-    G.combT = COMB.every * rnd(1.25, 0.75);
+    G.combT = (COMB.every * rnd(1.25, 0.75)) / (u('hunt') ? 2 : 1);
     dropComb();
   }
   G.combs = G.combs.filter((c) => {

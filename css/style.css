@@ -601,6 +601,62 @@ kbd {
   padding: 0 15px;
   color: #9a2418;
 }
+/* how rare a card is, and whether it has ever been taken */
+.card .art {
+  position: relative;
+}
+.card .tier,
+.card .fresh {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 3px 11px 4px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff;
+  background: color-mix(in srgb, var(--t) 78%, #101c30);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+}
+.card .fresh {
+  left: auto;
+  right: 9px;
+  color: #3a1c08;
+  background: var(--honey);
+}
+.card:is(.rare, .epic, .legendary)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: var(--t);
+}
+.card {
+  position: relative;
+}
+.card.epic,
+.card.legendary {
+  background-color: color-mix(in srgb, var(--t) 24%, var(--cream));
+}
+.card.legendary .art::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(#fff5 0 9deg, transparent 9deg 24deg);
+  animation: rays 40s linear infinite;
+}
+.card.legendary .art {
+  overflow: hidden;
+}
+.card.legendary .art svg {
+  position: relative;
+}
+@keyframes rays {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .days {
   display: flex;
   gap: 4px;
@@ -684,6 +740,18 @@ kbd {
   .card .art svg {
     width: 66px;
     height: 66px;
+  }
+  .card .tier,
+  .card .fresh {
+    top: 0;
+    left: 0;
+    padding: 2px 8px 3px;
+    font-size: 12px;
+  }
+  .card .fresh {
+    top: auto;
+    bottom: 0;
+    right: auto;
   }
   .card b {
     padding-top: 10px;

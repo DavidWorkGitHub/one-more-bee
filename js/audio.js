@@ -787,6 +787,20 @@ const sfx = Object.fromEntries(
       voice(bus.fx, t, 260, 0.13, 0.3, [['sine', 1, 1]], { slide: 720 });
       seq('box', [84, 91], 0.09, 0.2);
     },
+    // a small crackle, a stinger being fired, and a thump on the ground
+    zap(t) {
+      for (let i = 0; i < 4; i++)
+        hiss(bus.fx, t + i * 0.028, 0.025, 0.24, 'bandpass', 5200 - i * 700, 2600, 3);
+      voice(bus.fx, t, 1500, 0.12, 0.06, [['sawtooth', 1, 1]], { slide: 260, lp: 3600 });
+    },
+    dart(t) {
+      hiss(bus.fx, t, 0.1, 0.16, 'bandpass', 3600, 1800, 1.4, 0.01);
+      voice(bus.fx, t, 980, 0.07, 0.05, [['triangle', 1, 1]], { slide: 520 });
+    },
+    thump(t) {
+      voice(bus.fx, t, 120, 0.26, 0.42, [['sine', 1, 1]], { slide: 44 });
+      hiss(bus.fx, t, 0.12, 0.22, 'lowpass', 1100, 260, 0.7);
+    },
     pop(t) {
       voice(bus.fx, t, 420, 0.09, 0.22, [['triangle', 1, 1]], { slide: 120 });
       hiss(bus.fx, t + 0.02, 0.35, 0.09, 'highpass', 3000, 7000);

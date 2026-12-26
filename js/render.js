@@ -27,6 +27,11 @@ function paint() {
       ...G.waves,
       ...G.march,
       ...G.sh,
+      ...G.darts,
+      ...G.drones,
+      ...G.flies,
+      ...G.stars,
+      ...(G.decoy ? [G.decoy] : []),
       G,
       ...(G.boss ? [G.boss] : []),
     ]) {
@@ -110,6 +115,7 @@ function draw(now) {
     ell(g, h.x - 9, h.y - 6, 10, 4, '#fff0ae');
   }
   g.globalAlpha = 1;
+  cardsUnder(t);
   for (const f of G.fl) {
     const gl = f.k === 'gold',
       p = f.a / f.max,
@@ -224,6 +230,7 @@ function draw(now) {
   }
   if (b) drawBoss(b, now, t);
   drawShots(b, now);
+  cardsOver(now, t);
   if (b && b.pz > 0) toxic(b, t, 48);
   for (const p of G.bu) {
     const o = 1 - p.l,
@@ -246,6 +253,7 @@ function draw(now) {
     for (let i = 0; i < 3; i++)
       g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
   weather(t);
+  cardsVeil();
   const dusk = Math.max(0, 0.55 - G.t / G.T) * 0.62;
   if (dusk > 0) {
     g.fillStyle = biome().from === 9 ? `rgba(255,150,130,${dusk * 0.45})` : `rgba(240,95,40,${dusk * 0.75})`;

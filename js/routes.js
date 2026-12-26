@@ -45,7 +45,7 @@ function routeReward() {
     return ' The nest is clear: take two upgrades.';
   }
   if (R.route === 'old') {
-    const n = Math.max(4, Math.floor(R.bees * 0.15));
+    const n = moreBees(Math.max(4, Math.floor(R.bees * 0.15)));
     R.bees += n;
     return ` ${n} bees from the old hive joined you.`;
   }

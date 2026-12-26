@@ -665,6 +665,18 @@ const ICONS = (() => {
         mini(() => MODELS.bee(0.6, OUTFITS.look({ coat: 'blue' })), 0.66, -0.36, 0.72),
       ],
     ],
+    ...CARD_ICONS({
+      build,
+      star,
+      blossom,
+      goldFlower,
+      starGem,
+      sunRays,
+      streak,
+      mini,
+      PROP,
+      COL: { GOLD, AMBER, CREAM, RED, SKY, LEAF, STEM, DARK },
+    }),
     face_honey: [build(marigold), FACE],
     face_war: [build(thistle), FACE],
     face_nurse: [build(clover), { ...FACE, up: 0.3 }],
@@ -687,6 +699,7 @@ const ICONS = (() => {
     }
     return canvas;
   }
+  const isCard = (n) => n.startsWith('k_');
   const put = (name, url) =>
     (document.getElementById(name).innerHTML = `<image href="${url}" width="60" height="60"/>`);
   const redraw = (name) =>
@@ -699,14 +712,16 @@ const ICONS = (() => {
     defs.style.cssText = 'position:absolute;width:0;height:0';
     defs.innerHTML = names.map((n) => `<symbol id="${n}" viewBox="0 0 60 60"></symbol>`).join('');
     document.body.append(defs);
-    Promise.all(
-      names.map((n) =>
-        bakery
-          .want(true, 'icon', n, n === 'bee' ? JSON.stringify(OUTFITS.worn(SAVED)) : '{}')
-          .then((url) => put(n, url)),
-      ),
-    ).then(() => (ICONS.ready = true));
+    const fetch = (n) =>
+      bakery
+        .want(!isCard(n), 'icon', n, n === 'bee' ? JSON.stringify(OUTFITS.worn(SAVED)) : '{}')
+        .then((url) => put(n, url));
+    // nobody needs the cards before the first day is over, so the game opens without them
+    names.filter(isCard).forEach(fetch);
+    Promise.all(names.filter((n) => !isCard(n)).map(fetch)).then(() => (ICONS.ready = true));
   }
-  return { names: Object.keys(list), paint, redraw, install, ready: false };
+  // Makes sure of an icon that is about to be shown
+  const need = (name) => isCard(name) && !document.getElementById(name).firstChild && redraw(name);
+  return { names: Object.keys(list), paint, redraw, need, install, ready: false };
 })();
 if (typeof importScripts === 'undefined') ICONS.install(); // a worker has no page to put them on

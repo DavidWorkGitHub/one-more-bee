@@ -27,6 +27,11 @@ const FRAMES = {
     { zoom: 0.25, up: 0.14, over: 0.1, pitch: 0.16 },
     [0, 0.35, 0.7, 1.05].map((a) => MODELS.roller(true, a)),
   ],
+  butterfly: () => [
+    150,
+    { zoom: 0.34, pitch: 0.5, up: 0.06 },
+    [0.05, 0.4, 0.8, 1, 0.8, 0.4].map(butterflyModel),
+  ],
   loose: () => [208, { zoom: 0.3, up: 0.12 }, [MODELS.roller(false, -1), MODELS.roller(false, 1)]],
   rime: () => posed('rime', flaps(MODELS.rime)),
   toad: () =>
