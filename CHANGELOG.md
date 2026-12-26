@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.20
+
+- Invitations now say "Bee my friend".
+- The word on the Add button is in the middle again.
+
 ## 2.19
 
 **Friends**

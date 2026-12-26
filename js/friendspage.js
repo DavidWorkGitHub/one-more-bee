@@ -216,7 +216,7 @@ function palsOn(c) {
     $('f_keep').onclick = (e) => send(e.currentTarget, () => friends.join(offer), 'f_roll');
   };
   $('f_share').onclick = async () => {
-    const text = `Be my friend in One More Bee! My friend code is ${friends.show(c.code)}. ${friends.link()}`;
+    const text = `Bee my friend in One More Bee! My friend code is ${friends.show(c.code)}. ${friends.link()}`;
     try {
       if (navigator.share) return await navigator.share({ text });
       await navigator.clipboard.writeText(text);

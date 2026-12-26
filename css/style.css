@@ -1090,6 +1090,10 @@ h3 {
 .slot input {
   min-width: 0;
 }
+/* the box gives way, never the button */
+.slot button {
+  flex: none;
+}
 #s_out {
   font-size: 13px;
   word-break: break-all;
