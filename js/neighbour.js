@@ -166,7 +166,7 @@ const neighbour = (() => {
       if (!spot.s) return '';
       const { x, y, size } = behind(),
         left = x - size * 0.3;
-      return `<button class="knock" id="b_knock" style="left:${left}px;top:${y - size * 0.86}px;width:${Math.min(size * 0.6, W - left)}px;height:${size * 0.36}px" aria-label="Talk to Keith, next door"></button>`;
+      return `<button class="knock" id="b_knock" style="left:${left}px;top:${y - size * 0.86}px;right:${Math.max(0, W - left - size * 0.6)}px;height:${size * 0.36}px" aria-label="Talk to Keith, next door"></button>`;
     }
     const { x, y, size } = place();
     return `<button class="knock" id="b_knock" style="left:${x - size * 0.34}px;top:${y - size * 0.96}px;width:${size * 0.68}px;height:${size * 0.98}px" aria-label="Talk to Keith, next door"><span>${line}</span></button>`;
