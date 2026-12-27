@@ -861,6 +861,11 @@ body:has(#hud:not([hidden]) #boss:not([hidden])) #toast {
   display: block;
   --f: #ffc021;
 }
+.sofar {
+  margin-left: 8px;
+  font-size: 0.82em;
+  opacity: 0.75;
+}
 #b_keith img {
   margin: -7px 6px -7px -6px;
   vertical-align: middle;

@@ -1,5 +1,6 @@
-// Keith, next door. After the first run he moves in behind the fence on the main menu, and asks for
-// one favour a day. It is always about toast. M.keith holds how many he has had, and the one he is waiting for.
+// Keith, next door. Whoever gets to the very end of Boss Rush has him as a neighbour, behind the fence on the main
+// menu. He asks for one favour a day. It is always about toast. M.keith holds how many he has had, and the one he is
+// waiting for.
 
 const neighbour = (() => {
   const PAY = 6; // honeycombs for a favour
@@ -75,8 +76,7 @@ const neighbour = (() => {
       'Nothing today. The toaster and I are having a moment.',
       'I am all out of favours. And bread. Tomorrow!',
     ];
-  const here = () => M.runs > 0 || M.rush?.met > 0,
-    // his picture. The bug book hides him until he has been met in Boss Rush, but nobody can hide next door
+  const here = () => M.rush?.ends > 0,
     face = () => bakery.get('mug', 'keith', true, '{}'),
     job = () => FAVOURS[M.keith.i],
     count = (f) => f[3]() || 0,
@@ -99,7 +99,7 @@ const neighbour = (() => {
       i: Number.isInteger(k.i) && FAVOURS[k.i] ? k.i : -1,
       from: whole(k.from),
       seen: k.seen ? 1 : 0,
-      hi: k.hi ? 1 : 0,
+      hi: k.hi && here() ? 1 : 0,
     };
   }
 

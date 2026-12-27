@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.32
+
+- **Boss Rush has to be earned now.** Win 10 runs to open it. The main menu shows how many you have. If you have already been through all of it, it stays open.
+- **And so does Keith.** Only somebody who gets to the very end of Boss Rush gets him as a neighbour. Favours you have already done still count when he comes back.
+
 ## 2.31
 
 - **Keith moves in for everybody.** You don't have to find him at the end of Boss Rush any more: he is next door as soon as you have finished your first run.

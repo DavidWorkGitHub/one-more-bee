@@ -66,7 +66,9 @@ const rush = (() => {
       crate: typeof crate === 'string' ? crate.slice(0, 10) : '',
     };
   }
-  const open = () => bossKinds().some(beatenOf);
+  // It opens after so many won runs, and stays open for whoever has already been through all of it
+  const WINS = 10,
+    open = () => M.wins >= WINS || M.rush.ends > 0;
   const howFar = (laps) =>
     laps.length === NINE
       ? `All nine in ${clockText(laps.at(-1))}`
@@ -74,6 +76,7 @@ const rush = (() => {
 
   // ==== Starting ====
   function start(straight = false) {
+    if (!open()) return pages.turn(openRush);
     R = {
       daily: null,
       dares: [],
@@ -287,7 +290,7 @@ const rush = (() => {
     const show = () => {
       sfx.win();
       panel(
-        `<div class="ninedown"><h1>Breakfast is saved</h1><p>The machine is scrap, the hive is safe, and Keith has finally had his toast. He says sorry. He has promised to knock next time.</p>${speech('honey', 'One jar a week, Keith. And you wipe your boots.')}
+        `<div class="ninedown"><h1>Breakfast is saved</h1><p>The machine is scrap, the hive is safe, and Keith has finally had his toast. He says sorry. ${M.rush.ends === 1 ? 'He is moving in next door, and he has promised to knock.' : 'He has promised to knock next time.'}</p>${speech('honey', 'One jar a week, Keith. And you wipe your boots.')}
  ${sums(j)}${tags()}
  <div class="row"><button class="go" id="b_hive">Back to the hive</button><button id="b_rush">Boss Rush</button><button id="b_more">Do it again</button></div></div>`,
         1,
@@ -312,6 +315,7 @@ const rush = (() => {
   }
 
   return {
+    WINS,
     NINE,
     LINE,
     BEES,
@@ -350,7 +354,7 @@ function openRush() {
     `<div class="row sp wallhead slim"><h2>Boss Rush</h2><div class="row"><button id="b_shut">Back<small> to the hive</small></button></div></div>
  <div class="rushpage"><div>
  <p class="lead">Nine bosses, one after another. No flowers, no days, no rest.</p>
- <div class="row"><button class="go" id="r_go" ${rush.open() ? '' : 'disabled'}>Start the rush</button>${rush.open() ? '' : '<span>Beat any boss once to open this.</span>'}</div>
+ <div class="row"><button class="go" id="r_go" ${rush.open() ? '' : 'disabled'}>Start the rush</button></div>${rush.open() ? '' : `<div class="favour"><h3>Win ${rush.WINS} runs to open this</h3><span class="meter"><i style="width:${(M.wins / rush.WINS) * 100}%"></i></span><span>${M.wins} of ${rush.WINS}. A run is won when you get through day ${DAYS}.</span></div>`}
  <ol class="gang">${rush.LINE.slice(0, rush.NINE).map(cell).join('')}</ol>
  <ul class="rules"><li><b>${rush.BEES} bees.</b> The ones you lose don't come back.</li><li><b>One card</b> after each boss, or 15 fresh bees.</li><li><b>One clock.</b> It stops when the ninth boss falls.</li><li>Everybody starts the same, so permanent upgrades don't count.</li></ul>
  </div><div>
@@ -373,9 +377,9 @@ function openRush() {
    ends
      ? `You have saved breakfast ${ends === 1 ? 'once' : ends + ' times'}.`
      : seen
-       ? 'He is still out there, and he is very cross. You can go straight to him.'
+       ? `He is still out there, and he is very cross.${rush.open() ? ' You can go straight to him.' : ''}`
        : 'Nobody has seen what comes after the ninth boss. There are footprints, though. Big ones.'
- }</p>${seen ? '<button id="r_last">Face the Beekeeper</button>' : ''}</section>
+ }</p>${seen && rush.open() ? '<button id="r_last">Face the Beekeeper</button>' : ''}</section>
  </div></div>`,
     1,
   );

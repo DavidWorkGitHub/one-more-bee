@@ -42,7 +42,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **5 areas** with their own flowers, scenery and music
 - **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and every fight has three stages with an enormous finale between them
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
-- **Boss Rush:** all nine in a row, with one card in between and one clock for the lot. Race your friends' times. And whoever beats all nine finds out who has been taking the honey: a last boss in three parts, starting with a pair of boots as tall as the trees
+- **Boss Rush:** opens once you have won 10 runs. All nine in a row, with one card in between and one clock for the lot. Race your friends' times. And whoever beats all nine finds out who has been taking the honey: a last boss in three parts, starting with a pair of boots as tall as the trees
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules, and a clock shows how you are doing against your fastest friend
 - **Seven queens with their own voices and rules.** Foxglove never has more than 24 bees, but trains them hard. Dandelion is too lazy to dash and whistles for her drones. Bramble lives off hunting, Primrose buys everything at half price, and Marigold, Thistle and Clover are there too. All against Vespera, the Hornet Queen
@@ -50,8 +50,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **58 achievements,** from bronze to royal, that pay honeycombs for the shop. Eight are secret
-- **Visitors:** a snail with a card shop and a rocket, a duckling who is looking for his mum, and a frog with a dare. And somebody very big who moves in next door
+- **58 achievements,** from bronze to royal, that pay honeycombs for the shop. Nine are secret
+- **Visitors:** a snail with a card shop and a rocket, a duckling who is looking for his mum, and a frog with a dare. And if you get to the very end of Boss Rush, somebody very big moves in next door
 - **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
