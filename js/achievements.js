@@ -161,14 +161,13 @@ const ACH = {
     have: () => M.tally.gary,
   },
   neighbour: {
-    group: 'secret',
+    group: 'hive',
     icon: '@keith',
     name: 'Good neighbour',
     text: 'Do 7 favours for Keith',
     medal: 'gold',
     goal: 7,
     have: () => M.keith?.n,
-    hint: 'Somebody very big has moved in next door.',
   },
   shells: {
     group: 'fight',

@@ -50,7 +50,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **58 achievements,** from bronze to royal, that pay honeycombs for the shop. Nine are secret
+- **58 achievements,** from bronze to royal, that pay honeycombs for the shop. Eight are secret
 - **Visitors:** a snail with a card shop and a rocket, a duckling who is looking for his mum, and a frog with a dare. And somebody very big who moves in next door
 - **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it

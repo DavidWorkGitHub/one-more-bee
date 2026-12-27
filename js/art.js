@@ -426,7 +426,7 @@ function field(c, b = biome()) {
 }
 
 // ==== Title scene ====
-let spot = { x: 600, y: 300 };
+let spot = { x: 600, y: 300 }; // the middle of the hive, and where and how big it is
 // Snow lies on everything at Christmas, apart from what has its own snowy version
 const titled = (name) => (CHRISTMAS && !/^(cloud|tuft|gift|xmas)/.test(name) ? 'snow:' + name : name);
 function scene(c) {
@@ -590,7 +590,7 @@ function scene(c) {
   const s = Math.min(W * 0.36, floor * 0.47, 290),
     hx = W * (W < 560 ? 0.76 : 0.78),
     base = floor - 14 - s * 0.5; // the legs reach half of s below the bench
-  spot = { x: hx, y: base - s * 0.5 };
+  spot = { x: hx, y: base - s * 0.5, base, s };
   const ks = snowy
       ? ['poppy', 'daisy', 'poppy', 'mallow', 'poppy', 'daisy']
       : ['cosmos', 'daisy', 'poppy', 'aster', 'sunflower', 'mallow'],

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.31
+
+- **Keith moves in for everybody.** You don't have to find him at the end of Boss Rush any more: he is next door as soon as you have finished your first run.
+- On phones you can see him now too. He stands behind the hive and looks over it. Tap him to talk.
+
 ## 2.30
 
 **Visitors**
