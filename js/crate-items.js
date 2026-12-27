@@ -141,6 +141,7 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
   coat.china=Porcelain=epic face.granny=Granny glasses=epic trail.flames=Flames=epic
   wings.gold=Golden wings=legendary hat.vespera=Vespera's crown=legendary trail.aurora=Northern lights=legendary
   face.keith=Breakfast moustache=epic trail.crumbs=Toast crumbs=epic hat.veil=Beekeeper's hat=legendary
+  hat.pip=Mum's bobble hat=rare hat.sweat=Dare headband=rare hat.rock=A rock=epic
   coat.prism=Prism=mythic`;
 
 (() => {
@@ -2343,6 +2344,17 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
           { h: 0.02, thick: 0.03, side: '#c98a10' },
         ),
       );
+    },
+    // from the visitors
+    pip(m) {
+      m.at({ y: -0.12, rz: 0.12, s: 1.02 }, () => VISIT_MODELS.bobbleHat(m));
+    },
+    sweat(m) {
+      m.at({ y: -0.5, rz: 0.08 }, () => VISIT_MODELS.sweatband(m, 1.04));
+    },
+    rock(m) {
+      // with eyes drawn on, so it looks less lonely
+      m.at({ y: -0.1, s: 0.72 }, () => VISIT_MODELS.rockOn(m, true));
     },
     vespera(m) {
       crown(m, 1.7, 0, '#d62f7c', '#ffd23a', 8);

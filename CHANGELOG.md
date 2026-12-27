@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.30
+
+**Visitors**
+
+Every few days somebody friendly turns up on the map. You never have to stop for them, and saying no costs nothing.
+
+- **Nigel** is a snail with a shop in his shell and a rocket on his back. He sells three cards for pollen: one is a bargain, one is fair, and one is a rip-off. No refunds. When he leaves, get out of the way, or let the wasps find out.
+- **Pip** is a duckling who has walked the wrong way for three days. Keep the wasps off him and walk him home to his mum. She says thank you with bees and honeycombs.
+- **Gary** is a frog with a stopwatch and a dare. Do it, and you get one more free card in the evening. If you don't, he laughs at you.
+- All three have a page in the bug book, an achievement, and a hat you can win.
+
+**Keith, next door**
+
+- Once you have met Big Keith, he moves in behind the fence on the main menu. He asks for one favour a day and pays in honeycombs. It is always about toast.
+
 ## 2.29
 
 **New lighting**

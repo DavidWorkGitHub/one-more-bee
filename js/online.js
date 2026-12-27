@@ -141,10 +141,13 @@ const online = (() => {
       text: 'The online save was deleted. Everything is still here on this device.',
     });
   }
-  // Leaving a day halfway only keeps the time on its clock, and that is not worth a question
+  // Leaving a day halfway only keeps the time on its clock, and opening the game can bring a favour from next door or
+  // something new from an update. None of that is worth a question
   const quiet = (text) => {
       const o = JSON.parse(text);
       if (o?.run) delete o.run.clock;
+      if (o?.keith) o.keith = { ...FRESH.keith, n: o.keith.n };
+      for (const k in FRESH) if (o && JSON.stringify(o[k]) === JSON.stringify(FRESH[k])) delete o[k];
       return JSON.stringify(o);
     },
     same = (a, b) => a === b || (!!a && !!b && quiet(a) === quiet(b));

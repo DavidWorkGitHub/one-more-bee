@@ -307,7 +307,7 @@ function field(c, b = biome()) {
     const r = Math.min(150, WW * 0.28),
       x = WW * 0.93,
       y = WH * 0.8;
-    solid.push({ x, y, r: r + 26 });
+    solid.push({ x, y, r: r + 26, pond: k !== 11 });
     pondAt(c, x, y, r, n, k === 11);
   }
 

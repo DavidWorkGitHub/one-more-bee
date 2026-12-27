@@ -913,6 +913,57 @@ const sfx = Object.fromEntries(
       voice(bus.fx, t + 0.13, 2300, 0.2, 0.15, [['sine', 1, 1]], { slide: 1500 });
       hiss(bus.fx, t, 0.3, 0.04, 'bandpass', 2400, 3000, 2, 0.02);
     },
+    // ---- visitors ----
+    rocket(t) {
+      hiss(bus.fx, t, 1.1, 0.34, 'bandpass', 420, 1900, 0.7, 0.12);
+      voice(bus.fx, t, 90, 1, 0.22, [['sawtooth', 1, 1]], { slide: 260, lp: 900, a: 0.1 });
+      voice(bus.fx, t + 0.35, 1300, 0.7, 0.05, [['sine', 1, 1]], { slide: 2300 });
+    },
+    psst(t) {
+      hiss(bus.fx, t, 0.05, 0.12, 'highpass', 3800, 5200);
+      hiss(bus.fx, t + 0.08, 0.34, 0.16, 'highpass', 5200, 7600, 0.7, 0.04);
+    },
+    // 0 asks something, 1 is happy and 2 is not
+    quack(t, how = 0) {
+      const say = how === 1 ? [430, 520, 640] : how === 2 ? [560, 430, 520, 400] : [400, 520];
+      say.forEach((f, i) =>
+        voice(
+          bus.fx,
+          t + i * (how === 2 ? 0.17 : 0.15),
+          f,
+          0.13,
+          0.2,
+          [
+            ['sawtooth', 1, 0.7],
+            ['square', 1.01, 0.4],
+          ],
+          { slide: f * (how === 2 ? 0.6 : 0.78), lp: 1700 },
+        ),
+      );
+    },
+    ribbit(t) {
+      for (const [d, f] of [
+        [0, 150],
+        [0.17, 210],
+      ])
+        for (let i = 0; i < 4; i++)
+          voice(bus.fx, t + d + i * 0.026, f + i * 9, 0.03, 0.26, [['sawtooth', 1, 1]], { lp: 1300 });
+    },
+    giggle(t) {
+      for (let i = 0; i < 7; i++)
+        voice(
+          bus.fx,
+          t + i * 0.115,
+          310 - i * 13 + (i % 2) * 26,
+          0.075,
+          0.24,
+          [
+            ['sawtooth', 1, 0.6],
+            ['triangle', 2, 0.5],
+          ],
+          { slide: 210 - i * 8, lp: 1900 },
+        );
+    },
     // somebody big is coming
     champ(t) {
       voice(

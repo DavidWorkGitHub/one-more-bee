@@ -50,12 +50,13 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **54 achievements,** from bronze to royal, that pay honeycombs for the shop. Eight are secret
+- **58 achievements,** from bronze to royal, that pay honeycombs for the shop. Nine are secret
+- **Visitors:** a snail with a card shop and a rocket, a duckling who is looking for his mum, and a frog with a dare. And somebody very big who moves in next door
 - **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
 - **9 crates with 154 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
-- **13 challenge skins,** and 10 of them are secret, with only a riddle to go on
+- **16 challenge skins,** and 13 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 - **Christmas,** every December: snow, lights, sleigh bells and one free present
 
@@ -66,6 +67,12 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | Cards at work | Collect them all |
 | --- | --- |
 | ![A storm cloud striking two enemies, drones, a butterfly and a honey bubble around the swarm](docs/effects.png) | ![The card book, with some cards still in shadow](docs/cards.png) |
+
+![Nigel the snail on his rocket, halfway round a loop that nobody asked for](docs/nigel.png)
+
+| | |
+| --- | --- |
+| ![Nigel's shop, with three cards and their prices](docs/stall.png) | ![Pip the duckling in front of his mum, who waves from the pond](docs/pip.png) |
 
 ![Massive Dave arrives. A banner says: slow, but his bites are enormous](docs/champion.png)
 
@@ -152,6 +159,9 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/queens.js`](js/queens.js) | What makes the newer queens play differently |
 | [`js/champions.js`](js/champions.js) | The champions: their tricks, their prizes and when they turn up |
 | [`js/champmodels.js`](js/champmodels.js) | The champions as 3D models |
+| [`js/visitors.js`](js/visitors.js) | Nigel, Pip and Gary: when they come, what they do and everything they say |
+| [`js/visitmodels.js`](js/visitmodels.js) | The visitors as 3D models |
+| [`js/neighbour.js`](js/neighbour.js) | Keith, next door, and his favours |
 | [`js/story.js`](js/story.js) | The characters and everything they say |
 | [`js/routes.js`](js/routes.js) | The choice of where to fly each day |
 | [`js/bosses.js`](js/bosses.js) | Who the bosses are, how a fight runs, and the attacks they share |

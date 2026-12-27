@@ -83,6 +83,14 @@ const bossHp = () =>
       (dare('boss') ? 1.5 : 1);
 // How many bees an ordinary bite takes
 const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
+// What the swarm can do today, with the place and the weather
+function dayStats() {
+  const s = stats();
+  if (R.route === 'golden') s.gold += 0.17;
+  if (wet() && !u('allwings')) s.speed *= 0.88;
+  if (wx() === 'wind') s.gold += 0.08;
+  return s;
+}
 function startDay() {
   if (inNorth() && !R.rush) M.north = 1;
   keep('day');
@@ -122,7 +130,7 @@ function startDay() {
     hatch: 0,
     sp: 2,
     boss: null,
-    s: stats(),
+    s: dayStats(),
     hit: new Set(),
     hz: [],
     webs: [],
@@ -144,12 +152,9 @@ function startDay() {
     dy: -1,
     dawnBees: R.bees,
   };
-  if (R.route === 'golden') G.s.gold += 0.17;
-  if (wet() && !u('allwings')) G.s.speed *= 0.88;
   if (wx() === 'wind') {
     const a = rnd(6.28);
     G.wind = u('allwings') ? null : [Math.cos(a) * 46, Math.sin(a) * 46];
-    G.s.gold += 0.08;
   }
   if (b) {
     const hp = bossHp();
@@ -174,6 +179,7 @@ function startDay() {
   }
   cardsAtDawn();
   champsAtDawn();
+  guestAtDawn();
   mode = 'day';
   acting.ahead();
   paint();
@@ -296,6 +302,7 @@ function gatherFrom(f, dt, part = 1) {
   G.didFlower = 1;
   tallyAdd('flowers');
   if (u('bomb')) blast(f.x, f.y, 130, sting() * spirit() * 0.7 * u('bomb'), '#ffe14f');
+  if (f.k === 'gold') tallyAdd('gold');
   if (f.k === 'gold' && (R.golds = (R.golds || 0) + 1) >= 5) earn('golden');
   say(f.x, f.y, '+' + fmt(f.max * s.yield * harvest() * (1 + 0.33 * u('plate'))));
   if (f.k === 'gold' && u('feast')) join(2 * u('feast'), f.x, f.y - 26);
@@ -440,6 +447,7 @@ function dash() {
     G.dx = dx / d;
     G.dy = dy / d;
   }
+  tallyAdd('dashes');
   cardsAtDash();
   if (R.queen === 'lazy') return whistle();
   G.dash = 0.24 * 1.35 ** u('long');
@@ -600,6 +608,7 @@ function step(dt) {
   // wasps
   cardsStep(dt, hurt, rad);
   champsStep(dt, rad);
+  guestStep(dt, rad);
   G.sp -= dt;
   if (G.sp <= 0 && !G.boss) {
     G.sp =
@@ -870,11 +879,12 @@ function endDay(ok, why) {
   if (R.day === 5) R.bees += 5;
   if (back > 0) note += ` ${fmt(back)} of the bees you lost found their way home.`;
   if (R.day === LAST) note += ' You have beaten every boss there is!';
-  note += routeReward() + champsAtDusk() + loot + bugNews() + lap;
+  note += routeReward() + champsAtDusk() + guestAtDusk() + loot + bugNews() + lap;
   nextDay();
 }
 function nextDay() {
   R.day++;
+  guestTomorrow();
   offerRoutes();
   R.buys = 0;
   R.picked = false;

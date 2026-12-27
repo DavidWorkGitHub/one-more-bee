@@ -193,15 +193,16 @@ function home() {
   G = null;
   if (fresh) paint();
   if (onlineFirst()) return;
+  neighbour.wake();
   const run = M.run,
     m = META[sel],
     l = mu(sel),
     c = m[3] * (l + 1),
     mx = l >= m[4];
-  panel(`<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
+  panel(`${neighbour.knock()}<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
  ${greeting()}
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button>${friends.ready() ? `<button id="b_pals">${palsLabel()}</button>` : ''}<button id="b_rush">${ic('queen')}Boss Rush</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button>${friends.invite ? '<button class="gift" id="b_invite"><span>Add your friend</span></button>' : ''}${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button>${friends.ready() ? `<button id="b_pals">${palsLabel()}</button>` : ''}<button id="b_rush">${ic('queen')}Boss Rush</button>${neighbour.button()}<button id="b_ch">Challenges</button><button id="b_set">Settings</button>${friends.invite ? '<button class="gift" id="b_invite"><span>Add your friend</span></button>' : ''}${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, the arrow keys, a controller or the joystick on touch screens. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {
@@ -233,6 +234,7 @@ function home() {
       }
     };
   $('b_shop').onclick = () => pages.turn(openShop);
+  neighbour.on();
   $('b_ach').onclick = () => pages.turn(openMedals);
   if ($('b_pals')) $('b_pals').onclick = () => pages.turn(openFriends);
   if ($('b_invite')) $('b_invite').onclick = () => pages.turn(openFriends);

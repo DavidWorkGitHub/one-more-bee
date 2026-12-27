@@ -55,6 +55,85 @@ const FRAMES = {
 for (const k in CHAMP_MODELS)
   FRAMES['c_' + k] = () => [260, { zoom: 0.262, up: 0.37 }, flaps(CHAMP_MODELS[k])];
 
+// The visitors. They all stand 0.93 of the way down their picture, except in the air
+Object.assign(FRAMES, {
+  v_nigel: () => [
+    360,
+    { zoom: 0.116, up: 2.35, over: 0.38 },
+    [0, 0.25, 0.5, 0.75]
+      .map((crawl) => VISIT_MODELS.nigel({ crawl }))
+      .concat([VISIT_MODELS.nigel({ talk: 1 })]),
+  ],
+  v_zoom: () => [
+    360,
+    { zoom: 0.097, up: 2.9, over: -0.62, yaw: 0.32, pitch: 0.12 },
+    [1, 0.2].map((fire) => VISIT_MODELS.nigel({ fire, shake: 0.02 * fire })),
+  ],
+  v_pip: () => [
+    230,
+    { zoom: 0.146, up: 2.72 },
+    [
+      {},
+      { step: 1, map: false },
+      { step: -1, map: false },
+      { sad: 1 },
+      { sad: 0.9, step: 0.4 },
+      { map: false, wave: 1 },
+      { map: false, wave: 0.55, step: 0.5 },
+    ].map(VISIT_MODELS.pip),
+  ],
+  v_mum: () => [
+    320,
+    { zoom: 0.114, up: 2.05, over: 0.3 },
+    [{ bob: -1 }, { bob: 1 }, { bob: 1, wave: 1 }, { bob: -1, wave: 0.6 }].map(VISIT_MODELS.mum),
+  ],
+  v_pool: () => [
+    320,
+    { zoom: 0.108, up: 1.85, over: 0.2 },
+    [{ bob: -1 }, { bob: 1 }, { bob: 1, wave: 1 }, { bob: -1, wave: 0.6 }].map((p) =>
+      VISIT_MODELS.mum({ ...p, pool: true }),
+    ),
+  ],
+  v_gary: () => [
+    280,
+    { zoom: 0.14, up: 2.6, over: 0 },
+    [{}, { hop: 1 }, { hop: 0.2, point: 1 }, { laugh: 1 }, { laugh: 0.7, hop: 0.5 }].map(VISIT_MODELS.gary),
+  ],
+});
+
+// Keith behind his fence: six pictures of him waiting, and six of him waving his toast about
+Object.assign(FRAMES, {
+  n_keith: () => {
+    const wave = (i, n = 1) => Math.sin((i / 6) * 2 * Math.PI * n),
+      list = [0, 1, 2, 3, 4, 5];
+    return [
+      380,
+      { ...SHOT.keith[1], zoom: 0.172, up: 1.35, yaw: 0.7 },
+      [
+        ...list.map((i) =>
+          GIANTS.keith({
+            cross: 0,
+            breath: wave(i),
+            toast: 0.3 + 0.05 * wave(i),
+            jaw: 0.1,
+            nod: 0.03 * wave(i),
+          }),
+        ),
+        ...list.map((i) =>
+          GIANTS.keith({
+            cross: 0,
+            breath: wave(i),
+            toast: 0.95 + 0.14 * wave(i, 2),
+            jaw: 0.5 + 0.4 * wave(i, 2),
+            nod: 0.1,
+          }),
+        ),
+      ],
+    ];
+  },
+  n_box: () => [150, { zoom: 0.17, up: 2.15, yaw: 0.6 }, [false, true].map(VISIT_MODELS.letterBox)],
+});
+
 // Puts light on a finished picture: bright from above, shade below, and a thin bright edge along the top. It is the same
 // from both sides, because creatures turn round by being mirrored. See light.js
 function relight(img, thick = 1) {

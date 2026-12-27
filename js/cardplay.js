@@ -259,7 +259,7 @@ function sunset() {
 const drag = (w, d) =>
   (w.out > 0 ? 0 : 1) * (G.slowT > 0 ? 0.5 : 1) * (d < G.rad + 105 ? 0.75 ** u('heavy') : 1);
 // Where an enemy thinks the swarm is
-const lure = (w) => (G.decoy && w !== G.boss ? G.decoy : G);
+const lure = (w) => (G.decoy && w !== G.boss ? G.decoy : bait(w) || G);
 
 // ==== Every moment of the day ====
 function cardsStep(dt, hurt, rad) {

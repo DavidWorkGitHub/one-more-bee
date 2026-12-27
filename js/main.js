@@ -102,6 +102,7 @@ function load(o) {
   checkTally();
   checkAch();
   rush.check();
+  neighbour.check();
   const r = o.run;
   if (
     r &&

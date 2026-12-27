@@ -99,6 +99,7 @@ function draw(now) {
     t = still.matches ? 0 : now / 1000;
   if (!G) {
     g.setTransform(D, 0, 0, D, 0, 0);
+    if (mode === 'home') neighbour.draw(t);
     const s = Math.min(W, H) * 0.2;
     for (let i = 0; i < 13; i++) {
       const a = t * (0.5 + (i % 4) * 0.13) + i * 2.1,
@@ -153,6 +154,7 @@ function draw(now) {
     }
   }
   drawCombs(now);
+  guestUnder(t);
   const b = G.boss;
   for (const w of G.webs) web(w);
   for (const p of G.ice) p.honey ? puddle(p) : cold(p, t);
@@ -301,6 +303,7 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   drawCall();
+  guestOver(t);
   champBanner();
   if (G.intro > 0 && mode === 'day') {
     const y = WH * 0.34;

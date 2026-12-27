@@ -34,6 +34,19 @@ const champ = (k, about, tip, col, him) => ({
   model: (flap) => CHAMP_MODELS[k](flap),
   view: { zoom: k === 'giant' ? 0.225 : 0.245, up: 0.32 },
 });
+// A page for a visitor, from visitors.js. They are friends, so there is nothing to beat
+const visitor = (k, name, about, tip, col, him, view, pose) => ({
+  name,
+  where: 'Every few days',
+  about,
+  tip,
+  col,
+  him,
+  extra: true,
+  guest: true,
+  model: (flap, now) => VISIT_MODELS[k](pose(now)),
+  view,
+});
 const BUGS = {
   bee: {
     name: 'Your bees',
@@ -290,6 +303,40 @@ const BUGS = {
     '#e8f2ff',
     'her',
   ),
+  // ==== Visitors ====
+  v_nigel: visitor(
+    'nigel',
+    'Nigel',
+    'Sells cards out of his shell. Bought the rocket from a mole. It has only gone wrong eleven times.',
+    "One of his three cards is always a bargain, and one is always far too expensive. He won't tell you which. Stay out of the way when the rocket starts, or use it.",
+    '#b98af5',
+    'him',
+    { zoom: 0.108, up: 2.75, over: 0.2 },
+    (now) => (now % 6000 > 4800 ? { fire: 0.6 + 0.4 * Math.sin(now / 40) } : { crawl: (now / 2600) % 1 }),
+  ),
+  v_pip: visitor(
+    'pip',
+    'Pip',
+    'Has walked the wrong way for three days. Holds his map upside down, because it looks nicer.',
+    'Stay close, and he follows you. Keep the wasps off him and bring him to his mum. She says thank you with new bees and honeycombs.',
+    '#ffd84a',
+    'him',
+    { zoom: 0.155, up: 2.75 },
+    (now) => (now % 6500 > 5000 ? { sad: 1 } : { step: Math.sin(now / 150), map: now % 6500 < 2500 }),
+  ),
+  v_gary: visitor(
+    'gary',
+    'Gary',
+    'World champion of everything nobody else has ever tried. Trained by his gran.',
+    'Take the dare. If it goes wrong, all he does is laugh. If it works out, you get one more free card in the evening.',
+    '#5f9cf5',
+    'him',
+    { zoom: 0.145, up: 2.85, over: 0.1 },
+    (now) =>
+      now % 6000 > 4600
+        ? { laugh: 0.7 + 0.3 * Math.sin(now / 60) }
+        : { hop: Math.max(0, Math.sin(now / 170)) * 0.7, point: now % 3000 < 900 ? 1 : 0 },
+  ),
 };
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
@@ -322,7 +369,7 @@ const mug = (k) => bakery.get('mug', k, met(k), k === 'bee' ? JSON.stringify(M.w
 if (typeof importScripts === 'undefined')
   for (const k in BUGS)
     bakery.want(
-      !BUGS[k].champ,
+      !BUGS[k].champ && !BUGS[k].guest,
       'mug',
       k,
       k === 'bee' || Number.isFinite(SAVED?.bugs?.[k]),
@@ -338,7 +385,7 @@ function bugBook() {
         return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
       })
       .join('')}</div>`;
-  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ))}<h3 class="champs">Champions</h3>${shelf(champs)}</section>`;
+  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ && !BUGS[k].guest))}<h3 class="champs">Champions</h3>${shelf(champs)}<h3 class="champs">Visitors</h3>${shelf(all.filter((k) => BUGS[k].guest))}</section>`;
 }
 function bugBookOn() {
   for (const k in BUGS) if (met(k)) $('g_' + k).onclick = () => openBug(k);
@@ -351,8 +398,8 @@ function openBug(k) {
     n = M.bugs?.[k] || 0;
   panel(
     `<div class="page"><div class="fitting"><canvas id="bugv" width="440" height="440" style="--f:${b.col}" role="img" aria-label="${b.name}, turning around"></canvas></div>
- <div class="facts"><h2>${b.name}</h2><p>${b.where}.${k === 'bee' ? '' : n ? ` Beaten ${n === 1 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : ' Not beaten yet.'}</p><p class="quip">${b.about}</p>
- <h3>${k === 'bee' ? 'How to help them' : 'How to beat ' + (b.him || { weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
+ <div class="facts"><h2>${b.name}</h2><p>${b.where}.${k === 'bee' ? '' : b.guest ? ` Met ${n < 2 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : n ? ` Beaten ${n === 1 ? 'once' : n === 2 ? 'twice' : fmt(n) + ' times'}.` : ' Not beaten yet.'}</p><p class="quip">${b.about}</p>
+ <h3>${k === 'bee' ? 'How to help them' : b.guest ? 'Good to know' : 'How to beat ' + (b.him || { weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
  <div class="row">${known.length > 1 ? '<button id="b_prev" aria-label="Previous creature">Previous</button><button id="b_next" aria-label="Next creature">Next</button>' : ''}<button class="go" id="b_shut">Close the book</button></div></div></div>`,
     1,
   );

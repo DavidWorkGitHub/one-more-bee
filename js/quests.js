@@ -59,8 +59,26 @@ const QUESTS = {
     text: 'Beat the Beekeeper 3 times',
     riddle: 'Knock it off his head. Then again. And then once more, to be sure.',
   },
+  'hat.pip': {
+    goal: 3,
+    have: () => M.tally.pip,
+    text: 'Walk Pip home 3 times',
+    riddle: 'A small friend with squeaky boots keeps getting lost. His mum can knit.',
+  },
+  'hat.sweat': {
+    goal: 5,
+    have: () => M.tally.gary,
+    text: "Win 5 of Gary's dares",
+    riddle: 'For somebody who never says no. Not even to a frog with a stopwatch.',
+  },
+  'hat.rock': {
+    goal: 5,
+    have: () => M.tally.rocks,
+    text: 'Buy 5 rocks from Nigel',
+    riddle: 'It does nothing. It costs far too much. You will want five.',
+  },
   'coat.prism': {
-    goal: 12,
+    goal: 15,
     have: () => Object.keys(QUESTS).filter((id) => id !== 'coat.prism' && M.own.includes(id)).length,
     text: 'Win every other challenge skin',
     riddle: 'What do you get when every other secret shines at once?',
@@ -73,6 +91,7 @@ const tallyBest = (k, n) => (M.tally[k] = Math.max(M.tally[k] || 0, n));
 const tallyAdd = (k, n = 1) => (M.tally[k] = (M.tally[k] || 0) + n);
 // Called when a day is cleared
 function dayTally() {
+  tallyAdd('days');
   if (R.day >= 3) R.spotless = G.lost ? 0 : (R.spotless || 0) + 1;
   tallyBest('spotless', R.spotless || 0);
   if (G.boss?.kind === 'queen' && G.t >= G.T / 2) tallyBest('swift', 1);

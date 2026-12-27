@@ -13,7 +13,7 @@ const ACH_PAY = 3; // the ones that are won on a flight also give royal jelly
 
 const beatenOf = (k) => M.bugs?.[k] || 0,
   bossKinds = () => Object.keys(BUGS).filter((k) => BUGS[k].boss && !BUGS[k].final), // without the last three
-  pests = () => Object.keys(BUGS).filter((k) => k !== 'bee' && !BUGS[k].boss),
+  pests = () => Object.keys(BUGS).filter((k) => k !== 'bee' && !BUGS[k].boss && !BUGS[k].guest),
   fromCrates = () =>
     Object.values(CRATES).reduce((n, c) => n + c.items.filter((i) => M.own.includes(i)).length, 0);
 
@@ -134,6 +134,41 @@ const ACH = {
     medal: 'gold',
     goal: 9,
     have: () => Object.keys(CHAMPS).filter((k) => M.bugs?.['c_' + k] > 0).length,
+  },
+  nigel: {
+    group: 'fly',
+    icon: '@v_nigel',
+    name: 'No refunds',
+    text: 'Buy a card from Nigel',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  pip: {
+    group: 'fly',
+    icon: '@v_pip',
+    name: 'This way, please',
+    text: 'Walk Pip home to his mum',
+    medal: 'bronze',
+    jelly: 1,
+  },
+  gary: {
+    group: 'fly',
+    icon: '@v_gary',
+    name: 'Double dared',
+    text: "Win 3 of Gary's dares",
+    medal: 'silver',
+    goal: 3,
+    have: () => M.tally.gary,
+  },
+  neighbour: {
+    group: 'secret',
+    icon: '@keith',
+    name: 'Good neighbour',
+    text: 'Do 7 favours for Keith',
+    medal: 'gold',
+    goal: 7,
+    have: () => M.keith?.n,
+    hint: 'Somebody very big has moved in next door.',
   },
   shells: {
     group: 'fight',
