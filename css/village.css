@@ -122,9 +122,9 @@
   top: 124%;
   background: #a8231a;
   box-shadow: inset 0 0.12em 0 #e2574a;
-  animation: beckon 0.8s ease-in-out infinite alternate;
+  animation: sign-hop 0.8s ease-in-out infinite alternate;
 }
-@keyframes beckon {
+@keyframes sign-hop {
   to {
     transform: translate(-50%, -85%);
   }

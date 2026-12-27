@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.33.1
+
+- The button to collect honeycombs on the achievements page stays in its place again.
+
 ## 2.33
 
 **The village, a new main menu**
