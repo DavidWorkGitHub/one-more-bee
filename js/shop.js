@@ -148,7 +148,8 @@ function wares(s) {
   const { SHOP, TIERS } = OUTFITS,
     list = onRack(s),
     more = Object.entries(SHOP[s].items).filter(
-      ([k, [, price, , from]]) => price === null && from !== 'christmas' && !owns(s, k),
+      ([k, [, price, , from]]) =>
+        price === null && !owns(s, k) && (from === 'quest' ? QUESTS[s + '.' + k] : from !== 'christmas'),
     ).length;
   return `<div class="rack">${list
     .map(([i, [name, price, tier]]) => {

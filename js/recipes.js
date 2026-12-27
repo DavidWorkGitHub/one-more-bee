@@ -101,6 +101,14 @@ Object.assign(FRAMES, {
   ],
 });
 
+// Which of those belong to whom. Nothing is drawn for somebody who is in the vault
+const VISITS = {
+  nigel: ['v_nigel', 'v_zoom'],
+  pip: ['v_pip', 'v_mum', 'v_pool'],
+  gary: ['v_gary'],
+};
+for (const k of VAULT) for (const name of VISITS[k]) delete FRAMES[name];
+
 // Keith beside his house: six pictures of him waiting, and six of him waving his toast about
 Object.assign(FRAMES, {
   n_keith: () => {

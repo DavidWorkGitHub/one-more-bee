@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.34
+
+- **Nigel, Pip and Gary have gone into the vault.** The snail, the duckling and the frog no longer turn up on the maps or walk past on the main menu, and their pages, achievements and hats are gone too.
+- If you have already won one of their hats, it stays yours. Your save remembers everything you did with them, in case they ever come back.
+
 ## 2.33.1
 
 - The button to collect honeycombs on the achievements page stays in its place again.

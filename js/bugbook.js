@@ -338,6 +338,7 @@ const BUGS = {
         : { hop: Math.max(0, Math.sin(now / 170)) * 0.7, point: now % 3000 < 900 ? 1 : 0 },
   ),
 };
+for (const k of VAULT) delete BUGS['v_' + k];
 const met = (k) => k === 'bee' || k in (M.bugs ?? {});
 // Called when an enemy arrives, and again when it is beaten
 function meet(k, beaten = 0) {
@@ -357,6 +358,8 @@ function checkBugs() {
   M.bugs = {};
   for (const k in BUGS)
     if (k !== 'bee' && Number.isFinite(old[k])) M.bugs[k] = Math.max(0, Math.floor(old[k]));
+  // whoever is in the vault stays in the save
+  for (const k of VAULT) if (old['v_' + k] >= 0) M.bugs['v_' + k] = old['v_' + k];
   if (M.runs > 0) M.bugs.wasp ??= 0;
   if (M.best >= 3) M.bugs.beetle ??= 0;
   if (M.best >= 6) M.bugs.fly ??= 0;
@@ -377,7 +380,8 @@ if (typeof importScripts === 'undefined')
     );
 function bugBook() {
   const all = Object.keys(BUGS),
-    champs = all.filter((k) => BUGS[k].champ);
+    champs = all.filter((k) => BUGS[k].champ),
+    guests = all.filter((k) => BUGS[k].guest);
   const shelf = (list) =>
     `<div class="book">${list
       .map((k) => {
@@ -385,7 +389,7 @@ function bugBook() {
         return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
       })
       .join('')}</div>`;
-  return `<section class="shelf"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ && !BUGS[k].guest))}<h3 class="champs">Champions</h3>${shelf(champs)}<h3 class="champs">Visitors</h3>${shelf(all.filter((k) => BUGS[k].guest))}</section>`;
+  return `<section class="shelf"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ && !BUGS[k].guest))}<h3 class="champs">Champions</h3>${shelf(champs)}${guests.length ? `<h3 class="champs">Visitors</h3>${shelf(guests)}` : ''}</section>`;
 }
 function bugBookOn() {
   for (const k in BUGS) if (met(k)) $('g_' + k).onclick = () => openBug(k);

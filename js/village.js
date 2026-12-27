@@ -449,6 +449,7 @@ const village = (() => {
     gary: [74, 'ribbit', ['I dare you!', 'Watch this! Ow.', 'My gran taught me that.']],
     pip: [48, 'quack', ['Is this the sea?', 'Have you seen my mum?', 'I am not lost.']],
   };
+  for (const k of VAULT) delete WALKERS[k];
   function move(dt, now) {
     const hive = at('hive');
     for (const b of bees) {
@@ -492,7 +493,9 @@ const village = (() => {
         });
     }
     // now and then somebody walks past
-    walker ??= { k: Object.keys(WALKERS)[Math.floor(rnd(3, 0))], wait: rnd(9, 4) };
+    const who = Object.keys(WALKERS);
+    if (!who.length) return;
+    walker ??= { k: anyOf(who), wait: rnd(9, 4) };
     if (walker.wait > 0) {
       walker.wait -= dt;
       walker.left = Math.random() < 0.5;
@@ -508,7 +511,7 @@ const village = (() => {
     return k < 1 && !still.matches ? k : 0;
   };
   function draw(t, now) {
-    if (!still.matches) move(Math.min(0.05, (now - last) / 1000), now);
+    if (!still.matches) move(Math.max(0, Math.min(0.05, (now - last) / 1000)), now);
     last = now;
     // two clouds
     const cloud = pic('cloud');

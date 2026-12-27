@@ -78,12 +78,15 @@ const QUESTS = {
     riddle: 'It does nothing. It costs far too much. You will want five.',
   },
   'coat.prism': {
-    goal: 15,
+    goal: 0, // all the others, counted below
     have: () => Object.keys(QUESTS).filter((id) => id !== 'coat.prism' && M.own.includes(id)).length,
     text: 'Win every other challenge skin',
     riddle: 'What do you get when every other secret shines at once?',
   },
 };
+// The hats of whoever is in the vault can't be won for now. Players who have one already keep it
+for (const k of VAULT) delete QUESTS[{ nigel: 'hat.rock', pip: 'hat.pip', gary: 'hat.sweat' }[k]];
+QUESTS['coat.prism'].goal = Object.keys(QUESTS).length - 1;
 const progress = (id) => Math.min(QUESTS[id].goal, QUESTS[id].have() || 0);
 
 // Remembers the best the player has done at something, or adds to a running total

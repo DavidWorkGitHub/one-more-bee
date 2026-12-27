@@ -1,7 +1,7 @@
 // Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.33.1',
+  VERSION = '2.34',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
@@ -13,6 +13,9 @@ const $ = (i) => document.getElementById(i),
   rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
   DAYS = 10,
   LAST = 30; // the last day with a boss of its own. After that they come round again
+// Characters who are out of the game for now. Take a name out of this list and he is back everywhere: on the maps, on the
+// main menu, in the bug book and with his achievement and his hat. Saves remember what players did with him
+const VAULT = ['nigel', 'pip', 'gary'];
 // The year of the Christmas that is on now, or 0. It lasts from 1 December to 6 January
 const CHRISTMAS = (() => {
   const d = new Date();

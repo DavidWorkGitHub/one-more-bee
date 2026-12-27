@@ -539,6 +539,7 @@ const achPic = (icon) =>
       : icon.includes('.')
         ? ['thumb', ...icon.split('.')]
         : null;
+for (const k of VAULT) delete ACH[k];
 // M.ach holds 1 for an achievement that has been earned, and 2 once its honeycombs have been collected
 const achieved = (k) => !!M.ach?.[k],
   payOf = (k) => MEDALS[ACH[k].medal].pay,
@@ -576,7 +577,7 @@ function checkEarned(opening) {
 function checkAch() {
   const old = M.ach || {};
   M.ach = {};
-  for (const k in ACH) if (old[k]) M.ach[k] = old[k] === 2 ? 2 : 1;
+  for (const k of [...Object.keys(ACH), ...VAULT]) if (old[k]) M.ach[k] = old[k] === 2 ? 2 : 1;
 }
 // Shows a message at the top of the screen: an icon or picture, a title and a line of text
 function toast(t) {

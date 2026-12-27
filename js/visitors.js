@@ -1,6 +1,6 @@
 // Visitors: every few days somebody friendly turns up on the map. Nigel the snail sells cards out of his shell, Pip the
 // duckling needs walking home to his mum, and Gary the frog has a dare. Nobody has to stop for them, and nothing is
-// lost by saying no. Their models are in visitmodels.js.
+// lost by saying no. Their models are in visitmodels.js. Right now all three are in the vault: see VAULT in config.js.
 
 // size on the map, how far his feet are down the picture, and how close the swarm has to be to talk to him
 const GUESTS = {
@@ -102,15 +102,17 @@ function guestTomorrow() {
   if (R.daily || R.rush) return; // the same for everybody there
   R.guestIn = (R.guestIn ?? 1 + Math.round(Math.random())) - 1;
   if (R.guestIn > 0 || bossDay()) return;
-  const all = Object.keys(GUESTS).filter((k) => k !== R.lastGuest),
+  const all = Object.keys(GUESTS).filter((k) => k !== R.lastGuest && !VAULT.includes(k)),
     // the ones nobody has seen yet go first
     fresh = all.filter((k) => !(M.bugs?.['v_' + k] >= 0));
+  if (!all.length) return;
   R.guest = pickOne(fresh.length ? fresh : all);
   R.lastGuest = R.guest;
   R.guestIn = 2 + Math.round(Math.random());
 }
 function guestAtDawn() {
   G.guest = null;
+  if (VAULT.includes(R.guest)) R.guest = null; // from a run that was saved before he went into the vault
   if (!R.guest || tutorial.active) return;
   if (G.boss) {
     // nobody visits a boss. He comes tomorrow instead
@@ -119,8 +121,7 @@ function guestAtDawn() {
   }
   const k = R.guest;
   G.guest = { k, st: 'away', x: 0, y: 0, t: 0, f: false, puffs: [], say: null };
-  for (const name of { nigel: ['nigel', 'zoom'], pip: ['pip', 'mum', 'pool'], gary: ['gary'] }[k])
-    bakery.want(false, 'frames', 'v_' + name);
+  for (const name of VISITS[k]) bakery.want(false, 'frames', name);
 }
 // A free place on the map, at least so far from somebody
 function openSpot(from, far, { left = 90, top = 0.42 } = {}) {

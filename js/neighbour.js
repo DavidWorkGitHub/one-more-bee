@@ -76,6 +76,8 @@ const neighbour = (() => {
       'Nothing today. The toaster and I are having a moment.',
       'I am all out of favours. And bread. Tomorrow!',
     ];
+  // he can't send anybody to the visitors while they are all in the vault
+  const asks = FAVOURS.filter((f) => f[3] !== guests || VAULT.length < 3);
   const here = () => M.rush?.ends > 0,
     face = () => bakery.get('mug', 'keith', true, '{}'),
     job = () => FAVOURS[M.keith.i],
@@ -86,17 +88,19 @@ const neighbour = (() => {
   function wake() {
     const k = M.keith;
     if (!here() || job() || k.day === today()) return;
-    Object.assign(k, { i: k.n % FAVOURS.length, day: today(), seen: 0 });
+    Object.assign(k, { i: FAVOURS.indexOf(asks[k.n % asks.length]), day: today(), seen: 0 });
     k.from = count(job());
   }
   // Damaged saves
   function check() {
     const k = M.keith,
       whole = (n) => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
+    // a favour he can't ask for any more makes way for another one
+    const gone = FAVOURS[k.i] && !asks.includes(FAVOURS[k.i]);
     M.keith = {
       n: whole(k.n),
-      day: typeof k.day === 'string' ? k.day : '',
-      i: Number.isInteger(k.i) && FAVOURS[k.i] ? k.i : -1,
+      day: typeof k.day === 'string' && !gone ? k.day : '',
+      i: Number.isInteger(k.i) && FAVOURS[k.i] && !gone ? k.i : -1,
       from: whole(k.from),
       seen: k.seen ? 1 : 0,
       hi: k.hi && here() ? 1 : 0,
