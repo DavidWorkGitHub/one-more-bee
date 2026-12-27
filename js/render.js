@@ -45,12 +45,15 @@ function paint() {
     G.tx = G.x;
     G.ty = G.y;
   }
+  if (G) village.on = false;
   if (G) ({ img: back, solid } = map());
   else {
     back = sheet();
     const c = back.getContext('2d');
     c.scale(D, D);
-    scene(c);
+    // the village is the main menu, and stays there behind its pages. The meadow at sunset is for days and results
+    village.on = mode !== 'draft' && mode !== 'over';
+    (village.on ? village.paint : scene)(c);
   }
 }
 const sheet = () => Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height });
@@ -99,7 +102,7 @@ function draw(now) {
     t = still.matches ? 0 : now / 1000;
   if (!G) {
     g.setTransform(D, 0, 0, D, 0, 0);
-    if (mode === 'home') neighbour.draw(t);
+    if (village.on) return village.draw(t, now);
     const s = Math.min(W, H) * 0.2;
     for (let i = 0; i < 13; i++) {
       const a = t * (0.5 + (i % 4) * 0.13) + i * 2.1,

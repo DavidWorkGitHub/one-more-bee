@@ -24,14 +24,8 @@ function palPics() {
     bakery.want(true, 'pal', decodeURIComponent(img.dataset.wear)).then((url) => (img.src = url));
   if (bakery.left) bakery.finish();
 }
-const palsLabel = () => {
-  const n = friends.news();
-  return `${ic('pals')}Friends${n ? `<i class="dot">${n}<span class="sr"> new</span></i>` : ''}`;
-};
 // Called when something new has arrived
-function friendNews() {
-  if (mode === 'home' && $('b_pals')) $('b_pals').innerHTML = palsLabel();
-}
+const friendNews = () => village.news();
 
 function openFriends() {
   mode = 'form';

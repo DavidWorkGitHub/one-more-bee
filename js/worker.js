@@ -6,7 +6,7 @@ self.document = { createElement: () => new OffscreenCanvas(1, 1), getElementById
 self.M = { wear: {}, own: [], bugs: {} };
 self.R = self.G = null;
 importScripts(
-  ...'config lowpoly models champmodels visitmodels outfits crate-items scenery bossmodels giantmodels bossacts giantacts crates festive bugbook cardicons icons recipes'
+  ...'config lowpoly models champmodels visitmodels outfits crate-items scenery places bossmodels giantmodels bossacts giantacts crates festive bugbook cardicons icons recipes'
     .split(' ')
     .map((f) => `${f}.js${self.location.search}`),
 );
@@ -15,7 +15,7 @@ self.onmessage = async ({ data: { name, what } }) => {
   try {
     const [kind, ...args] = what,
       list = RECIPES[kind](...args);
-    if (['icon', 'thumb', 'crate', 'gift', 'mug', 'pal'].includes(kind))
+    if (['icon', 'thumb', 'crate', 'badge', 'mug', 'pal'].includes(kind))
       postMessage({ name, blob: await list[0].convertToBlob() });
     else {
       // some recipes add a few numbers to the pictures

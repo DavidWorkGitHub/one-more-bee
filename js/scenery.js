@@ -1,4 +1,4 @@
-// Low-poly scenery: everything that stands in the meadows and on the title screen, the flowers, and faceted ground.
+// Low-poly scenery: everything that stands in the meadows and on the main menu, the flowers, and faceted ground.
 // Each thing is drawn once at a good size, then copied wherever it is needed.
 
 const SCENERY = (() => {
@@ -269,7 +269,7 @@ const SCENERY = (() => {
     ])
       m.at({ x, y, z, rz: x }, () => m.ball(r, r * 0.8, r, 7, 5, '#ffffff'));
   }
-  // The straw hive on its bench. One unit is the size s used by the title scene
+  // The straw hive on its bench. One unit is the size s used by the evening scene in art.js
   function hive(m) {
     const N = 9,
       H = 1.08 / N,
@@ -448,7 +448,7 @@ const SCENERY = (() => {
     });
 
   // ==== What there is to place ====
-  // field: seen from above at an angle. side: seen from the ground, for the title screen
+  // field: seen from above at an angle. side: seen from the ground, for the main menu
   const VIEW = {
     field: { yaw: 0.45, pitch: 0.6, zoom: 0.33, up: 0.72, bright: 1.08 },
     side: { yaw: 0.4, pitch: 0.14, zoom: 0.36, up: 1.1, bright: 1.1 },
@@ -741,5 +741,51 @@ const SCENERY = (() => {
     return lowpoly.bake(200, m.tris, { yaw: -0.05, pitch: 0.16, zoom: 0.3, bright: 1.12, outline: 2.4 });
   }
 
-  return { put, get, draw, blob, mesh, tri, frond, flower, mix, rgb, ring };
+  // ==== Hills and sky, for the main menu and the evening ====
+  // The colour at t, from 0 to 1, along a list of colours
+  const ramp = (cols, t) => {
+    const v = Math.max(0, Math.min(0.999, t)) * (cols.length - 1);
+    return mix(rgb(cols[v | 0]), rgb(cols[(v | 0) + 1]), v % 1);
+  };
+  // A hill cut from straight edges and covered in facets, all the way down to h. y is how high it is, a how bumpy, p
+  // where the bumps are, and deep how far down the last colour is. Returns a function that knows its height at any x
+  function hill(c, w, h, { y, a, p, cols, deep, cell, step = 13, bump = 0.06 }) {
+    const f = (x) => y + Math.sin((x / w) * 4.5 + p) * a + Math.sin((x / w) * 11 + p) * a * 0.35,
+      d = w / step,
+      line = (x) => {
+        const i = Math.floor(x / d),
+          t = x / d - i;
+        return f(i * d) * (1 - t) + f((i + 1) * d) * t;
+      };
+    c.save();
+    c.beginPath();
+    c.moveTo(-4, h + 4);
+    c.lineTo(-4, f(0));
+    for (let i = 0; i <= step; i++) c.lineTo(i * d, f(i * d));
+    c.lineTo(w + 4, f(w));
+    c.lineTo(w + 4, h + 4);
+    c.clip();
+    const top = y - a * 1.4;
+    mesh(c, -10, top, w + 20, h - top + 10, cell, (_, v) => ramp(cols, (v - top) / deep), bump, step + p);
+    c.restore();
+    return line;
+  }
+  // The sun: cut discs on top of each other. Each is a size and two colours
+  function sun(c, x, y, r, discs) {
+    for (const [k, a, b] of discs)
+      ring(11, r * k).forEach(([u, v], i, all) => {
+        const [U, V] = all[(i + 1) % 11];
+        tri(
+          c,
+          [
+            [x, y],
+            [x + u, y + v],
+            [x + U, y + V],
+          ],
+          rgb(i % 2 ? a : b),
+        );
+      });
+  }
+
+  return { put, get, draw, frost, blob, mesh, tri, frond, flower, mix, rgb, ring, ramp, hill, sun };
 })();

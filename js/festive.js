@@ -1,4 +1,4 @@
-// Christmas: snow and lights on the title screen, and one free present a year.
+// Christmas: snow and lights on the main menu, and one free present a year.
 // It runs from 1 December to 6 January by the player's own clock. CHRISTMAS in config.js holds the year, or 0.
 
 // Three things only found in presents. They come back every December
@@ -137,7 +137,7 @@ if (typeof importScripts === 'undefined')
     bakery.want(false, 'thumb', slot, k);
 const LIGHTS = ['#ff5a4a', '#ffd23a', '#5fd07a', '#5cb4f0', '#ff8fd0'];
 
-// ==== The title screen ====
+// ==== The main menu, and the evenings ====
 const festive = (() => {
   let bulbs = [];
   const halo = {};
@@ -151,62 +151,81 @@ const festive = (() => {
       x.fillStyle = q;
       x.fillRect(0, 0, 64, 64);
     }));
-  // A wire that hangs between two points, with bulbs along it. hidden(x) leaves out bulbs behind something
-  function wire(c, x, y, X, Y, sag, n, size, hidden = () => false) {
+  // The wire they hang on, from x, y to X, Y. Returns where it is, from 0 to 1 along it
+  function cord(c, [x, y, X, Y, sag], size) {
     const at = (t) => [x + (X - x) * t, y + (Y - y) * t + Math.sin(t * Math.PI) * sag];
     c.strokeStyle = '#1d4a35';
     c.lineWidth = Math.max(1.5, size * 0.22);
     c.beginPath();
     for (let i = 0; i <= 12; i++) c.lineTo(...at(i / 12));
     c.stroke();
+    return at;
+  }
+  // One bulb. They twinkle slowly
+  function bulb(g, t, i, x, y, s) {
+    const on = 0.62 + 0.38 * Math.sin(t * 1.5 + i * 2.2),
+      col = LIGHTS[i % LIGHTS.length];
+    g.globalAlpha = on;
+    g.drawImage(glowOf(col), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
+    g.globalAlpha = 1;
+    g.fillStyle = col;
+    g.beginPath();
+    for (const [a, b] of [
+      [0, 0.75],
+      [-0.45, 0],
+      [-0.25, -0.5],
+      [0.25, -0.5],
+      [0.45, 0],
+    ])
+      g.lineTo(x + a * s, y + b * s);
+    g.fill();
+    g.fillStyle = `rgba(255,255,255,${0.25 + on * 0.4})`;
+    g.beginPath();
+    g.lineTo(x - s * 0.28, y);
+    g.lineTo(x - s * 0.1, y - s * 0.42);
+    g.lineTo(x + s * 0.05, y + s * 0.2);
+    g.fill();
+  }
+  // Snow, in front of everything
+  function snow(g, t) {
+    const n = W < 600 ? 46 : 84;
+    g.fillStyle = '#ffffff';
     for (let i = 0; i < n; i++) {
-      const [a, b] = at((i + 0.5) / n);
-      if (!hidden(a)) bulbs.push([a, b + size * 0.55, size, LIGHTS[bulbs.length % LIGHTS.length]]);
+      const near = 1 + (i % 4) * 0.55,
+        x = wrap(i * 137.5 + t * 13 * near + Math.sin(t * 0.9 + i) * 15, W + 20) - 10,
+        y = wrap(i * 91.3 + t * 33 * near, H + 20) - 10,
+        r = 1.2 * near;
+      g.globalAlpha = 0.5 + 0.12 * (i % 4);
+      g.beginPath();
+      for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(k * 1.047 + i) * r, y + Math.sin(k * 1.047 + i) * r);
+      g.fill();
     }
+    g.globalAlpha = 1;
   }
   return {
+    // For the picture behind the pages: the wires are part of it, and draw() adds the bulbs every time.
+    // hidden(x) leaves out bulbs behind something
     start: () => (bulbs = []),
-    wire,
-    // the bulbs twinkle slowly, and snow falls in front of everything
-    draw(g, t) {
-      bulbs.forEach(([x, y, s, col], i) => {
-        const on = 0.62 + 0.38 * Math.sin(t * 1.5 + i * 2.2);
-        g.globalAlpha = on;
-        g.drawImage(glowOf(col), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
-        g.globalAlpha = 1;
-        g.fillStyle = col;
-        g.beginPath();
-        for (const [a, b] of [
-          [0, 0.75],
-          [-0.45, 0],
-          [-0.25, -0.5],
-          [0.25, -0.5],
-          [0.45, 0],
-        ])
-          g.lineTo(x + a * s, y + b * s);
-        g.fill();
-        g.fillStyle = `rgba(255,255,255,${0.25 + on * 0.4})`;
-        g.beginPath();
-        g.lineTo(x - s * 0.28, y);
-        g.lineTo(x - s * 0.1, y - s * 0.42);
-        g.lineTo(x + s * 0.05, y + s * 0.2);
-        g.fill();
-      });
-      const n = W < 600 ? 46 : 84;
-      g.fillStyle = '#ffffff';
+    wire(c, x, y, X, Y, sag, n, size, hidden = () => false) {
+      const at = cord(c, [x, y, X, Y, sag], size);
       for (let i = 0; i < n; i++) {
-        const near = 1 + (i % 4) * 0.55,
-          x = wrap(i * 137.5 + t * 13 * near + Math.sin(t * 0.9 + i) * 15, W + 20) - 10,
-          y = wrap(i * 91.3 + t * 33 * near, H + 20) - 10,
-          r = 1.2 * near;
-        g.globalAlpha = 0.5 + 0.12 * (i % 4);
-        g.beginPath();
-        for (let k = 0; k < 6; k++)
-          g.lineTo(x + Math.cos(k * 1.047 + i) * r, y + Math.sin(k * 1.047 + i) * r);
-        g.fill();
+        const [a, b] = at((i + 0.5) / n);
+        if (!hidden(a)) bulbs.push([a, b + size * 0.55, size]);
       }
-      g.globalAlpha = 1;
     },
+    draw(g, t) {
+      bulbs.forEach(([x, y, s], i) => bulb(g, t, i, x, y, s));
+      snow(g, t);
+    },
+    // For something that moves: the wire and its bulbs in one go
+    string(g, t, line, n, size) {
+      const at = cord(g, line, size);
+      for (let i = 0; i < n; i++) {
+        const [a, b] = at((i + 0.5) / n);
+        bulb(g, t, i, a, b + size * 0.55, size);
+      }
+    },
+    snow,
   };
 })();
 
@@ -263,8 +282,6 @@ function giftModel(open = 0, pull = 0, near = 1, col = '#d8352c', band = '#ffd23
   return m.tris;
 }
 const giftView = { zoom: 0.31, up: 0.82, pitch: 0.34, bright: 1.1 };
-const giftPic = () => bakery.get('gift');
-if (CHRISTMAS && typeof importScripts === 'undefined') bakery.want(true, 'gift');
 // New players finish a run first, so it doesn't get in the way of the tutorial
 const giftWaiting = () => CHRISTMAS > 0 && M.gift !== CHRISTMAS && M.runs > 0;
 

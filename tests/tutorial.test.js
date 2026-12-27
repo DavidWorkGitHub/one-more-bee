@@ -244,6 +244,8 @@ const TESTS = {
   'Starting a challenge instead ends the tutorial politely': async () => {
     await open(null);
     await shows('Press here to begin');
+    el('#b_ch').click();
+    await until('the page with challenges', () => el('#b_day'));
     el('#b_day').click();
     await until('the tutorial to end', () => !js('tutorial.active'));
     check('challenge is running', js('mode') === 'day' && !!js('R.daily'));

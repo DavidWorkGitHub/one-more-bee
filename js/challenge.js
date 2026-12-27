@@ -92,12 +92,14 @@ async function copyDaily(btn) {
 }
 
 const dareTag = (k) => `<span>${ic(DARES[k][0])}${DARES[k][1]}</span>`;
-function dares() {
+function openDares() {
+  mode = 'form';
   const t = dailyRules(today()),
     d = M.daily?.date === today() ? M.daily : null,
     on = (M.dares ??= []),
     rival = friends.times().find((r) => !r.me && r.laps.length);
-  return `<section class="wide" id="challenge"><h2>Challenge mode</h2><div class="chal">
+  panel(
+    `${pageHead('Challenges')}<div class="chal">
  <div class="daily"><h3>Daily challenge</h3><p>${niceDate(today())}. Everyone gets the same queen and rules, and permanent upgrades are switched off, so scores are fair.</p>
  <div class="tags"><span>${ic(QUEENS[t.queen][0])}${QUEENS[t.queen][1]}</span></div><ul>${t.dares.map((k) => `<li>${ic(DARES[k][0])}<span><b>${DARES[k][1]}.</b> ${DARES[k][2]}</span></li>`).join('')}</ul>
  <p>${d ? `<b>Your best today: ${fmt(d.best)} points${d.laps?.length ? `, and ${dayTime(d.laps)}` : ''}.</b> ` : ''}${rival ? `<b>The time to beat: ${rival.name}, ${dayTime(rival.laps)}.</b> ` : ''}The clock runs while you fly, so go home as soon as you can. You also get 1,000 points a day, 20 for each enemy beaten and 5 for each bee left.</p>
@@ -109,17 +111,18 @@ function dares() {
        `<button id="d_${k}" aria-pressed="${on.includes(k)}">${ic(v[0])}<span><b>${v[1]}</b>${v[2]}</span></button>`,
    )
    .join('')}</div>
- <div class="row"><button class="go" id="b_dare" ${on.length ? '' : 'disabled'}>Start challenge</button><span>${on.length ? `${on.length === 1 ? '1 rule' : on.length + ' rules'}, +${Math.round(on.length * DARE_PAY * 100)}% jelly` : 'Pick at least one rule'}</span></div></div></div></section>`;
-}
-function daresOn() {
+ <div class="row"><button class="go" id="b_dare" ${on.length ? '' : 'disabled'}>Start challenge</button><span>${on.length ? `${on.length === 1 ? '1 rule' : on.length + ' rules'}, +${Math.round(on.length * DARE_PAY * 100)}% jelly` : 'Pick at least one rule'}</span></div></div></div>`,
+    1,
+    'dares',
+  );
+  $('b_shut').onclick = () => pages.turn(home);
   $('b_day').onclick = (e) => begin(e.currentTarget, startDaily);
   if ($('b_dc')) $('b_dc').onclick = (e) => copyDaily(e.currentTarget);
   $('b_dare').onclick = (e) => begin(e.currentTarget, () => newRun({ dares: [...M.dares] }));
-  $('b_ch').onclick = () => $('challenge').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   for (const k in DARES)
     $('d_' + k).onclick = () => {
       M.dares = M.dares.includes(k) ? M.dares.filter((x) => x !== k) : [...M.dares, k];
       save();
-      home();
+      openDares();
     };
 }

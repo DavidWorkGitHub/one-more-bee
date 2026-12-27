@@ -31,8 +31,8 @@ const TUTORIAL = [
     text: () =>
       M.run
         ? 'Welcome back! Press here to carry on.'
-        : 'Welcome! You lead a little swarm of bees. Press here to begin.',
-    target: () => (M.run ? '#b_c' : '#b_n'),
+        : `Welcome! You lead a little swarm of bees. ${PREMISE} Press here to begin.`,
+    target: () => village.play(),
     done: () => mode !== 'home',
   },
   {

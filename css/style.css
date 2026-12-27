@@ -408,43 +408,6 @@ kbd {
 .sp {
   justify-content: space-between;
 }
-.hero {
-  min-height: max(58vh, 400px); /* the title scene in art.js uses the same number */
-  padding: clamp(22px, 5vw, 54px) max(18px, 5vw) 34px;
-  color: #0b332d;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 1240px;
-  margin: auto;
-}
-.hero p {
-  font-weight: 700;
-  max-width: 23em;
-}
-.hero .row {
-  margin-top: auto;
-}
-.hero .row button:not(.go) {
-  background: var(--leaf);
-}
-.deck {
-  background: var(--leaf);
-  padding: 30px max(18px, 5vw) 40px;
-}
-.deck > div {
-  max-width: 1130px;
-  margin: auto;
-  display: grid;
-  gap: 36px 48px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.deck section {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-}
 .wide {
   grid-column: 1/-1;
 }
@@ -740,9 +703,6 @@ kbd {
   color: var(--honey);
 }
 @media (max-width: 680px) {
-  .deck > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .comb {
     margin: auto;
     width: 100%;
@@ -1315,24 +1275,6 @@ h3 {
     400 17px/1.2 Caprasimo,
     Georgia,
     serif;
-}
-.hero .said {
-  background: #fff3cf;
-  border-radius: 33px;
-  padding: 6px 24px 6px 6px;
-  max-width: 25em;
-}
-.hero .said p {
-  font-weight: 500;
-  max-width: none;
-}
-.hero > p {
-  max-width: 30em;
-}
-/* text over the scene needs its own backing to stay readable */
-.hero > p:not(:empty) {
-  background: rgba(255, 243, 207, 0.92);
-  padding: 5px 14px;
 }
 @media (max-width: 520px) {
   .said {

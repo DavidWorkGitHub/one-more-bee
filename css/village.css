@@ -1,0 +1,309 @@
+/* The main menu. js/village.js decides where everything goes and how big the letters are: --f for the signs on the
+   buildings and --tag for the ones in the row at the bottom. */
+.village {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation; /* tapping the grass quickly must not zoom in */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  --wood: #6b3f1f;
+  --edge: 9px;
+  --bevel: polygon(
+    var(--edge) 0,
+    calc(100% - var(--edge)) 0,
+    100% var(--edge),
+    100% calc(100% - var(--edge)),
+    calc(100% - var(--edge)) 100%,
+    var(--edge) 100%,
+    0 calc(100% - var(--edge)),
+    0 var(--edge)
+  );
+}
+.village > * {
+  position: absolute;
+}
+.village button {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  clip-path: none;
+  transition: none;
+}
+.village button:focus-visible,
+.pad .village button:focus {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+}
+.village .logo {
+  margin: 0;
+  pointer-events: none;
+}
+#tapm {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #0b332d;
+  text-shadow:
+    0 0 6px #fff,
+    0 0 6px #fff;
+  pointer-events: none;
+}
+
+/* ==== Signs ==== */
+.plank,
+.round .name {
+  --edge: 0.42em;
+  font:
+    400 var(--f, 15px) / 1 Caprasimo,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  color: var(--cream);
+  background: var(--wood);
+  clip-path: var(--bevel);
+}
+.plank {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -55%);
+  padding: 0.42em 0.8em 0.5em;
+  box-shadow: inset 0 0.12em 0 #8f5a30;
+}
+.low .plank {
+  top: 98%;
+}
+.plank .sofar {
+  margin-left: 0.4em;
+  padding: 0;
+  font: inherit;
+  color: #ffd257;
+  background: none;
+  clip-path: none;
+}
+/* the sign for a new run is a button of its own */
+.village .fresh {
+  width: max-content;
+  padding: 0.55em 0.9em 0.65em;
+  background: var(--wood);
+  clip-path: var(--bevel);
+}
+.village .beside {
+  transform: translate(0, -55%);
+}
+.village .invite,
+.village .fresh[data-sure] {
+  background: #a8321f;
+  box-shadow: inset 0 0.12em 0 #d8553d;
+}
+
+/* ==== Buildings ==== */
+.hive {
+  cursor: pointer;
+  pointer-events: none;
+}
+.village .dot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  margin: 0;
+}
+.spot .dot {
+  right: 14%;
+  top: 9%;
+}
+.spot .dot {
+  animation: beat 0.9s ease-in-out infinite alternate;
+}
+#b_gift .plank {
+  top: 124%;
+  background: #a8231a;
+  box-shadow: inset 0 0.12em 0 #e2574a;
+  animation: beckon 0.8s ease-in-out infinite alternate;
+}
+@keyframes beckon {
+  to {
+    transform: translate(-50%, -85%);
+  }
+}
+
+/* ==== The row at the bottom ==== */
+.round {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 3px 0 rgba(30, 14, 4, 0.45));
+}
+.round .hex {
+  position: absolute;
+  inset: 0;
+  background: #7a4a22;
+  clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+}
+.round .hex::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  background: linear-gradient(160deg, var(--a, #ffd66b) 48%, var(--b, #f5ab17) 49%);
+  clip-path: inherit;
+}
+.round img,
+.round > svg {
+  position: relative;
+  width: 58%;
+  height: 58%;
+  object-fit: contain;
+  transition: transform 0.16s;
+}
+.round > svg {
+  width: 74%;
+  height: 74%;
+}
+.round:active img,
+.round:active > svg {
+  transform: scale(1.16) rotate(-5deg);
+}
+.round .name {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--tag, 14px);
+  padding: 0.36em 0.55em 0.44em;
+}
+.round.play {
+  --a: #7ee05a;
+  --b: #46b83a;
+}
+.round.play .hex {
+  background: #2b6d24;
+}
+.round.play .name {
+  background: #2b6d24;
+  font-size: calc(var(--tag, 14px) * 1.45);
+}
+.round.play:has(.day) .name {
+  font-size: calc(var(--tag, 14px) * 1.25);
+}
+.round .day {
+  position: absolute;
+  bottom: 21%;
+  font:
+    400 calc(var(--tag, 14px) * 1.15) / 1 Caprasimo,
+    Georgia,
+    serif;
+  color: #14400f;
+}
+.round.play:has(.day) img {
+  width: 44%;
+  height: 44%;
+  margin-top: -22%;
+}
+
+/* ==== What you have, along the top ==== */
+.chip {
+  --edge: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  top: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.chip,
+.village button.chip {
+  padding: 0 14px 0 8px;
+  color: var(--cream);
+  text-align: left;
+  background: rgba(15, 58, 51, 0.94);
+  clip-path: var(--bevel);
+}
+#b_me {
+  left: 10px;
+  gap: 7px;
+}
+.purse {
+  right: 10px;
+}
+.purse > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip svg,
+.chip img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.purse img {
+  width: 24px;
+}
+.chip small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* ==== What somebody says ==== */
+.bubble {
+  margin: 0;
+  width: max-content;
+  max-width: min(290px, 74vw);
+  text-align: center;
+  text-wrap: balance;
+  padding: 9px 15px 11px;
+  z-index: 3;
+  font:
+    400 clamp(15px, var(--f), 18px) / 1.2 Caprasimo,
+    Georgia,
+    serif;
+  color: #241510;
+  background: #fff6e0;
+  border-radius: 9px;
+  filter: drop-shadow(0 3px 0 rgba(30, 14, 4, 0.3));
+  pointer-events: none;
+  animation: said 0.18s ease-out;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(var(--tip, 50%) - 9px);
+  border: 9px solid transparent;
+  border-top: 12px solid #fff6e0;
+  border-bottom: 0;
+}
+@keyframes said {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* ==== The pages behind it ==== */
+.queens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 12px 18px;
+}
+.growing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 22px 36px;
+  align-items: center;
+}
+.wallhead .jel img {
+  width: 26px;
+  height: 34px;
+  object-fit: contain;
+}
+.shelf {
+  display: grid;
+  gap: 16px;
+}

@@ -385,7 +385,7 @@ function bugBook() {
         return `<button class="bug" id="g_${k}" style="--f:${met(k) ? b.col : '#2b6b58'}" ${met(k) ? '' : 'disabled'}><img src="${mug(k)}" alt="" width="96" height="96"><b>${met(k) ? b.name : 'Not met yet'}</b><span>${b.where}</span></button>`;
       })
       .join('')}</div>`;
-  return `<section class="wide"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ && !BUGS[k].guest))}<h3 class="champs">Champions</h3>${shelf(champs)}<h3 class="champs">Visitors</h3>${shelf(all.filter((k) => BUGS[k].guest))}</section>`;
+  return `<section class="shelf"><div class="row sp"><h2>Bug book</h2><span>${all.filter(met).length} of ${all.length} met</span></div>${shelf(all.filter((k) => !BUGS[k].champ && !BUGS[k].guest))}<h3 class="champs">Champions</h3>${shelf(champs)}<h3 class="champs">Visitors</h3>${shelf(all.filter((k) => BUGS[k].guest))}</section>`;
 }
 function bugBookOn() {
   for (const k in BUGS) if (met(k)) $('g_' + k).onclick = () => openBug(k);
@@ -402,13 +402,14 @@ function openBug(k) {
  <h3>${k === 'bee' ? 'How to help them' : b.guest ? 'Good to know' : 'How to beat ' + (b.him || { weaver: 'her', queen: 'her', mantis: 'him', sarge: 'him', toad: 'him', king: 'him', bear: 'him' }[k] || 'it')}</h3><p>${b.tip}</p>
  <div class="row">${known.length > 1 ? '<button id="b_prev" aria-label="Previous creature">Previous</button><button id="b_next" aria-label="Next creature">Next</button>' : ''}<button class="go" id="b_shut">Close the book</button></div></div></div>`,
     1,
+    'bug',
   );
   viewer.show($('bugv'), (flap, now) => b.model(flap, now), b.view);
   const turn = (d) => () => openBug(known[(at + d + known.length) % known.length]);
   if ($('b_prev')) $('b_prev').onclick = turn(-1);
   if ($('b_next')) $('b_next').onclick = turn(1);
   $('b_shut').onclick = () => {
-    home();
+    openBooks();
     $('g_' + k).scrollIntoView({ block: 'center' });
     $('g_' + k).focus({ preventScroll: true });
   };

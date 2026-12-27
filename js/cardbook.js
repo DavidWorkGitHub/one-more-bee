@@ -8,11 +8,11 @@ function checkCards() {
   M.cards = {};
   for (const k in UPS) if (Number.isFinite(old[k]) && old[k] >= 1) M.cards[k] = Math.floor(old[k]);
 }
-// The strip on the front page
+// The strip on the page with the books
 function cardShelf() {
   const n = cardsFound().length,
     all = Object.keys(UPS);
-  return `<section class="wide shelf"><div class="row sp"><h2>Card book</h2><span>${n} of ${all.length} found, and ${supersFound().length} of ${Object.keys(SUPERS).length} combos</span></div><div class="piles">${Object.keys(
+  return `<section class="shelf"><div class="row sp"><h2>Card book</h2><span>${n} of ${all.length} found, and ${supersFound().length} of ${Object.keys(SUPERS).length} combos</span></div><div class="piles">${Object.keys(
     BUILDS,
   )
     .map((b) => {
@@ -34,7 +34,7 @@ function openCards() {
     run = R;
   R = null; // the texts are about any run, not about the one that is waiting
   panel(
-    `<div class="row sp wallhead"><h2>Card book</h2><div class="row"><button id="b_shut">Back<small> to the hive</small></button></div></div>
+    `<div class="row sp wallhead"><h2>Card book</h2><div class="row"><button id="b_shut">Back<small> to the books</small></button></div></div>
  <div class="wallsum"><span class="meter" role="img" aria-label="${n} of ${all.length} found"><i style="width:${(n / all.length) * 100}%"></i></span><b>${n} of ${all.length}</b>${Object.values(
    TIER,
  )
@@ -54,7 +54,8 @@ function openCards() {
    )
    .join('')}`,
     1,
+    'cards',
   );
   R = run;
-  $('b_shut').onclick = () => pages.turn(home);
+  $('b_shut').onclick = () => pages.turn(openBooks);
 }

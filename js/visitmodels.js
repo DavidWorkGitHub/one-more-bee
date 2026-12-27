@@ -837,34 +837,5 @@ const VISIT_MODELS = (() => {
     );
     if (eyes) both((s) => m.at({ x: 1.16, y: 1.3, z: s * 0.42 }, () => eye(m, s, 0.3)));
   }
-  // Keith's letter box. The flag goes up when he wants something
-  function letterBox(up) {
-    const m = lowpoly.builder();
-    m.box([-0.16, 0, -0.16], [0.16, 2.4, 0.16], '#8a5a34');
-    m.at({ y: 2.4 }, () => {
-      m.box(
-        [-0.95, 0, -0.62],
-        [0.95, 0.85, 0.62],
-        (i) => ['#e2442f', '#c93622', '#ff7a5c', '#c93622', '#c93622', '#e2442f'][i],
-      );
-      m.at({ y: 0.85, rz: FRONT }, () =>
-        m.tube(
-          [
-            [0, -0.95, 0],
-            [0, 0.95, 0],
-          ],
-          0.62,
-          10,
-          two('#ff6a4c', '#e2442f'),
-        ),
-      );
-      m.box([0.95, 0.2, -0.36], [1.02, 0.36, 0.36], '#5a1a12');
-      m.at({ x: -0.2, y: 0.7, z: 0.7, rz: up ? 0 : -FRONT }, () => {
-        m.box([-0.06, 0, -0.05], [0.06, 1.35, 0.05], '#f4ead2');
-        m.box([0.06, 0.85, -0.04], [0.66, 1.32, 0.04], '#ffc021');
-      });
-    });
-    return m.tris;
-  }
-  return { letterBox, nigel, pip, mum, gary, rockOn, bobbleHat, sweatband };
+  return { nigel, pip, mum, gary, rockOn, bobbleHat, sweatband };
 })();

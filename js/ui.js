@@ -185,93 +185,53 @@ function foeLine() {
   return `${ic('wasp')} A wasp takes <b>${R.queen === 'lazy' ? (n === 1 ? 'one good sting' : n + ' good stings') : n === 1 ? 'one dash' : n + ' dashes'}</b> (${fmt(Math.ceil(hp))} health)`;
 }
 
-// ==== Hive (home) ====
-let sel = 'start';
+// ==== The main menu ====
 const logo = letters.title();
 function home() {
-  const fresh = mode !== 'home' || !back || $('ov').hidden;
+  const fresh = shown !== 'home';
   mode = 'home';
   R = null;
   G = null;
-  if (fresh) paint();
+  if (!village.on) paint();
   if (onlineFirst()) return;
   neighbour.wake();
-  const run = M.run,
-    m = META[sel],
-    l = mu(sel),
-    c = m[3] * (l + 1),
-    mx = l >= m[4];
-  panel(`${neighbour.knock()}<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
- <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
- ${greeting()}
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button>${friends.ready() ? `<button id="b_pals">${palsLabel()}</button>` : ''}<button id="b_rush">${ic('queen')}Boss Rush${rush.open() ? (M.rush.laps.length || M.rush.ends ? '' : '<i class="dot">!<span class="sr"> new</span></i>') : `<small class="sofar">${M.wins}/${rush.WINS}<span class="sr"> runs won</span></small>`}</button>${neighbour.button()}<button id="b_ch">Challenges</button><button id="b_set">Settings</button>${friends.invite ? '<button class="gift" id="b_invite"><span>Add your friend</span></button>' : ''}${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
- <div class="deck"><div><p class="wide">Steer with the mouse, the arrow keys, a controller or the joystick on touch screens. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
- <section><h2>Your queen</h2>${Object.entries(QUEENS)
-   .map(([k, q]) => {
-     const own = M.queens.includes(k);
-     return `<button class="q ${M.queen === k ? 'on' : ''}" style="--f:${q[4]}" id="q_${k}" ${!own && M.jelly < q[3] ? 'disabled' : ''} aria-pressed="${M.queen === k}">${ic(q[0])}<b>${q[1]}</b><span>${q[2]}</span><em>${M.queen === k ? 'Chosen' : own ? 'Choose' : q[3] + ' jelly'}</em></button>`;
-   })
-   .join('')}</section>
- <section><div class="row sp"><h2>Royal upgrades</h2><span class="jel">${ic('hive')}${M.jelly} jelly</span></div>
- <div class="comb">${Object.entries(META)
-   .map(
-     ([k, v]) =>
-       `<button id="m_${k}" class="${k === sel ? 'sel' : mu(k) ? 'own' : ''}" aria-pressed="${k === sel}">${ic(v[0])}${v[1]}</button>`,
-   )
-   .join('')}</div>
- <div class="det"><div><b>${m[1]}</b><span class="pip" role="img" aria-label="Level ${l} of ${m[4]}">${[...Array(m[4])].map((_, i) => `<i class="${i < l ? 'y' : ''}"></i>`).join('')}</span><p>${m[2]}</p></div><button id="b_u" ${mx || M.jelly < c ? 'disabled' : ''}>${mx ? 'Maxed' : 'Grow, ' + c + ' jelly'}</button></div><p style="font-size:14px">Every run earns royal jelly, even when you lose. Upgrades here last forever.</p></section>${cardShelf()}${bugBook()}${dares()}<div class="wide row sp"><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></div></div></div>`);
+  panel(village.menu());
+  village.arrange();
+  village.wake();
+  if (fresh) village.greet();
   $('b_n').onclick = (e) => begin(e.currentTarget, newRun);
-  if (run)
-    $('b_c').onclick = () => {
-      R = { dares: [], ...clone(run) };
-      if (R.phase === 'draft') {
-        mode = 'draft';
-        note = 'Welcome back.';
-        paint();
-        draft();
-      } else {
-        // starting a day over is not free, or quitting would undo every mistake
-        R.bees = Math.max(3, R.bees - 2);
-        startDay();
-      }
-    };
-  $('b_shop').onclick = () => pages.turn(openShop);
-  neighbour.on();
-  $('b_ach').onclick = () => pages.turn(openMedals);
-  if ($('b_pals')) $('b_pals').onclick = () => pages.turn(openFriends);
-  if ($('b_invite')) $('b_invite').onclick = () => pages.turn(openFriends);
+  if (M.run) $('b_c').onclick = resume;
+  for (const [id, page] of Object.entries({
+    b_me: openQueens,
+    b_queens: openQueens,
+    b_up: openUpgrades,
+    b_books: openBooks,
+    b_ch: openDares,
+    b_shop: openShop,
+    b_rush: openRush,
+    b_ach: openMedals,
+    b_pals: openFriends,
+    b_invite: openFriends,
+    b_set: openSettings,
+  }))
+    if ($(id)) $(id).onclick = () => pages.turn(page);
   if ($('b_gift')) $('b_gift').onclick = openGift;
-  $('b_set').onclick = () => pages.turn(openSettings);
-  $('b_rush').onclick = () => pages.turn(openRush);
-  $('b_fb').onclick = () => pages.turn(feedback);
-  daresOn();
-  bugBookOn();
-  $('b_cards').onclick = () => pages.turn(openCards);
+  neighbour.on();
   friends.soon();
-  for (const k in QUEENS)
-    $('q_' + k).onclick = () => {
-      if (!M.queens.includes(k)) {
-        M.jelly -= QUEENS[k][3];
-        M.queens.push(k);
-        if (M.queens.length === Object.keys(QUEENS).length) earn('court');
-      }
-      M.queen = k;
-      save();
-      home();
-    };
-  for (const k in META)
-    $('m_' + k).onclick = () => {
-      sel = k;
-      home();
-    };
-  $('b_u').onclick = () => {
-    M.jelly -= c;
-    M.up[sel] = l + 1;
-    sfx.pick();
-    save();
-    checkEarned();
-    home();
-  };
+}
+// Goes on with the saved run
+function resume() {
+  R = { dares: [], ...clone(M.run) };
+  if (R.phase === 'draft') {
+    mode = 'draft';
+    note = 'Welcome back.';
+    paint();
+    draft();
+  } else {
+    // starting a day over is not free, or quitting would undo every mistake
+    R.bees = Math.max(3, R.bees - 2);
+    startDay();
+  }
 }
 // Asks for a second tap before a new run replaces a saved one
 function begin(btn, go) {
@@ -284,20 +244,21 @@ function begin(btn, go) {
   go();
 }
 let shown = '';
-function panel(h, dim) {
+// Shows a page. While its name stays the same it keeps its place, and a new one starts at the top
+function panel(h, dim, name = mode) {
   const o = $('ov'),
     t = o.scrollTop,
     id = document.activeElement?.id;
   o.hidden = !h;
   o.className = dim ? 'dim' : '';
   o.innerHTML = h ? (dim ? `<div class="pan">${h}</div>` : h) : '';
-  o.scrollTop = shown === mode ? t : 0;
+  o.scrollTop = shown === name ? t : 0;
   // a click meant for the field must not land on a card that has just appeared
   if (h && shown === 'day' && mode !== 'pause') {
     o.style.pointerEvents = 'none';
     setTimeout(() => (o.style.pointerEvents = ''), 450);
   }
-  shown = mode;
+  shown = name;
   if (id && o.contains($(id))) $(id).focus({ preventScroll: true });
   const d = mode === 'day';
   $('hud').hidden = !d;

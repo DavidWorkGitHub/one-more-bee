@@ -244,13 +244,6 @@
   }
 }
 @media (max-width: 560px) {
-  /* two buttons of the main menu on a line, also with something to collect */
-  .hero .row {
-    gap: 9px;
-  }
-  .hero .row button:not(.go) {
-    padding-inline: 15px;
-  }
   .pal:not(.asked) {
     grid-template-columns: 66px minmax(0, 1fr);
   }

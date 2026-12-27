@@ -101,7 +101,7 @@ Object.assign(FRAMES, {
   ],
 });
 
-// Keith behind his fence: six pictures of him waiting, and six of him waving his toast about
+// Keith beside his house: six pictures of him waiting, and six of him waving his toast about
 Object.assign(FRAMES, {
   n_keith: () => {
     const wave = (i, n = 1) => Math.sin((i / 6) * 2 * Math.PI * n),
@@ -131,8 +131,34 @@ Object.assign(FRAMES, {
       ],
     ];
   },
-  n_box: () => [150, { zoom: 0.17, up: 2.15, yaw: 0.6 }, [false, true].map(VISIT_MODELS.letterBox)],
 });
+// The queen on the main menu
+for (const k of ['honey', 'war', 'nurse', 'hunter', 'trade', 'tiny', 'lazy'])
+  FRAMES['q_' + k] = () => [
+    300,
+    { yaw: 0.75, pitch: 0.18, zoom: 0.25, up: 0.42 },
+    flaps((flap) => MODELS.queenBee(flap, ICONS.heads[k])),
+  ];
+
+// Cuts the empty edge off a picture, so its lowest line is where the thing stands
+function trimmed(img) {
+  const { width: w, height: h } = img,
+    d = img.getContext('2d').getImageData(0, 0, w, h).data;
+  let [left, top, right, low] = [w, h, 0, 0];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (d[(y * w + x) * 4 + 3] > 6) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        low = y;
+      }
+  const c = document.createElement('canvas');
+  c.width = right - left + 1;
+  c.height = low - top + 1;
+  c.getContext('2d').drawImage(img, -left, -top);
+  return c;
+}
 
 // Puts light on a finished picture: bright from above, shade below, and a thin bright edge along the top. It is the same
 // from both sides, because creatures turn round by being mirrored. See light.js
@@ -182,6 +208,14 @@ const RECIPES = {
   flower: (k) => [SCENERY.flower(KIND[k])],
   scene: (name, view, night) => [SCENERY.draw(name, view, night)],
   frames: (name) => frames(...FRAMES[name]()),
+  // something in the village: a building from places.js, or a plant from scenery.js. 'snow:' puts snow on it
+  place: (name) => {
+    const own = PLACES[name.replace('snow:', '')];
+    if (!own) return [trimmed(SCENERY.draw(name, 'side', false))];
+    const tris = own.model();
+    if (name.startsWith('snow:')) SCENERY.frost(tris, own.snow);
+    return [trimmed(lowpoly.bake(own.size, tris, own.view))];
+  },
   // one picture out of a clip in bossacts.js. lit puts the light on it
   act: (kind, name, i, lit) => {
     const { n, make, once, fit, yaw, cam, size = SHOT[kind][0] } = ACTS[kind][name],
@@ -230,6 +264,8 @@ const RECIPES = {
       (left + right) / 2 / size - 0.5,
     ];
   },
+  // the same, for a round button
+  badge: (name) => RECIPES.place(name),
   // the swarm, wearing what the player has on. wear is text, so it can be part of a name
   swarm: (wear) => {
     const outfit = OUTFITS.look(JSON.parse(wear));
@@ -241,7 +277,6 @@ const RECIPES = {
   },
   icon: (name, wear) => [ICONS.paint(name, 168, JSON.parse(wear))],
   crate: (k) => [lowpoly.bake(150, crateModel(k), { yaw: -0.5, ...crateView })],
-  gift: () => [lowpoly.bake(120, giftModel(), { yaw: -0.5, ...giftView, zoom: 0.36 })],
   // a page of the bug book. Creatures that have not been met are only an outline
   mug: (k, known, wear) => {
     const { model, view } = BUGS[k],

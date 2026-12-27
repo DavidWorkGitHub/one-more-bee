@@ -133,7 +133,7 @@ const pad = (() => {
   }
   const first = (list) =>
     (tutorial.frozen() && list[0]) ||
-    ['#b_turn', '.card', '.go', '.ware.on', '.route', 'button']
+    ['#b_turn', '.card', '.play', '.go', '.ware.on', '.route', 'button']
       .map((q) => list.find((el) => el.matches(q)))
       .find(Boolean);
   const back = () =>

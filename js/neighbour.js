@@ -1,6 +1,6 @@
-// Keith, next door. Whoever gets to the very end of Boss Rush has him as a neighbour, behind the fence on the main
-// menu. He asks for one favour a day. It is always about toast. M.keith holds how many he has had, and the one he is
-// waiting for.
+// Keith, next door. Whoever gets to the very end of Boss Rush has him as a neighbour, in the house at the edge of the
+// village. He asks for one favour a day. It is always about toast. M.keith holds how many he has had, and the one he
+// is waiting for.
 
 const neighbour = (() => {
   const PAY = 6; // honeycombs for a favour
@@ -104,80 +104,16 @@ const neighbour = (() => {
   }
 
   // ==== On the main menu ====
-  // On a phone the menu covers the fence. There he stands behind the hive and looks over it
-  const room = () => W > 760 && H > 560,
-    line = pickOne(HELLO);
-  // Where he stands: the same numbers as in scene() in art.js
-  function place() {
-    const gy = Math.max(H * 0.58, 400) * 0.72;
-    return { gy, x: W * 0.452, y: gy * 1.135, size: gy * 0.74 };
+  // Which picture of him to show. When he wants something he waves his toast about
+  const wants = () => here() && (!M.keith.seen || ready());
+  function picture(t) {
+    const wave = wants() && t % 5 < 2.4;
+    return bakery.get('frames', 'n_keith')[(Math.floor(t * (wants() ? 7 : 5)) % 6) + (wave ? 6 : 0)];
   }
-  const FOOT = 0.9;
-  function behind() {
-    const { x, base, s } = spot,
-      top = W < H ? 92 : 14, // how far down his cap is. On a tall screen a message can lie above it
-      y = base + s * 0.12;
-    return { x: Math.min(W - 44, x + s * (W < H ? 0.42 : 0.52)), y, size: (y - top) / 0.84 };
-  }
-  // Him, without the part that the hive covers
-  let cut;
-  function lookOver(img, t) {
-    const { x, y, size } = behind(),
-      left = x - size / 2,
-      top = y - size * FOOT + Math.sin(t * 1.3) * size * 0.008,
-      n = Math.ceil(size * D);
-    cut ??= document.createElement('canvas');
-    if (cut.width !== n) cut.width = cut.height = n;
-    const c = cut.getContext('2d');
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, n, n);
-    // he looks the other way, towards the menu
-    c.setTransform(-D, 0, 0, D, n, 0);
-    c.drawImage(img, 0, 0, size, size);
-    c.setTransform(D, 0, 0, D, -left * D, -top * D);
-    c.globalCompositeOperation = 'destination-out';
-    SCENERY.put(c, titled('hive'), spot.x, spot.base, spot.s, { view: 'side', night: false, shadow: 0 });
-    c.globalCompositeOperation = 'source-over';
-    g.drawImage(cut, left, top, size, size);
-  }
-  function draw(t) {
-    if (!here()) return;
-    const list = bakery.get('frames', 'n_keith'),
-      wants = !M.keith.seen || ready(),
-      img = list[(Math.floor(t * (wants ? 7 : 5)) % 6) + (wants && t % 5 < 2.4 ? 6 : 0)];
-    if (!room()) return spot.s && lookOver(img, t);
-    const { gy, x, y, size } = place();
-    g.drawImage(img, x - size / 2, y - size * FOOT, size, size);
-    // the fence again, in front of him
-    const F = Math.max(4, Math.round(W / (gy * 0.3)));
-    for (let i = 0; i <= F; i++) {
-      const X = (i / F) * W;
-      if (Math.abs(X - x) < size * 0.5 + gy * 0.15)
-        SCENERY.put(g, titled('fence'), X, gy * 1.125, gy * 0.082, { view: 'side', night: false, shadow: 0 });
-    }
-    const box = bakery.get('frames', 'n_box')[job() ? 1 : 0],
-      b = size * 0.46;
-    g.drawImage(box, x + size * 0.3, y + gy * 0.075 - b * FOOT, b, b);
-  }
-  // The buttons for him: he can be clicked himself, and there is one between the others
-  function knock() {
-    if (!here()) return '';
-    if (!room()) {
-      if (!spot.s) return '';
-      const { x, y, size } = behind(),
-        left = x - size * 0.3;
-      return `<button class="knock" id="b_knock" style="left:${left}px;top:${y - size * 0.86}px;right:${Math.max(0, W - left - size * 0.6)}px;height:${size * 0.36}px" aria-label="Talk to Keith, next door"></button>`;
-    }
-    const { x, y, size } = place();
-    return `<button class="knock" id="b_knock" style="left:${x - size * 0.34}px;top:${y - size * 0.96}px;width:${size * 0.68}px;height:${size * 0.98}px" aria-label="Talk to Keith, next door"><span>${line}</span></button>`;
-  }
-  const button = () =>
-    here()
-      ? `<button id="b_keith"><img src="${face()}" alt="" width="30" height="30">Keith${!M.keith.seen || ready() ? '<i class="dot">1<span class="sr"> favour</span></i>' : ''}</button>`
-      : '';
+  const hello = () => pickOne(HELLO);
   function on() {
     if (!here()) return;
-    for (const id of ['b_keith', 'b_knock']) if ($(id)) $(id).onclick = () => pages.turn(open);
+    $('b_keith').onclick = () => pages.turn(open);
     if (M.keith.hi) return;
     M.keith.hi = 1;
     // after whatever else there is to say
@@ -225,5 +161,5 @@ const neighbour = (() => {
         open(pickOne(THANKS));
       };
   }
-  return { here, wake, check, draw, knock, button, on, open, ready, done, FAVOURS };
+  return { here, wake, check, wants, picture, hello, on, open, ready, done, FAVOURS };
 })();

@@ -49,6 +49,7 @@ function feedback() {
  <div class="row"><button class="go" id="fb_copy">Copy feedback</button><button id="fb_back">Back to the hive</button><span id="fb_msg" role="status"></span></div>
  <textarea id="fb_out" rows="4" readonly hidden aria-label="Feedback message"></textarea>`,
     1,
+    'feedback',
   );
   const read = () => {
     M.fb = {

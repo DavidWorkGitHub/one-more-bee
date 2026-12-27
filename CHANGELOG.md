@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.33
+
+**The village, a new main menu**
+
+- The long list of buttons is gone. The main menu is now a small bee village, and every building is a button: the shop, a house made of books, the target for challenges, the Boss Rush cave, and the house next door.
+- Boss Rush is boarded up until you have won 10 runs, and the house next door stands empty until Keith moves in.
+- Play is the big green button in the middle, with your queens, upgrades, trophies and friends beside it. If you have a run going, it carries on with that.
+- Your queen sits on the square, each with her own hat. Tap her, the grass, the honey or the sky and see what happens. Nigel, Pip and Gary walk past now and then.
+- Queens, royal upgrades, books and challenges each have a page of their own now. How to play and the feedback form are in Settings.
+- At Christmas the village is snowed in, and your present is under the tree.
+
 ## 2.32
 
 - **Boss Rush has to be earned now.** Win 10 runs to open it. The main menu shows how many you have. If you have already been through all of it, it stays open.

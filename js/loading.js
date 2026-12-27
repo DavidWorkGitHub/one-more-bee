@@ -3,7 +3,7 @@
 
 const loading = (() => {
   const SHORTEST = 1700, // ms since the page opened, so there is time to see the logo
-    LONGEST = [8000, 4500], // after this, open once the title screen is ready. Sooner with workers, which finish the rest unnoticed
+    LONGEST = [8000, 4500], // after this, open once the main menu is ready. Sooner with workers, which finish the rest unnoticed
     PATIENCE = 6000, // ms without a finished picture before giving up on the workers
     FONT_WAIT = 2500; // ms to wait for slow fonts before starting without them
   const box = document.getElementById('loading'),
@@ -46,7 +46,7 @@ const loading = (() => {
     await Promise.race([document.fonts.ready, wait(FONT_WAIT)]);
     await wait(Math.max(300, SHORTEST - performance.now())); // the bar needs a moment to look full
     start();
-    // let the title screen draw once underneath before fading
+    // let the main menu draw once underneath before fading
     await frame();
     await frame();
     removeEventListener('error', failed, true);

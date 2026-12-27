@@ -262,6 +262,7 @@ const MODELS = (() => {
     wings(m, flap, p.wing, wing);
     bend(0.34, 0.2, pose?.nod || 0, () =>
       m.at({ x: 0.68, y: 0.36 }, () => {
+        if (o.face) return m.at({ s: head }, () => o.face(m));
         m.ball(head, head * 0.96, head, 8, 6, (i, j) => (i < 1 ? p.b : (p.paint?.(i + 5, j) ?? p.head)));
         bigEyes(m, head, brow);
         if (antennae) feelers(m, head, p.b, p.a);
@@ -305,6 +306,8 @@ const MODELS = (() => {
         crown(m, R * 1.15, 0.72);
       },
     }).tris;
+  // one of the queens, with her own head from icons.js on
+  const queenBee = (flap, face) => flyer(PALETTE.bee, flap, { ...BEE, face, head: 0.56 }).tris;
   // the swarm: smaller heads, wide stripes and nothing too thin to see
   const swarm = (flap, outfit) =>
     dressed(flap, outfit, { head: 0.42, stripes: 6, fat: 1.15, legs: false, wing: 1.35, big: 1.25 });
@@ -696,6 +699,7 @@ const MODELS = (() => {
     parts: { both, bigEyes, feelers, mouth, cheeks, crown, scowl, fangs, flyer, legs, DARK },
     bee,
     royal,
+    queenBee,
     swarm,
     wasp,
     hornet,

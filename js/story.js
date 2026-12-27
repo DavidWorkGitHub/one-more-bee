@@ -1,6 +1,6 @@
 // The cast and what they say. Edit or add lines freely; every list can be any length.
 //
-//   hi      on the title screen          few / many  after a day with a small or huge swarm
+//   hi      on the main menu             few / many  after a day with a small or huge swarm
 //   calm    after an ordinary day        before5 / after5 / before10  around the bosses
 //   win / lose / far                     when a run ends, and when flying past day 10
 //   north / before15 / after15           up in the snow, and around the boss there
@@ -284,9 +284,7 @@ const PRESENT = {
   lazy: 'Your present is under the tree. I nearly wrapped it.',
 };
 const greeting = () =>
-  M.runs
-    ? speech(M.queen, giftWaiting() ? PRESENT[M.queen] : oneOf(CAST[M.queen].hi, M.runs))
-    : `<p>${PREMISE}</p>`;
+  M.runs ? (giftWaiting() ? PRESENT[M.queen] : oneOf(CAST[M.queen].hi, M.runs)) : PREMISE;
 function taunt(b) {
   // pa entries fade out over their life, so a longer one stays readable
   G.pa.push({ x: b.x, y: b.y + 96, t: oneOf(TAUNTS[b.kind], M.runs), c: '#ffd0bd', l: 2.6 });

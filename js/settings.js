@@ -283,14 +283,18 @@ function openSettings() {
  <section><h3>Sound</h3>${sliders()}<h3>Graphics</h3>${looks()}${canFill() ? `<button id="s_full">${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</button>` : ''}</section>
  <section>${canTouch() ? `<h3>Touch steering</h3><div id="s_steer">${steers()}</div>` : ''}<h3>Play</h3>${switches()}</section>
  <section><h3><label for="s_code">Codes</label></h3><p class="tip">Type a code to get what is inside. ${online.ready() ? 'Save codes and copied saves go' : 'A copied save goes'} here too.</p><div class="row slot"><input id="s_code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your code"><button id="s_use">Use</button></div><p id="s_said" role="status"></p></section>
- <section>${saveSection()}</section></div>
- <div class="row"><button class="go" id="s_ok">Done</button><button id="s_tut">Replay tutorial</button><span class="tip">Version ${VERSION}</span></div>`,
+ <section>${saveSection()}</section>
+ <section><h3>How to play</h3><p>Steer with the mouse, the arrow keys, a controller or the joystick on touch screens. Hover over flowers to gather pollen, and hit the target before sunset.</p><p>Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p><button id="s_tut">Replay tutorial</button></section>
+ <section><h3>Tell us what you think</h3><p>Played a few runs? Your feedback helps improve the game.</p><button id="b_fb">Give feedback</button></section></div>
+ <div class="row"><button class="go" id="s_ok">Done</button><span class="tip">Version ${VERSION}</span></div>`,
     1,
+    'settings',
   );
   settingsOn();
   saveSectionOn();
   $('s_ok').onclick = () => pages.turn(home);
   $('s_tut').onclick = tutorial.replay;
+  $('b_fb').onclick = () => pages.turn(feedback);
   if ($('s_full'))
     $('s_full').onclick = async () => {
       try {

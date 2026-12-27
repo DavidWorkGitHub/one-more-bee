@@ -888,12 +888,22 @@ const ICONS = (() => {
     }
     return canvas;
   }
+  // only their heads, for the queen on the main menu
+  const heads = {
+    honey: marigold,
+    war: thistle,
+    nurse: clover,
+    hunter: bramble,
+    trade: primrose,
+    tiny: foxglove,
+    lazy: dandelion,
+  };
   const isCard = (n) => n.startsWith('k_');
   const put = (name, url) =>
     (document.getElementById(name).innerHTML = `<image href="${url}" width="60" height="60"/>`);
   const redraw = (name) =>
     put(name, bakery.get('icon', name, name === 'bee' ? JSON.stringify(M.wear) : '{}'));
-  // Adds an empty symbol for every icon, then fills them in, starting with the ones on the title screen
+  // Adds an empty symbol for every icon, then fills them in, starting with the ones on the main menu
   function install() {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
       names = [...new Set([...FIRST, ...Object.keys(list)])];
@@ -911,6 +921,6 @@ const ICONS = (() => {
   }
   // Makes sure of an icon that is about to be shown
   const need = (name) => isCard(name) && !document.getElementById(name).firstChild && redraw(name);
-  return { names: Object.keys(list), paint, redraw, need, install, ready: false };
+  return { names: Object.keys(list), heads, paint, redraw, need, install, ready: false };
 })();
 if (typeof importScripts === 'undefined') ICONS.install(); // a worker has no page to put them on

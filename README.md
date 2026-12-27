@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/title.png" alt="One More Bee title screen: a low-poly hive in a flower meadow"></p>
+<p align="center"><img src="docs/title.png" alt="The main menu: a bee village with a shop, a house made of books, a cave and a big hive"></p>
 
 <h1 align="center">One More Bee</h1>
 
@@ -102,7 +102,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 
 <p align="center"><img src="docs/share.png" alt="A share picture: a bee in a wizard hat with phoenix wings, and the score from day 8" width="420"></p>
 
-![The title screen at Christmas, with snow, lights and a present](docs/christmas.png)
+![The village at Christmas, with snow, lights and a present under the tree](docs/christmas.png)
 
 ![The bug book, open at the giant hornet](docs/bugbook.png)
 
@@ -176,7 +176,10 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/giantmodels.js`](js/giantmodels.js), [`js/giantacts.js`](js/giantacts.js) | The three of them as 3D models, and how they move |
 | [`js/cutscene.js`](js/cutscene.js), [`js/giantscenes.js`](js/giantscenes.js) | The scene before each boss, and the ending |
 | [`js/bossanim.js`](js/bossanim.js) | Plays those clips, and shows bosses arrive, get hit and be sent flying |
-| [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
+| [`js/ui.js`](js/ui.js) | What the main menu's buttons do, upgrade cards and the in-game display |
+| [`js/village.js`](js/village.js) | The main menu: the village, its buttons and everything that moves in it |
+| [`js/places.js`](js/places.js) | The buildings of the village as 3D models |
+| [`js/rooms.js`](js/rooms.js) | The pages with the queens, the royal upgrades and the books |
 | [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |
 | [`js/pages.js`](js/pages.js) | The honeycomb wave between menu pages |
 | [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the title and the studio logo |
@@ -198,7 +201,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/viewer.js`](js/viewer.js) | Shows a model turning in a menu |
 | [`js/icons.js`](js/icons.js) | Every icon and queen portrait as a 3D model |
 | [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |
-| [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and lists what the loading screen has to draw |
+| [`js/art.js`](js/art.js) | Puts the maps and the evening sky together, and lists what the loading screen has to draw |
 | [`js/render.js`](js/render.js) | Draws each frame |
 | [`js/light.js`](js/light.js) | The lighting: sun, shadows, hills, glow, and the switch for it |
 | [`js/lowcam.js`](js/lowcam.js) | The moment the camera drops into the grass in front of a boss |

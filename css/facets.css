@@ -37,12 +37,10 @@ button,
 .ware,
 .bug,
 .tags span,
-.hero .said,
 .tut-panel,
 #hud > *,
 #hint,
-#toast,
-.hero > p {
+#toast {
   border-radius: 0;
   clip-path: var(--chop);
 }
@@ -56,8 +54,7 @@ button,
 #toast {
   --cut: 17px;
 }
-.tags span,
-.hero > p {
+.tags span {
   --cut: 8px;
 }
 #dash,
@@ -99,7 +96,6 @@ button,
 .route,
 .pick span,
 .pick input:checked + span,
-.hero .row button:not(.go),
 .daily .row button:not(.go),
 .det button:not(:disabled),
 .comb .own,
@@ -123,14 +119,12 @@ button,
 .ware.on,
 .bug,
 .daily,
-.hero .said,
 #hud > *,
 #toast,
 #hint,
 .tut-panel {
   background-image: var(--slab);
 }
-.deck,
 .pan,
 .next {
   background-image: var(--facets, none);
@@ -267,13 +261,5 @@ textarea {
 @media (max-height: 480px) {
   .logo {
     width: 178px;
-  }
-  .hero {
-    padding-top: 12px;
-    padding-bottom: 14px;
-    gap: 7px;
-  }
-  .hero .row {
-    margin-top: 2px;
   }
 }

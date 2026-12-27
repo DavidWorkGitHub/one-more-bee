@@ -1,4 +1,4 @@
-// The canvas, the creatures' sprites, the four maps and the title scene. Scenery comes from scenery.js.
+// The canvas, the creatures' sprites, the maps and the evening sky. Scenery comes from scenery.js.
 
 const cv = $('cv'),
   g = cv.getContext('2d'),
@@ -425,106 +425,47 @@ function field(c, b = biome()) {
   }
 }
 
-// ==== Title scene ====
+// ==== The evening ====
 let spot = { x: 600, y: 300 }; // the middle of the hive, and where and how big it is
 // Snow lies on everything at Christmas, apart from what has its own snowy version
 const titled = (name) => (CHRISTMAS && !/^(cloud|tuft|gift|xmas)/.test(name) ? 'snow:' + name : name);
+// What is behind the pages between days and after a run: the meadow at sunset. The main menu is in village.js
 function scene(c) {
-  const n = mode === 'draft' || mode === 'over',
-    snowy = CHRISTMAS > 0,
-    { put, mesh, mix, rgb, ring, tri } = SCENERY,
-    // the menu starts at floor (see .hero in style.css), and the whole hive has to stand above it
-    floor = Math.max(H * 0.58, 400),
+  const snowy = CHRISTMAS > 0,
+    { put, mesh, rgb, tri, ramp, hill, sun } = SCENERY,
+    floor = Math.max(H * 0.58, 400), // the hive stands above this line
     gy = floor * 0.72,
-    ramp = (cols, t) => {
-      const v = Math.max(0, Math.min(0.999, t)) * (cols.length - 1);
-      return mix(rgb(cols[v | 0]), rgb(cols[(v | 0) + 1]), v % 1);
-    },
-    side = (name, x, y, unit, opt) => put(c, titled(name), x, y, unit, { view: 'side', night: n, ...opt });
-  const sky = n
-      ? ['#2a2468', '#6a3a8c', '#d86a8a', '#ffab72']
-      : snowy
-        ? ['#4f9fcb', '#93cbe2', '#d6ebf2', '#ffe6cf']
-        : ['#3fb4cc', '#7fd6d2', '#c9efd0', '#fff0b4'],
-    cell = Math.max(46, Math.min(W / 12, 96));
-  mesh(c, -10, -10, W + 20, gy * 1.2 + 10, cell, (x, y) => ramp(sky, y / (gy * 1.05)), 0.028, 3);
-  // the sun: three cut discs in front of a glow
+    side = (name, x, y, unit, opt) => put(c, titled(name), x, y, unit, { view: 'side', night: true, ...opt }),
+    cell = Math.max(46, Math.min(W / 12, 96)),
+    land = (y, a, p, cols, step = 13, bump = 0.06) =>
+      hill(c, W, H, { y, a, p, cols, step, bump, deep: gy * 0.42, cell: cell * 0.8 });
+  mesh(
+    c,
+    -10,
+    -10,
+    W + 20,
+    gy * 1.2 + 10,
+    cell,
+    (x, y) => ramp(['#2a2468', '#6a3a8c', '#d86a8a', '#ffab72'], y / (gy * 1.05)),
+    0.028,
+    3,
+  );
   const sx = W * (W < 560 ? 0.42 : 0.56),
     sy = gy * 0.62,
     sr = Math.min(W, H) * 0.095;
   c.drawImage(glow, sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
-  for (const [r, a, b] of n
-    ? [
-        [1, '#ffc98a', '#ffb878'],
-        [0.72, '#ffdca8', '#ffd098'],
-      ]
-    : [
-        [1, '#ffe27a', '#ffd65a'],
-        [0.74, '#fff2b0', '#ffeb94'],
-      ])
-    ring(11, sr * r).forEach(([u, v], i, all) => {
-      const [U, V] = all[(i + 1) % 11];
-      tri(
-        c,
-        [
-          [sx, sy],
-          [sx + u, sy + v],
-          [sx + U, sy + V],
-        ],
-        rgb(i % 2 ? a : b),
-      );
-    });
+  sun(c, sx, sy, sr, [
+    [1, '#ffc98a', '#ffb878'],
+    [0.72, '#ffdca8', '#ffd098'],
+  ]);
   for (const [x, y, u] of [
     [0.9, 0.24, 1],
     [0.62, 0.16, 0.55],
   ])
     side('cloud', x * W, y * gy, Math.min(W, 1100) * 0.042 * u, { shadow: 0 });
 
-  // hills are cut from straight edges, then covered in facets
-  const hill = (y, a, p, cols, step = 13, bump = 0.06) => {
-    const f = (x) => y + Math.sin((x / W) * 4.5 + p) * a + Math.sin((x / W) * 11 + p) * a * 0.35,
-      d = W / step,
-      line = (x) => {
-        const i = Math.floor(x / d),
-          t = x / d - i;
-        return f(i * d) * (1 - t) + f((i + 1) * d) * t;
-      };
-    c.save();
-    c.beginPath();
-    c.moveTo(-4, H);
-    for (let i = 0; i <= step; i++) c.lineTo(i * d, f(i * d));
-    c.lineTo(W + 4, H);
-    c.clip();
-    const top = y - a * 1.4;
-    mesh(
-      c,
-      -10,
-      top,
-      W + 20,
-      H - top,
-      cell * 0.8,
-      (_, v) => ramp(cols, (v - top) / (gy * 0.42)),
-      bump,
-      step + p,
-    );
-    c.restore();
-    return line;
-  };
-  const N = (day, dusk, snow, late) => (n ? (snowy && late) || dusk : (snowy && snow) || day);
-  hill(
-    gy * 0.8,
-    gy * 0.11,
-    3.7,
-    N(['#b6e6cf', '#8fd2b4'], ['#a8588e', '#7d4488'], ['#d3e8f3', '#a9cde2']),
-    9,
-  );
-  let f = hill(
-    gy * 0.92,
-    gy * 0.05,
-    0.6,
-    N(['#8fd6a0', '#66bd84'], ['#7a4a90', '#4f3874'], ['#e2f0f8', '#b4d3e6']),
-    11,
-  );
+  land(gy * 0.8, gy * 0.11, 3.7, ['#a8588e', '#7d4488'], 9);
+  let f = land(gy * 0.92, gy * 0.05, 0.6, ['#7a4a90', '#4f3874'], 11);
   // two even rows of pines
   const P = Math.round(W / (gy * 0.105));
   for (const [row, u] of [
@@ -541,14 +482,8 @@ function scene(c) {
         { shadow: 0 },
       );
     }
-  // the grove, tallest at the edges so it frames the title and the hive
-  f = hill(
-    gy * 1.0,
-    gy * 0.03,
-    2.5,
-    N(['#9bdc62', '#5cb04c'], ['#565290', '#2f3d6c'], ['#f1f8fc', '#c3dcec'], ['#8a86bc', '#5a5c96']),
-    12,
-  );
+  // the grove, tallest at the edges so it frames the hive
+  f = land(gy * 1.0, gy * 0.03, 2.5, snowy ? ['#8a86bc', '#5a5c96'] : ['#565290', '#2f3d6c'], 12);
   const big = Math.min(1.12, 0.66 + W / 1700);
   for (const [a, h, name] of [
     [0.33, 0.115, 'tree.green'],
@@ -571,16 +506,11 @@ function scene(c) {
       shadow: 0.9,
     });
   }
-  hill(
+  land(
     gy * 1.1,
     gy * 0.018,
     0.2,
-    N(
-      ['#8ed651', '#57b044', '#33843c', '#23683a'],
-      ['#3f6a78', '#285060', '#1b3d50', '#142f44'],
-      ['#ffffff', '#e9f4fa', '#c4ddec', '#a3c6de'],
-      ['#8f93c4', '#6c74ac', '#4d5890', '#3a4478'],
-    ),
+    snowy ? ['#8f93c4', '#6c74ac', '#4d5890', '#3a4478'] : ['#3f6a78', '#285060', '#1b3d50', '#142f44'],
     14,
     0.075,
   );
@@ -609,7 +539,7 @@ function scene(c) {
         Math.min(92, W * 0.16) * z,
       ]),
     );
-  // the Christmas tree stands between the title and the hive
+  // the Christmas tree stands to the left of it
   const treeX = W * (W < 700 ? 0.44 : 0.585),
     treeY = gy * (W < 700 ? 1.2 : 1.26),
     treeU = gy * (W < 700 ? 0.17 : 0.25);
@@ -664,7 +594,7 @@ function scene(c) {
             Math.round(half * 15),
             s * 0.036,
           );
-      if (n) c.drawImage(glow, hx - s * 0.42, base - s * 0.48, s * 0.84, s * 0.84);
+      c.drawImage(glow, hx - s * 0.42, base - s * 0.48, s * 0.84, s * 0.84);
     }
     if (snowy && !decked && y > treeY) {
       decked = true;
@@ -680,7 +610,7 @@ function scene(c) {
       side(snowy ? 'tuft.snow' : 'tuft.1', x, y, 23 * z, { shadow: 1.05 });
     for (const [X, Y, k, d] of clear)
       if (Y + d * 0.62 >= y - 12 * z && Y + d * 0.62 < y + 14 * z) {
-        const stem = rgb(n ? '#24594e' : '#2f8a3c');
+        const stem = rgb('#24594e');
         tri(
           c,
           [
@@ -691,16 +621,7 @@ function scene(c) {
           stem,
         );
         for (const t of [-0.6, -2.5])
-          SCENERY.frond(
-            c,
-            X,
-            Y + d * 0.95,
-            t,
-            d * 0.42,
-            d * 0.1,
-            N('#5cb84a', '#35786a'),
-            N('#1f6a38', '#16403a'),
-          );
+          SCENERY.frond(c, X, Y + d * 0.95, t, d * 0.42, d * 0.1, '#35786a', '#16403a');
         c.drawImage(FS[k], X - d / 2, Y - d / 2, d, d);
       }
     y += 28 * z;
@@ -708,22 +629,21 @@ function scene(c) {
   }
 }
 
-const TITLE =
-  'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink bush.green bush.lime tuft.1'
-    .replace('tuft.1', CHRISTMAS ? 'tuft.snow xmas gift.red gift.blue gift.green' : 'tuft.1')
+const EVENING =
+  'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink bush.green bush.lime '
+    .concat(CHRISTMAS ? 'tuft.snow xmas gift.red gift.blue gift.green' : 'tuft.1')
     .split(' ');
 
 // ==== What the loading screen has to get ready ====
-// First what the title screen needs, then the rest of the game in the order it is likely to turn up
+// First what the main menu needs (village.js adds its own), then the rest of the game in the order it is likely to turn up
 bakery.want(true, 'swarm', JSON.stringify(OUTFITS.worn(SAVED))).then(loading.bees);
-for (const name of TITLE) bakery.want(true, 'scene', titled(name), 'side', false);
 for (const k of BIOME[0].fl) bakery.want(true, 'flower', k);
 for (const k in KIND) bakery.want(false, 'flower', k);
 for (const k in LOOK)
   for (const name of [...LOOK[k].trees, LOOK[k].bush, LOOK[k].rock, 'tuft.' + k, ...LOOK[k].own])
     bakery.want(false, 'scene', name, 'field', false);
 bakery.want(false, 'scene', 'reeds', 'field', false);
-for (const name of TITLE) bakery.want(false, 'scene', titled(name), 'side', true);
+for (const name of EVENING) bakery.want(false, 'scene', titled(name), 'side', true);
 for (const name in FRAMES) bakery.want(false, 'frames', name);
 for (const k in CRATES) bakery.want(false, 'crate', k);
 for (const k in ACH) if (achPic(ACH[k].icon)) bakery.want(false, ...achPic(ACH[k].icon)); // for the achievements page
