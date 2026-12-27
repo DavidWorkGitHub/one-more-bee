@@ -260,6 +260,40 @@ const T_BEAR =
 const T_XMAS =
     '2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|2 - 1 - 1 - 2 -|1 - - - 4 - - -|2 - 2 - 2 - - -|2 - 2 - 2 - - -|2 - 4 - 0 - - 1|2 - - - - - - -|3 - 3 - 3 - - 3|3 - 2 - 2 - 2 2|4 - 4 - 3 - 1 -|0 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -3|-3 - 2 - 1 - 0 -|-2 - - - - - . .|-2 - 3 - 2 - 1 -|-1 - - - - - . .|4 - 4 - 3 - 1 -|2 - - - - - . .|-3 - 2 - 1 - 0 -|-3 - - - - - -3 -|-3 - 2 - 1 - 0 -|-2 - - - - - -2 -|-2 - 3 - 2 - 1 -|4 - 4 - 4 - 4 -|5 - 4 - 3 - 1 -|0 - - - 4 - - -',
   C_XMAS = [0, 0, 0, 0, 3, 0, 1, 4, 0, 0, 0, 0, 3, 0, 4, 0, 0, 0, 0, 3, 1, 4, 4, 0, 0, 0, 0, 3, 1, 4, 4, 0];
+// The Flight of the Bumblebee, written by Nikolai Rimsky-Korsakov in 1900. It runs up and down in the smallest steps
+// there are, so its numbers count half tones up from A instead of steps of a scale
+const BUZZ = {
+    A: '7 6 5 4 3 8 7 6',
+    B: '7 6 5 4 3 4 5 6',
+    C: '7 6 5 4 5 4 3 2',
+    D: '3 4 5 6 7 8 7 6',
+    E: '3 4 5 6 7 9 10 11',
+    F: '15 14 13 12 11 10 9 8',
+    G: '3 2 1 0 -1 -2 -3 -4',
+  },
+  bumble = (list, up = 0) =>
+    list.split('').map((k) =>
+      BUZZ[k]
+        .split(' ')
+        .map((n) => +n + up)
+        .join(' '),
+    );
+const T_KEEPER = [
+    ...bumble('C', 12),
+    ...bumble('FCG'),
+    ...bumble('ABABCDCE'),
+    ...bumble('ABABCDCE', 5),
+    ...bumble('ABAB'),
+    ...bumble('CC', 12),
+    ...bumble('CDCE'),
+  ].join('|'),
+  C_KEEPER = [4, 4, 4, 4, 0, 0, 0, 0, 4, 0, 4, 0, 3, 3, 3, 3, 0, 3, 0, 3, 0, 0, 0, 0, 4, 4, 4, 0, 4, 4];
+const T_KEITH =
+    '4 . 4 5 4 . 2 .|0 . 2 . 4 - . .|5 . 5 6 5 . 3 .|1 . 3 . 5 - . .|4 . 4 5 4 . 7 .|9 . 8 . 7 - 5 .|4 3 2 3 4 . 1 .|0 . 0 . 0 . . .|7 . . 7 6 7 8 .|7 . 5 . 4 - . .|5 . . 5 4 5 6 .|5 . 3 . 1 - . .|2 . 4 . 7 . 4 .|5 . 7 . 9 . 7 .|8 8 7 6 5 4 3 1|0 . -3 . 0 . . .',
+  C_KEITH = [0, 0, 3, 4, 0, 5, 4, 0, 0, 0, 3, 4, 0, 3, 4, 0];
+const T_MACHINE =
+    '0 0 . 0 0 . 3 .|0 0 . 0 1 . . .|0 0 . 0 0 . 4 .|3 . 1 . 0 . . .|0 0 . 0 0 . 7 .|6 . 4 . 3 . 4 .|5 . 4 . 3 . 1 .|0 . 0 . 0 - . .|7 - - . 8 - - .|7 . 6 . 4 - - .|5 - - . 6 - - .|5 . 4 . 3 - - .|7 . 7 . 8 . 9 .|11 . 10 . 8 . 7 .|6 5 4 3 4 3 1 -1|0 . 0 . 0 . . .',
+  C_MACHINE = [0, 0, 0, 1, 0, 4, 3, 0, 5, 4, 3, 4, 0, 1, 4, 0];
 const SONG = {
   xmas: {
     bpm: 168,
@@ -530,6 +564,64 @@ const SONG = {
     up: 12,
     dr: { k: 'x . . . x . . .', t: 'x . . x . . x x', s: '. . . . x . . .', h: 'x . x . x . x .' },
   },
+  // raw: the tune is in half tones
+  keeper: {
+    bpm: 320,
+    key: 57,
+    sc: HAR,
+    raw: true,
+    tune: T_KEEPER,
+    ch: C_KEEPER,
+    lead: 'reed',
+    lv: 0.27,
+    arp: 'pluck',
+    av: 0.075,
+    ap: '. . 1 . . . 2 .',
+    bp: '0 . . . 4 . . .',
+    pad: 0.03,
+    up: 12,
+    dr: { k: 'x . . . x . . .', h: '. . x . . . x .', s: '. . . . x . . x' },
+  },
+  // a very large man in slippers
+  keith: {
+    bpm: 138,
+    key: 53,
+    sc: MAJ,
+    tune: T_KEITH,
+    ch: C_KEITH,
+    lead: 'reed',
+    lv: 0.3,
+    arp: 'marimba',
+    av: 0.06,
+    ap: '. . 1 . . . 2 .',
+    bp: '0 . . . 4 . . .',
+    pad: 0.012,
+    up: 12,
+    dr: { k: 'x . . . x . . .', w: '. . x . . . x x', s: '. . . . x . . .', j: '. x . x . x . x' },
+  },
+  // everything that can rattle does
+  machine: {
+    bpm: 158,
+    key: 40,
+    sc: PHR,
+    tune: T_MACHINE,
+    ch: C_MACHINE,
+    lead: 'brass',
+    lv: 0.34,
+    arp: 'pluck',
+    av: 0.055,
+    ap: '0 2 0 1 0 2 1 2',
+    bp: '0 0 . 0 0 . 0 .',
+    pad: 0.04,
+    up: 12,
+    dr: {
+      k: 'x . x . x . x .',
+      t: '. . . x . . x x',
+      s: '. . . . x . . .',
+      h: 'x x x x x x x x',
+      w: '. x . . . x . .',
+    },
+  },
   // nearly nothing, while a boss is on its way
   hush: {
     bpm: 66,
@@ -554,10 +646,13 @@ for (const k in SONG) {
   for (const p of ['ap', 'bp']) s[p] = s[p].split(' ');
   for (const d in s.dr) s.dr[d] = s.dr[d].split(' ');
 }
+// one note of the tune, which might not be in the scale
+const sung = (s, d) => (s.raw ? s.key + d : tone(s, d));
 const tone = (s, d) => s.key + s.sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
 let now_ = null;
 const wantSong = () =>
-  mode === 'day' || mode === 'pause'
+  cutscene.now?.show.song ||
+  (mode === 'day' || mode === 'pause'
     ? G && G.boss
       ? cutscene.quiet
         ? 'hush'
@@ -567,7 +662,7 @@ const wantSong = () =>
       ? CHRISTMAS
         ? 'xmas'
         : 'title'
-      : 'rest';
+      : 'rest');
 function playStep(p, t, len) {
   const s = p.s,
     b = Math.floor(p.i / s.n) % s.m.length,
@@ -579,7 +674,7 @@ function playStep(p, t, len) {
   if (x !== '.' && x !== '-') {
     let h = 1;
     while (k + h < s.n && s.m[b][k + h] === '-') h++;
-    INS[s.lead](o, t + rnd(0.006), midi(tone(s, +x) + (s.up || 0)), h * len, s.lv * (k === 0 ? 1.1 : 0.92));
+    INS[s.lead](o, t + rnd(0.006), midi(sung(s, +x) + (s.up || 0)), h * len, s.lv * (k === 0 ? 1.1 : 0.92));
     if (loop % 2 && h > 1) INS[s.lead](o, t, midi(tone(s, +x - 2) + (s.up || 0)), h * len, s.lv * 0.4);
   }
   const a = s.ap[k];

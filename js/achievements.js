@@ -12,7 +12,7 @@ const MEDALS = {
 const ACH_PAY = 3; // the ones that are won on a flight also give royal jelly
 
 const beatenOf = (k) => M.bugs?.[k] || 0,
-  bossKinds = () => Object.keys(BUGS).filter((k) => BUGS[k].boss),
+  bossKinds = () => Object.keys(BUGS).filter((k) => BUGS[k].boss && !BUGS[k].final), // without the last three
   pests = () => Object.keys(BUGS).filter((k) => k !== 'bee' && !BUGS[k].boss),
   fromCrates = () =>
     Object.values(CRATES).reduce((n, c) => n + c.items.filter((i) => M.own.includes(i)).length, 0);
@@ -258,6 +258,21 @@ const ACH = {
     goal: () => bossKinds().length,
     have: () => bossKinds().filter(beatenOf).length,
   },
+  rush: {
+    group: 'boss',
+    icon: 'stars',
+    name: 'Nine in a row',
+    text: 'Beat all nine bosses in one Boss Rush',
+    medal: 'royal',
+    jelly: 1,
+  },
+  express: {
+    group: 'boss',
+    icon: 'wing',
+    name: 'Express delivery',
+    text: 'Beat all nine bosses in under 4 minutes',
+    medal: 'royal',
+  },
   // Hive and collection
   builder: {
     group: 'hive',
@@ -441,6 +456,34 @@ const ACH = {
     goal: 5,
     have: () => Object.keys(OUTFITS.SHOP).filter((s) => OUTFITS.wearing(s) !== OUTFITS.SHOP[s].free).length,
     hint: 'Hat, glasses, wings, colour, trail. Yes. All of it.',
+  },
+  jar: {
+    group: 'secret',
+    icon: 'jarI',
+    name: 'Jailbreak',
+    text: 'Smash your way out of the jar',
+    medal: 'silver',
+    hint: 'Three knocks, from the inside.',
+  },
+  keeper: {
+    group: 'secret',
+    icon: '@keeper',
+    name: 'Hats off',
+    text: 'Beat the Beekeeper',
+    medal: 'gold',
+    goal: 1,
+    have: () => beatenOf('keeper'),
+    hint: 'After nine comes ten. Bring sunglasses. He glares.',
+  },
+  toast: {
+    group: 'secret',
+    icon: '@keith',
+    name: 'Toast time',
+    text: 'Save breakfast, for everybody',
+    medal: 'royal',
+    goal: 1,
+    have: () => beatenOf('machine'),
+    hint: 'It was never about the honey. It was about what goes under it.',
   },
   guess: {
     group: 'secret',

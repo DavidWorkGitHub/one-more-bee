@@ -22,6 +22,7 @@ const acting = (() => {
     // Who could be waiting tomorrow, or today
     ahead() {
       if (!R) return;
+      if (R.rush) return this.prepare(rush.cast());
       if (bossDay() || (G && G.boss)) this.prepare([bossKind()]);
       else {
         const lair = R.offer?.find((o) => o.foe)?.foe;
@@ -57,6 +58,7 @@ function bossPic(b, now) {
       return bearS()[pose ?? Math.floor(now / (b.st === 'rush' || b.st === 'run' ? 100 : 230)) % 2];
     }
   }
+  if (LAST_THREE.includes(b.kind)) return bakery.get('frames', b.kind)[0];
   return beat(hornetS(), 40);
 }
 
@@ -68,7 +70,8 @@ const ENTRANCE = 0.62, // seconds for it to arrive
 
 function clipOf(b, look) {
   const has = (name) => ACTS[b.kind][name] && acting.has(b.kind, name) && name,
-    sized = b.kind === 'king' ? b.ball || 0 : '';
+    // Barnaby has a picture for each size of snowball, and the machine loses its roof
+    sized = b.kind === 'king' ? b.ball || 0 : b.kind === 'machine' && b.rage > 1 ? 2 : '';
   if (look.wrath < WRATH && ['chase', 'run', 'rest'].includes(b.st)) {
     const roar = has('roar') || has('call' + sized) || has('call') || has('cast');
     if (roar) return roar;
@@ -80,7 +83,7 @@ function clipOf(b, look) {
     if (name) return name;
   }
   if (b.kind === 'king' && !b.ball) return has('dizzy');
-  return (look.speed < 14 && has('idle')) || has('move' + sized) || has('move');
+  return (look.speed < 14 && (has('idle' + sized) || has('idle'))) || has('move' + sized) || has('move');
 }
 function pictureOf(b, look, now) {
   const name = clipOf(b, look);
@@ -262,6 +265,7 @@ const puff = (q) => {
   ell(g, q.x, q.y, s, s * 0.8, q.c);
 };
 function drawBoss(b, now, t) {
+  if (b.kind === 'keeper') return drawKeeper(b, now, now / 1000);
   const calm = still.matches,
     running = mode === 'day' && !(G.stop > 0) && !tutorial.frozen(),
     dt = running && b.look ? Math.max(0, Math.min(0.05, (now - (b.look.now ?? now)) / 1000)) : 0,

@@ -191,6 +191,9 @@ function draw(now) {
         : G.bs.length > 40
           ? 42
           : 50;
+  // the swarm would be lost behind anybody as big as the last three
+  const huge = b && LAST_THREE.includes(b.kind);
+  if (huge) drawBoss(b, now, t);
   for (const e of G.bs) spr(beeS[Math.floor(now / 35 + e.w * 3) % 3], e.x, e.y, z, e.f);
   if (u('orbit') && G.rad)
     for (const q of guards(G.rad)) {
@@ -257,7 +260,8 @@ function draw(now) {
       if (one > 0.12) for (let k = one; k < 0.98; k += one) g.fillRect(w.x - 20 + 38 * k, w.y - 35, 2, 6);
     }
   }
-  if (b) drawBoss(b, now, t);
+  if (huge) keeperAbove(b);
+  else if (b) drawBoss(b, now, t);
   drawShots(b, now);
   cardsOver(now, t);
   if (b && b.pz > 0) toxic(b, t, 48);
@@ -301,7 +305,7 @@ function draw(now) {
     g.fillStyle = 'rgba(15,58,51,.93)';
     g.fillRect(0, y - 62, WW, 116);
     txt(
-      `Day ${R.day}: ${b ? bossName(b) : R.route ? ROUTES[R.route][1] : biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
+      `${R.rush ? rush.label() : `Day ${R.day}`}: ${b ? bossName(b) : R.route ? ROUTES[R.route][1] : biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
       WW / 2,
       y - 8,
       Math.min(40, WW / 15),

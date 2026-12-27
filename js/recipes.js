@@ -46,6 +46,9 @@ const FRAMES = {
       [0, 0.35, 0.68, 1].flatMap((b) => [0, 0.5].map((step) => MODELS.king(b, step))),
     ),
   bear: () => posed('bear', [MODELS.bear(0, -1), MODELS.bear(0, 1), MODELS.bear(1), MODELS.bear(2)]),
+  keeper: () => posed('keeper', [GIANTS.tall()]),
+  keith: () => posed('keith', [GIANTS.keith()]),
+  machine: () => posed('machine', [GIANTS.machine()]),
 };
 
 // The champions, all on the same camera
@@ -58,8 +61,8 @@ const RECIPES = {
   frames: (name) => frames(...FRAMES[name]()),
   // one picture out of a clip in bossacts.js
   act: (kind, name, i) => {
-    const { n, make, once, fit, yaw, cam } = ACTS[kind][name],
-      [size, view, room] = SHOT[kind],
+    const { n, make, once, fit, yaw, cam, size = SHOT[kind][0] } = ACTS[kind][name],
+      [, view, room] = SHOT[kind],
       p = i / (once || fit ? n - 1 : n);
     return [
       lowpoly.bake(size, make(p, i), {

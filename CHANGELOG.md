@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.28
+
+**Boss Rush**
+
+- All nine bosses, one after another. No flowers, no days and no rest. There is a new button for it in the hive, and it opens once you have beaten any boss.
+- You start with 70 bees and three cards. After each boss you pick one more card, or 15 fresh bees instead. The bees you lose don't come back.
+- One clock runs for the whole rush, with a board of your fastest friends. Everybody starts the same, so permanent upgrades don't count.
+- Beating all nine pays honeycombs and royal jelly, and once a day a Boss crate with its key.
+
+**And then somebody turns up**
+
+- Whoever beats all nine meets the biggest boss in the game, and he is not alone. Three fights in a row, each with its own scene, music and attacks, and a proper ending.
+- Once you have met him, you can go straight back to him from the Boss Rush page.
+- Five new achievements, three new challenge skins and three new pages in the bug book.
+
+**Also**
+
+- Playing on two devices asks which save to keep less often. Leaving a day halfway no longer counts as a change.
+- Messages at the bottom of the achievements page no longer stretch up the whole screen after a boss.
+
 ## 2.27
 
 - Fixed: version 2.26 forgot the setting that skips crate openings. If you had it on, please switch it on again in Settings.

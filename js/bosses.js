@@ -15,7 +15,8 @@
 // tough      health compared with the others, for the ones that are easier or harder to dodge
 // idle       seconds between attacks
 // roam       how it moves in between
-// calm       its attacks, starting with the one it opens with. angry: the ones it uses after its first finale
+// calm       its attacks, starting with the one it opens with. angry: the ones it uses after its first finale, and
+//            wild: after its second, if those are different
 // roar       what it says when it gets angry, and last: when it gets really angry
 const BOSSES = {
   hornet: {
@@ -144,7 +145,7 @@ const BOSSES = {
 const bossName = (b) => (BOSSES[b.kind] || BOSSES.hornet).name;
 const haste = () => (dare('boss') ? 0.65 : 1);
 const TEMPO = [0.9, 0.72, 0.6]; // how long the pauses are in each stage
-const bossBite = (k) => Math.max(1, Math.ceil(R.bees * onDay(BAL.bite, R.day) * k));
+const bossBite = (k) => Math.max(1, Math.ceil(R.bees * (R.rush ? rush.bite() : onDay(BAL.bite, R.day)) * k));
 
 // ==== How a fight runs ====
 // Where the swarm is from here: dx and dy are one step towards it, d is how far, and a is the angle
@@ -194,7 +195,7 @@ function moveBoss(b, dt) {
 }
 // Goes through the whole list before anything comes round again, so every attack gets used
 function nextAttack(b, kind) {
-  const list = b.rage > 1 ? [...kind.angry, 'finale'] : b.rage ? kind.angry : kind.calm;
+  const list = b.rage > 1 ? [...(kind.wild || kind.angry), 'finale'] : b.rage ? kind.angry : kind.calm;
   if (!b.deck?.length) {
     const fresh = !b.first || (b.rage && b.first < 2);
     b.deck = [...list];
@@ -387,7 +388,16 @@ function bossHazards(dt, rad) {
   });
   G.fall = G.fall.filter((f) => {
     if ((f.t -= dt) > 0) return true;
-    const honey = f.kind === 'pot';
+    const honey = f.kind === 'pot',
+      land = LANDS[f.kind]; // something the last boss threw
+    if (land) {
+      burst(f.x, f.y, 1.9, land.col);
+      if (!f.quiet) sfx[land.sound]();
+      land.done?.(f);
+      if (G.dash <= 0 && Math.hypot(f.x - G.x, f.y - G.y) < land.r + rad * 0.45)
+        lose(bossBite(land.bite), f.x, f.y);
+      return false;
+    }
     burst(f.x, f.y, 1.7, SPLASH[f.kind]);
     if (!f.quiet) honey ? sfx.splat() : f.kind === 'sting' ? sfx.hit() : sfx.smash();
     // honey always leaves a puddle, and ice sometimes leaves cold air
@@ -414,6 +424,7 @@ function bossHazards(dt, rad) {
     return s.x > -20 && s.x < WW + 20 && s.y > -20 && s.y < WH + 20;
   });
   lanesStrike(dt, rad);
+  giantStep(dt, rad);
   // rings only count once each, whether they were dashed through or not
   G.waves = G.waves.filter((w) => {
     w.r += w.v * dt;

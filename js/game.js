@@ -29,13 +29,19 @@ function newRun(opt = {}) {
 const wx = () => (R && R.wx) || 'clear';
 const CROWD = 900; // past this many bees, things that grow with the swarm stop growing
 const wet = () => wx() === 'rain' || wx() === 'snow';
-const bossDay = () => R.day % 5 === 0;
+const bossDay = () => !!R.rush || R.day % 5 === 0;
 const inLair = () => R.route === 'lair';
 // Who is waiting. Day 5 is one of three, picked for this run, and the later bosses each have their own day
 const MID = ['hornet', 'weaver', 'mantis'],
   AFTER = ['queen', 'rime', 'toad', 'king', 'bear'];
 const bossKind = () =>
-  inLair() ? R.foe || 'sarge' : R.day < DAYS ? R.mid || 'hornet' : AFTER[(R.day / 5 - 2) % AFTER.length];
+  R.rush
+    ? rush.kind()
+    : inLair()
+      ? R.foe || 'sarge'
+      : R.day < DAYS
+        ? R.mid || 'hornet'
+        : AFTER[(R.day / 5 - 2) % AFTER.length];
 // Reads a number for any day out of a list that only has some of them. After the last one it keeps growing by more
 function onDay(list, day, more = 1) {
   const days = Object.keys(list).map(Number),
@@ -55,7 +61,9 @@ const tough = (list, mine, part, more) => {
 };
 const FOE = { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.4 };
 const foeHp = (k, s) =>
-  tough(BAL.foe, sting(s) * punch() ** 0.3 * gamble(), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
+  R.rush
+    ? sting(s) * 0.9 * FOE[k]
+    : tough(BAL.foe, sting(s) * punch() ** 0.3 * gamble(), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
 // For a boss everything counts that keeps hurting it: a dash that is ready sooner, poison, guard bees and honey
 const might = () =>
   sting() *
@@ -66,26 +74,29 @@ const might = () =>
     0.2 * u('honey') +
     0.5 * helpers());
 const bossHp = () =>
-  tough(BAL.boss, might(), BAL.bossFit, 1.3) *
-  (BOSSES[bossKind()].tough || 1) *
-  (inLair() ? BAL.lair : 1) *
-  1.2 ** R.winter *
-  (dare('boss') ? 1.5 : 1);
+  R.rush
+    ? rush.health()
+    : tough(BAL.boss, might(), BAL.bossFit, 1.3) *
+      (BOSSES[bossKind()].tough || 1) *
+      (inLair() ? BAL.lair : 1) *
+      1.2 ** R.winter *
+      (dare('boss') ? 1.5 : 1);
 // How many bees an ordinary bite takes
 const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
 function startDay() {
-  if (inNorth()) M.north = 1;
+  if (inNorth() && !R.rush) M.north = 1;
   keep('day');
   if (built('swarm')) R.bees += moreBees(Math.max(2, Math.floor(Math.min(flock(), CROWD) * 0.15)));
   if (u('dawn')) R.bees += moreBees((3 + R.day) * u('dawn'));
   squeeze();
   const b = bossDay() || inLair(),
-    t =
-      (b ? BAL.bossTime : BAL.time) +
-      8 * u('day') +
-      5 * (R.extra || 0) +
-      (wx() === 'heat' ? 6 : 0) -
-      (dare('short') ? 4 : 0);
+    t = R.rush
+      ? 600 // the sun stands still
+      : (b ? BAL.bossTime : BAL.time) +
+        8 * u('day') +
+        5 * (R.extra || 0) +
+        (wx() === 'heat' ? 6 : 0) -
+        (dare('short') ? 4 : 0);
   R.extra = 0;
   G = {
     t,
@@ -120,6 +131,7 @@ function startDay() {
     waves: [], // rings spreading along the ground
     march: [], // Sarge's cadets
     lanes: [], // red stripes right across the map
+    ...giantStuff(),
     vx: 0, // how fast the swarm is going, for bosses that aim ahead of it
     vy: 0,
     sh: [],
@@ -165,21 +177,25 @@ function startDay() {
   mode = 'day';
   acting.ahead();
   paint();
-  for (let i = 0; i < 7; i++) flower();
+  if (!R.rush) for (let i = 0; i < 7; i++) flower();
   panel('');
   hud();
   if (b && M.scenes) {
     const { kind } = G.boss;
-    cutscene.play(kind, (watched) => {
-      last = performance.now();
-      if (watched && kind === 'hornet') earn('glass');
-    });
+    cutscene.play(
+      kind,
+      (watched) => {
+        last = performance.now();
+        if (watched && kind === 'hornet') earn('glass');
+      },
+      R.rush && rush.timed(), // in a hurry
+    );
   }
 }
 // Where the bars at the top of the screen end during a boss fight, and how high up the boss can stand below them.
 // They take up a lot of a phone, and nobody should have to look for a boss behind its own health
 const skyline = () => (innerWidth <= 640 ? 128 : 114) / Z,
-  bossTop = (b) => Math.min(WH * 0.42, skyline() + BOSSES[b.kind].size * 0.36);
+  bossTop = (b) => Math.min(WH * 0.42, skyline() + (BOSSES[b.kind].top ?? BOSSES[b.kind].size * 0.36));
 // Is this spot behind the Dash button or the joystick? Their sides are up to the player
 const underDash = (x, y) =>
   (y > WH - 150 / Z && (M.left ? x < 145 / Z : x > WW - 145 / Z)) || joy.covers(x, y);
@@ -568,7 +584,7 @@ function step(dt) {
     }
   }
   G.fl = G.fl.filter((f) => f.a > 0.01 && f.age < f.life);
-  while (G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4)) + 2 * u('seeds')) flower();
+  while (!R.rush && G.fl.length < (G.boss ? 5 : 7 + Math.floor(R.day / 4)) + 2 * u('seeds')) flower();
   // cold air slows the swarm until it dashes through
   G.cold = false;
   G.ice = G.ice.filter((p) => {
@@ -762,6 +778,7 @@ function step(dt) {
       // whatever it had thrown is gone, and so are its helpers
       for (const w of G.ws) burst(w.x, w.y, 1.2);
       for (const bag of ['ws', 'sh', 'fall', 'waves', 'march', 'webs', 'ice', 'lanes']) G[bag] = [];
+      clearGiants();
       G.call = null;
       G.stuck = false;
       G.shake = 0.35;
@@ -811,13 +828,15 @@ function step(dt) {
   }
   if (R.bees >= 100) earn('hundred');
   if (fallen()) return endDay(false, 'The wasps got every bee');
-  if (G.t <= 0 && sunset())
+  if (R.rush) G.t = G.T;
+  else if (G.t <= 0 && sunset())
     endDay(
       !b && G.got >= G.quota,
       b ? 'You ran out of daylight before beating the boss' : 'You missed the pollen target',
     );
 }
 function endDay(ok, why) {
+  if (R.rush) return rush.end(ok, why);
   const got = Math.floor(G.got),
     found = bank(ok && G.boss ? COMB.boss : 0);
   if (!ok && R.life > 0) {

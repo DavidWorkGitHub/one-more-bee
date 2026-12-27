@@ -92,6 +92,7 @@ const friends = (() => {
         gave: f.gave === true,
         got: whole(f.got, 1e6),
         quick: whole(f.quick, 999999),
+        rush: cleanLaps(f.rush).slice(0, rush.NINE),
         day:
           f.day && whole(f.day.best, 1e6) <= MOST
             ? {
@@ -227,6 +228,16 @@ const friends = (() => {
       M.combs += n;
       save();
       return n;
+    },
+    // Everybody's best Boss Rush: most bosses first, and then the fastest
+    rushTimes() {
+      const me = M.rush.laps || [];
+      return [
+        ...(mine()?.friends || []).map((f) => ({ name: f.name, wear: f.wear, laps: f.rush })),
+        { me: true, name: 'You', wear: M.wear, laps: me },
+      ]
+        .filter((r) => r.laps.length)
+        .sort((a, b) => b.laps.length - a.laps.length || a.laps.at(-1) - b.laps.at(-1) || !!b.me - !!a.me);
     },
     // The same people by the clock: whoever got furthest, and then whoever was there first
     times() {

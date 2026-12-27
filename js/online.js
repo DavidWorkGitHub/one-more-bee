@@ -141,11 +141,18 @@ const online = (() => {
       text: 'The online save was deleted. Everything is still here on this device.',
     });
   }
+  // Leaving a day halfway only keeps the time on its clock, and that is not worth a question
+  const quiet = (text) => {
+      const o = JSON.parse(text);
+      if (o?.run) delete o.run.clock;
+      return JSON.stringify(o);
+    },
+    same = (a, b) => a === b || (!!a && !!b && quiet(a) === quiet(b));
   // Something newer is online. mine is what this device has, as text
   function meet(r, mine, l) {
     const theirs = stable(r.data);
     if (theirs === mine) keepLink({ ...l, rev: r.rev, last: mine, at: Date.now() });
-    else if (mine === l.last) fresh = r;
+    else if (same(mine, l.last)) fresh = r;
     else clash = r;
   }
 
@@ -259,7 +266,7 @@ const online = (() => {
         r = fresh;
       fresh = null;
       if (!l) return null;
-      if (pack(M) !== l.last) {
+      if (!same(pack(M), l.last)) {
         clash = r;
         return null;
       }

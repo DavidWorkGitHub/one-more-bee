@@ -42,6 +42,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **5 areas** with their own flowers, scenery and music
 - **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and every fight has three stages with an enormous finale between them
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
+- **Boss Rush:** all nine in a row, with one card in between and one clock for the lot. Race your friends' times. And whoever beats all nine finds out who has been taking the honey: a last boss in three parts, starting with a pair of boots as tall as the trees
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules, and a clock shows how you are doing against your fastest friend
 - **Seven queens with their own voices and rules.** Foxglove never has more than 24 bees, but trains them hard. Dandelion is too lazy to dash and whistles for her drones. Bramble lives off hunting, Primrose buys everything at half price, and Marigold, Thistle and Clover are there too. All against Vespera, the Hornet Queen
@@ -49,12 +50,12 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **49 achievements,** from bronze to royal, that pay honeycombs for the shop. Five are secret
+- **54 achievements,** from bronze to royal, that pay honeycombs for the shop. Eight are secret
 - **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
 - **9 crates with 154 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
-- **10 challenge skins,** and 7 of them are secret, with only a riddle to go on
+- **13 challenge skins,** and 10 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 - **Christmas,** every December: snow, lights, sleigh bells and one free present
 
@@ -67,6 +68,14 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 | ![A storm cloud striking two enemies, drones, a butterfly and a honey bubble around the swarm](docs/effects.png) | ![The card book, with some cards still in shadow](docs/cards.png) |
 
 ![Massive Dave arrives. A banner says: slow, but his bites are enormous](docs/champion.png)
+
+![The Beekeeper kneels down, with light sweeping out of his eyes](docs/beekeeper.png)
+
+| It is only Keith | And his machine |
+| --- | --- |
+| ![Big Keith throws a slice of toast as big as half the map](docs/keith.png) | ![The Honey Machine, with beams of light turning around it](docs/machine.png) |
+
+![Boss Rush, with all nine bosses and the fastest friends](docs/rush.png)
 
 ![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
 
@@ -133,7 +142,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/online.js`](js/online.js) | Keeps the save online as well, and sorts out two devices |
 | [`js/onlinepage.js`](js/onlinepage.js) | The save code pages |
 | [`server/saves.sql`](server/saves.sql) | The database for online saves: one table and three functions |
-| [`js/clock.js`](js/clock.js) | The clock: times in the daily challenge and the fastest win |
+| [`js/clock.js`](js/clock.js) | The clock: times in the daily challenge, Boss Rush and the fastest win |
 | [`js/friends.js`](js/friends.js) | Friend codes, bee names, today's scores and presents |
 | [`js/friendspage.js`](js/friendspage.js) | The friends page |
 | [`server/friends.sql`](server/friends.sql) | The database for friends |
@@ -149,7 +158,11 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/bossdraw.js`](js/bossdraw.js) | The warnings on the ground, and everything bosses throw |
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/bossacts.js`](js/bossacts.js) | Every clip of every boss: walking, striking, resting and more |
-| [`js/cutscene.js`](js/cutscene.js) | The scene before each boss |
+| [`js/rush.js`](js/rush.js) | Boss Rush: the order, the cards in between, and its page |
+| [`js/giants.js`](js/giants.js) | The last boss: everything the Beekeeper, Keith and the machine can do |
+| [`js/giantdraw.js`](js/giantdraw.js) | How that looks, from boots to breakfast |
+| [`js/giantmodels.js`](js/giantmodels.js), [`js/giantacts.js`](js/giantacts.js) | The three of them as 3D models, and how they move |
+| [`js/cutscene.js`](js/cutscene.js), [`js/giantscenes.js`](js/giantscenes.js) | The scene before each boss, and the ending |
 | [`js/bossanim.js`](js/bossanim.js) | Plays those clips, and shows bosses arrive, get hit and be sent flying |
 | [`js/ui.js`](js/ui.js) | Menus, upgrade cards and the in-game display |
 | [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |
@@ -192,7 +205,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 - **Saving:** progress is kept in the browser's local storage. A run is saved at the start of each day and between days.
 - **Saving online:** optional, with a small Postgres database at Supabase. There are no accounts. A player gets a code of four random words and a number, about 45 bits, and the database only stores a SHA-256 hash of it next to the save. The table can't be reached from outside. Three Postgres functions are the only way in, and each one needs the hash of a single save.
 - **Two devices:** every change has a number, and the database turns down a change that was based on an older one. If only one device has changed, the game carries on with that one. If both have, the player chooses. It never waits for the network, so it plays the same without internet.
-- **Friends:** a bee name is stored as a number from 0 to 4095, and the game has the words that go with it, so there is no text to moderate. What friends see is read from the save by one function that picks out the outfit, best run, achievements, wins and today's score. The hash of a save opens it, so it never leaves the database: friends only know the number of their friendship. Presents are counted, and the save remembers how many have been collected, so a lost answer can't lose or double one.
+- **Friends:** a bee name is stored as a number from 0 to 4095, and the game has the words that go with it, so there is no text to moderate. What friends see is read from the save by one function that picks out the outfit, best run, achievements, wins, best Boss Rush and today's score. The hash of a save opens it, so it never leaves the database: friends only know the number of their friendship. Presents are counted, and the save remembers how many have been collected, so a lost answer can't lose or double one.
 
 ### Change the difficulty
 
@@ -206,4 +219,4 @@ When you release a change, update `VERSION` in `js/config.js` and the `?v=` numb
 
 A game by [David](https://github.com/DavidWorkGitHub), D² Studios. Fonts are Caprasimo and Figtree, both under the [SIL Open Font License](assets/fonts).
 
-The trailer music is a new arrangement of "Flight of the Bumblebee" (1900) by Nikolai Rimsky-Korsakov, played with the FluidR3 instrument samples by Frank Wen. The trailer titles are set in Cinzel.
+The Beekeeper's theme is "Flight of the Bumblebee" (1900) by Nikolai Rimsky-Korsakov. The trailer music is a new arrangement of the same piece, played with the FluidR3 instrument samples by Frank Wen. The trailer titles are set in Cinzel.

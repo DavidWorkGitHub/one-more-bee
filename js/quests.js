@@ -41,8 +41,26 @@ const QUESTS = {
     text: 'Clear day 15 by flying on after a win',
     riddle: 'Fly north, past the edge of the map. Day 10 is not the end.',
   },
+  'face.keith': {
+    goal: 1,
+    have: () => M.bugs?.keith,
+    text: 'Calm Big Keith down',
+    riddle: 'It belongs to somebody who has never once finished his breakfast.',
+  },
+  'trail.crumbs': {
+    goal: 1,
+    have: () => M.bugs?.machine,
+    text: 'Break the Honey Machine',
+    riddle: 'What is left of breakfast when the last engine stops.',
+  },
+  'hat.veil': {
+    goal: 3,
+    have: () => M.bugs?.keeper,
+    text: 'Beat the Beekeeper 3 times',
+    riddle: 'Knock it off his head. Then again. And then once more, to be sure.',
+  },
   'coat.prism': {
-    goal: 9,
+    goal: 12,
     have: () => Object.keys(QUESTS).filter((id) => id !== 'coat.prism' && M.own.includes(id)).length,
     text: 'Win every other challenge skin',
     riddle: 'What do you get when every other secret shines at once?',

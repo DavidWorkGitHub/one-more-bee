@@ -730,7 +730,7 @@
   background: rgba(20, 10, 26, 0.72);
 }
 /* messages stay clear of the boss's health */
-body:has(#boss:not([hidden])) #toast {
+body:has(#hud:not([hidden]) #boss:not([hidden])) #toast {
   top: 136px;
 }
 /* on a phone the name gets a line of its own */

@@ -47,6 +47,7 @@ let M = {
     cards: {}, // how often each upgrade card has been taken
     supers: {}, // how often each card combo has been made
     fastest: 0, // the fastest win, in tenths of a second
+    rush: { laps: [], met: 0, ends: 0, crate: '' }, // the best Boss Rush. See rush.js
     asked: false, // whether the game has mentioned saving online
     run: null,
   },
@@ -68,12 +69,13 @@ function save() {
 }
 const keep = (ph) => {
   squeeze();
+  if (R.rush) return; // over in ten minutes, so it isn't kept
   R.phase = ph;
   M.run = clone(R);
   save();
 };
 const u = (k) => R.up[k] || 0,
-  mu = (k) => (R && R.daily ? 0 : M.up[k] || 0);
+  mu = (k) => (R && (R.daily || R.rush) ? 0 : M.up[k] || 0);
 const picks = (f) => Object.keys(R.up).reduce((n, k) => n + (UPS[k] && UPS[k][1] === f ? R.up[k] : 0), 0),
   built = (f) => picks(f) >= BUILD_AT;
 function stats() {

@@ -101,6 +101,7 @@ function load(o) {
   checkCrates();
   checkTally();
   checkAch();
+  rush.check();
   const r = o.run;
   if (
     r &&

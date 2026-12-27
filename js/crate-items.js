@@ -140,6 +140,7 @@ const CRATES = {
 const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare trail.honey=Honey drops=rare
   coat.china=Porcelain=epic face.granny=Granny glasses=epic trail.flames=Flames=epic
   wings.gold=Golden wings=legendary hat.vespera=Vespera's crown=legendary trail.aurora=Northern lights=legendary
+  face.keith=Breakfast moustache=epic trail.crumbs=Toast crumbs=epic hat.veil=Beekeeper's hat=legendary
   coat.prism=Prism=mythic`;
 
 (() => {
@@ -2305,6 +2306,44 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
         '#ffe2a8',
       );
     },
+    // his hat, in a size that fits
+    veil(m) {
+      m.lathe(
+        [
+          [-1.3, 1.46],
+          [-0.7, 1.62],
+          [0.16, 1.5],
+        ],
+        14,
+        (i, j) => (j % 2 ? '#2a2620a8' : '#4a443aa8'),
+      );
+      m.lathe(
+        [
+          [0.14, 1.98],
+          [0.2, 2.02],
+          [0.32, 1.06],
+          [0.58, 1.0],
+          [0.98, 0.84],
+          [1.12, 0.6],
+          [1.14, 0.01],
+        ],
+        14,
+        (i, j) => (i === 3 ? '#8a2f22' : (i + j) % 2 ? '#e0c386' : '#cbac6c'),
+      );
+      m.at({ x: 1.5, y: -0.5, rz: -0.12 }, () =>
+        m.gem(
+          [
+            [-0.3, 0.2],
+            [0.06, 0.34],
+            [0.34, 0.06],
+            [0.18, -0.3],
+            [-0.22, -0.24],
+          ],
+          '#ffb52a',
+          { h: 0.02, thick: 0.03, side: '#c98a10' },
+        ),
+      );
+    },
     vespera(m) {
       crown(m, 1.7, 0, '#d62f7c', '#ffd23a', 8);
       m.lathe(
@@ -2615,6 +2654,32 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
           4,
           l > 0.9 ? '#ffd23a' : '#ff6fa3',
         );
+    },
+    // big, ginger, and with something left in it
+    keith(m) {
+      both((s) => {
+        m.at({ x: 1.02, y: -0.16, z: s * 0.06 }, () =>
+          m.tube(
+            [
+              [0.02, 0.06, 0],
+              [0.14, -0.08, s * 0.36],
+              [-0.06, -0.08, s * 0.76],
+              [-0.24, 0.26, s * 1.02],
+            ],
+            [0.17, 0.25, 0.17, 0.03],
+            7,
+            (i, j) => (j % 2 ? '#9c5420' : '#b8682c'),
+          ),
+        );
+        m.at({ x: 0.95, y: 0.76, z: s * 0.46, rx: s * 0.2 }, () =>
+          m.box([-0.08, -0.08, -0.3], [0.1, 0.09, 0.3], '#9c5420'),
+        );
+      });
+      m.at({ x: 1.2, y: -0.02 }, () => m.ball(0.2, 0.2, 0.22, 8, 5, '#f29a78'));
+      m.at({ x: 1.2, y: -0.34, z: 0.52 }, () => m.ball(0.1, 0.1, 0.1, 6, 4, '#ffc021'));
+      m.at({ x: 1.14, y: -0.3, z: -0.62, rx: 0.4 }, () =>
+        m.box([-0.05, -0.05, -0.08], [0.07, 0.05, 0.08], '#f2cd86'),
+      );
     },
     granny(m) {
       rims(m, '#ffc021', 0.42, 0.06);
@@ -3384,6 +3449,66 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
         g.lineTo(Math.cos(a) * 9, Math.sin(a) * 9);
       }
       g.stroke();
+    },
+    crumbs(g, n) {
+      if (n % 3 === 0) {
+        // a tiny slice of toast
+        shape(
+          g,
+          [
+            [-7, -7],
+            [-3, -9],
+            [3, -9],
+            [7, -7],
+            [7, -3],
+            [5, -1],
+            [5, 8],
+            [-5, 8],
+            [-5, -1],
+            [-7, -3],
+          ],
+          '#b8742c',
+        );
+        shape(
+          g,
+          [
+            [-5, -6],
+            [-2, -7],
+            [2, -7],
+            [5, -6],
+            [5, -3.5],
+            [3.4, -2],
+            [3.4, 6.4],
+            [-3.4, 6.4],
+            [-3.4, -2],
+            [-5, -3.5],
+          ],
+          '#f2cd86',
+        );
+        shape(
+          g,
+          [
+            [-2, -2],
+            [2, -3],
+            [2.6, 1],
+            [0, 3.4],
+            [-2.4, 1.6],
+          ],
+          '#ffb52a',
+        );
+        return;
+      }
+      shape(
+        g,
+        [
+          [-3.5, -2],
+          [0, -4],
+          [3.6, -1],
+          [2.4, 3],
+          [-2.6, 2.8],
+        ],
+        n % 2 ? '#d89a4a' : '#f2cd86',
+      );
     },
     flames(g, n) {
       shape(

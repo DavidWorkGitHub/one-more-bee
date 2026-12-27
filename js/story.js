@@ -248,6 +248,9 @@ const TAUNTS = {
     'Hush. The snow is sleeping.',
     'What noisy little coals you are.',
   ],
+  keeper: ['So THIS is where it all went.', 'Come here, little honey makers.'],
+  keith: ['I had the bread ready and everything!', 'Do you know how long I have waited?'],
+  machine: ['How do you turn this thing LEFT?', 'Mind out! I have only had one lesson!'],
   queen: ['This meadow is mine!', 'Another little queen?', 'You should have stayed asleep.'],
 };
 

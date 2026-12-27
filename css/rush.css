@@ -1,0 +1,218 @@
+/* Boss Rush: its page in the hive, the row of faces between bosses, and the marks at the top of the screen */
+
+/* nine marks where the sun normally is */
+#hud #nine {
+  grid-column: 1 / 3;
+  gap: 7px;
+  padding: 0 18px;
+  justify-content: center;
+}
+#nine i {
+  flex: 1 1 0;
+  max-width: 74px;
+  height: 26px;
+  background: #06211c;
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
+}
+#nine .down {
+  background: linear-gradient(#ffd257 45%, #f0a010 0);
+}
+#nine .now {
+  background: linear-gradient(#ff8a6a 45%, #ff5440 0);
+}
+
+/* the faces */
+.queue,
+.gang {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.queue {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.queue li {
+  width: 58px;
+  aspect-ratio: 1 / 1.06;
+  display: grid;
+  place-items: center;
+  background: #0d3a31;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.queue img {
+  width: 92%;
+  opacity: 0.8;
+}
+.queue b {
+  font-size: 22px;
+  opacity: 0.5;
+}
+.queue .down {
+  background: #c98508;
+}
+.queue .down img {
+  opacity: 1;
+}
+.queue .now {
+  background: var(--poppy);
+}
+.queue .now img {
+  opacity: 1;
+}
+
+/* the page */
+.rushpage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+}
+.rushpage > div {
+  display: grid;
+  gap: 20px;
+}
+.rushpage section {
+  display: grid;
+  gap: 10px;
+}
+.rushpage h3 {
+  margin: 0;
+  font:
+    400 21px/1.15 Caprasimo,
+    Georgia,
+    serif;
+}
+.rushpage p {
+  margin: 0;
+}
+.rushpage .lead {
+  font-size: 19px;
+}
+.gang {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px 8px;
+}
+.gang li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+}
+.gang .hexa {
+  width: 84px;
+  height: 92px;
+  background: radial-gradient(circle at 50% 46%, #fff3, transparent 66%) #2b7560;
+}
+.gang .hexa img {
+  filter: none;
+  width: 96%;
+  height: 96%;
+}
+.gang .hexa b {
+  font:
+    400 34px Caprasimo,
+    Georgia,
+    serif;
+  opacity: 0.55;
+}
+.gang .beat .hexa {
+  background: radial-gradient(circle at 50% 46%, #fff6, transparent 66%) #c98508;
+}
+.gang .late .hexa {
+  background: radial-gradient(circle at 50% 46%, #ff9a6a55, transparent 66%) #4a2430;
+}
+.gang small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.gang.three {
+  grid-template-columns: repeat(3, minmax(0, 104px));
+}
+.rules {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.besttime {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.besttime b {
+  font:
+    400 40px/1 Caprasimo,
+    Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--honey);
+}
+
+.ninedown {
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.ninedown p {
+  max-width: 54ch;
+  margin: 0;
+}
+.ninedown .omen {
+  font-size: 19px;
+}
+
+@media (max-width: 760px) {
+  .rushpage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  #hud #nine {
+    gap: 4px;
+    padding: 0 12px;
+  }
+  #nine i {
+    height: 20px;
+  }
+  .queue {
+    gap: 3px;
+  }
+  .queue li {
+    width: calc((100% - 24px) / 9);
+    min-width: 30px;
+  }
+}
+
+#b_bees svg {
+  width: 30px;
+  height: 30px;
+  margin: -6px 6px -6px -6px;
+}
+#r_last {
+  justify-self: start;
+}
+
+.wallhead.slim {
+  flex-wrap: nowrap;
+}
+.wallhead.slim .row {
+  flex: none;
+  width: auto;
+}
+
+.rushpage .board .hexa {
+  background: radial-gradient(circle at 50% 46%, #fff3, transparent 66%) #2b7560;
+}
+.rushpage .board .hexa img {
+  filter: none;
+  width: 100%;
+  height: 100%;
+}

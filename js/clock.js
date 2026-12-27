@@ -1,4 +1,4 @@
-// The clock: how long a run has been in the air. It drives the times in the daily challenge and the fastest win.
+// The clock: how long a run has been in the air. It drives the times in the daily challenge, Boss Rush and the fastest win.
 // It only runs while the swarm flies, in game time, so menus, scenes and a slow device don't count against anybody.
 // Times are kept in tenths of a second. R.laps holds the time at the end of each cleared day.
 
@@ -11,9 +11,9 @@ function tickClock(dt) {
 }
 // Leaving a day halfway starts it again, but the time that was used stays used
 function holdClock() {
-  if (!R || !M.run || M.run.day !== R.day) return;
+  if (!R || R.rush || !M.run || M.run.day !== R.day) return;
   M.run.clock = R.clock;
-  store();
+  save();
 }
 // Further is better, and then sooner
 const quicker = (a, b) => !b?.length || a.length > b.length || (a.length === b.length && a.at(-1) < b.at(-1));
@@ -29,20 +29,21 @@ function cleanLaps(x) {
 // A day has been cleared. Returns a line for the evening, if there is somebody to race
 function lapDone() {
   (R.laps ??= []).push(clockNow());
-  if (!R.daily || R.day >= DAYS) return '';
-  const now = R.laps.at(-1),
-    at = `Your clock says ${clockText(now)}.`,
-    r = rivalAt(R.day);
+  return !R.daily || R.day >= DAYS ? '' : gapLine(rivalAt(R.day), R.laps.at(-1), 'best today');
+}
+// How far ahead or behind somebody is. best is what to call the player's own time
+function gapLine(r, now, best) {
+  const at = `Your clock says ${clockText(now)}.`;
   if (!r) return ` ${at}`;
   const gap = now - r.lap;
   if (r.me)
-    return ` ${at} ${gap < 0 ? `That is ${secondsText(-gap)} faster than your best today!` : gap ? `Your best today was ${secondsText(gap)} faster.` : 'Exactly as fast as your best today.'}`;
+    return ` ${at} ${gap < 0 ? `That is ${secondsText(-gap)} faster than your ${best}!` : gap ? `Your ${best} was ${secondsText(gap)} faster.` : `Exactly as fast as your ${best}.`}`;
   return ` ${at} ${gap < 0 ? `You are ${secondsText(-gap)} ahead of ${r.name}!` : gap ? `${r.name} was here ${secondsText(gap)} sooner.` : `Neck and neck with ${r.name}!`}`;
 }
-// Whoever was the fastest to finish this day today: a friend if there is one, or else the player's own best
-function rivalAt(day) {
-  const list = friends
-    .times()
+// Whoever was the fastest to get this far: a friend if there is one, or else the player's own best.
+// The times are today's, unless there is another list to look in
+function rivalAt(day, times = friends.times()) {
+  const list = times
     .filter((r) => r.laps.length >= day)
     .map((r) => ({ me: r.me, name: r.name, lap: r.laps[day - 1] }))
     .sort((a, b) => a.lap - b.lap);
@@ -50,13 +51,13 @@ function rivalAt(day) {
 }
 // The time in the corner. It turns red once somebody else would have been home by now
 function clockHud(change) {
-  const on = !!R.daily;
+  const on = !!R.daily || (!!R.rush && rush.timed());
   change('clock', on ? clockText((R.clock || 0) * 10) : '', (v) => {
     $('clock').hidden = !v;
     $('clock').firstChild.textContent = v;
   });
   if (!on) return;
-  if (G.rival === undefined) G.rival = rivalAt(R.day);
+  if (G.rival === undefined) G.rival = R.rush ? rush.rival() : rivalAt(R.day);
   const r = G.rival;
   change(
     'rival',

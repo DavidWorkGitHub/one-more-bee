@@ -54,6 +54,10 @@ language sql stable set search_path = '' as $$
     'ach', (select least(count(*), 999) from jsonb_object_keys(
       case when jsonb_typeof(s->'ach') = 'object' then s->'ach' else '{}' end)),
     'quick', hive.num(s->'fastest', 999999),
+    -- the clock after each boss of the best Boss Rush, in tenths of a second
+    'rush', (select coalesce(jsonb_agg(hive.num(v, 99999) order by i), '[]') from jsonb_array_elements(
+      case when jsonb_typeof(s->'rush'->'laps') = 'array' then s->'rush'->'laps' else '[]' end)
+      with ordinality as l (v, i) where i <= 9),
     'wear', (select coalesce(jsonb_object_agg(k, s->'wear'->>k), '{}')
       from unnest(array['hat', 'face', 'wings', 'coat', 'trail']) k
       where s->'wear'->>k ~ '^[A-Za-z0-9]{1,24}$'),

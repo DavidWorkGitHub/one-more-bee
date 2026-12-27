@@ -12,7 +12,8 @@ function lanesStrike(dt, rad) {
     const before = l.t;
     l.t -= dt;
     if (before > 0 && l.t <= 0) {
-      l.look === 'boss' ? sfx.flyby() : sfx.slash();
+      l.look === 'boss' || l.look === 'boot' ? sfx.flyby() : sfx.slash();
+      if (l.look === 'butter') buttered(l);
       G.shake = Math.max(G.shake, 0.16);
       const off = Math.abs((G.x - l.x) * Math.sin(l.a) - (G.y - l.y) * Math.cos(l.a));
       if (G.dash <= 0 && off < l.half + rad * 0.35) lose(bossBite(l.bite), G.x, G.y);
@@ -281,6 +282,13 @@ const FINALES = {
 // Between two stages: everything stops, it roars, and then comes the finale
 function* powerUp(b) {
   for (const bag of ['sh', 'fall', 'waves', 'march', 'lanes']) G[bag] = [];
+  clearGiants();
+  if (b.boots) {
+    // whatever was in the air comes down first
+    for (const f of b.boots) f.up = f.away = 0;
+    b.lift = null;
+    b.stopped = 0;
+  }
   b.up = 0;
   b.fade = false;
   b.show = 1;

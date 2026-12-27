@@ -33,6 +33,7 @@ function drawWarnings(b, t) {
       g.globalAlpha = 1;
     }
   }
+  giantUnder(b, t);
   drawLanes(b, t);
   for (const w of G.waves) {
     if (w.r < 24) continue;
@@ -152,7 +153,8 @@ function drawLanes(b, t) {
       }
     } else {
       g.globalAlpha = 1 - after;
-      if (l.look === 'boss' && b) {
+      if (LANE_ART[l.look]) LANE_ART[l.look](l, after, long);
+      else if (l.look === 'boss' && b) {
         // it goes by so fast that it is mostly a streak
         const at = (after * 2.4 - 1.2) * (long * 0.45);
         g.globalCompositeOperation = 'lighter';
@@ -283,6 +285,7 @@ const FALLING = {
   sting: ['rgba(207,53,39,.3)', '#fff3cf'],
 };
 function falling(f) {
+  if (LANDS[f.kind]) return giantFall(f);
   const p = 1 - Math.max(0, f.t) / f.T;
   landing(f.x, f.y, 42, 1 - p, ...FALLING[f.kind]);
   if (f.kind === 'pot') {
@@ -311,6 +314,7 @@ function falling(f) {
 }
 // What a pot of honey leaves behind
 function puddle(p) {
+  if (p.what === 'egg') return eggPuddle(p);
   const s = Math.min(1, p.age * 4);
   g.globalAlpha = Math.max(0, Math.min(0.9, (6 - p.age) * 1.2));
   ell(g, p.x, p.y + 3, 46 * s, 33 * s, '#b86400');
@@ -323,6 +327,12 @@ function puddle(p) {
 const SHOTS = {
   sting: ['rgba(60,5,0,.35)', 'M-12 -6Q2 -7 16 0Q2 7 -12 6Z', '#ffcf57', '#cf3527'],
   ice: ['rgba(20,70,120,.3)', 'M-13 0L-3 -7L17 0L-3 7Z', '#74c0f2', '#1f5f9a'],
+  bean: [
+    'rgba(90,20,0,.3)',
+    'M-12 -3Q-9 -10 0 -7Q9 -11 13 -3Q14 8 3 8Q-3 5 -7 8Q-15 6 -12 -3Z',
+    '#e8662a',
+    '#7a2a0c',
+  ],
   leaf: ['rgba(10,50,10,.3)', 'M-15 0L-4 -8L16 0L-4 8Z', '#a5e06a', '#2f6a26'],
 };
 function drawShots(b, now) {
@@ -351,6 +361,7 @@ function drawShots(b, now) {
     spr(waspS()[Math.floor(now / 40) % 3], c.x, c.y - 6, 78, c.vx < 0);
   }
   if (b?.st === 'lick') tongue(b);
+  giantOver(b, now / 1000);
 }
 function tongue(b) {
   const part = 1 - Math.max(0, b.t) / LICK,

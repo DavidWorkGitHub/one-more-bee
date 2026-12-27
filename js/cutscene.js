@@ -38,12 +38,13 @@ const cutscene = (() => {
   }
   // One picture of the boss. at is seconds into the clip, or p from 0 to 1. Without its clips there is a still one
   function shot(name, at, p) {
-    const c = ACTS[s.kind][name];
-    if (!c) return [bakery.get('frames', s.kind)[0], 1];
+    const [who, clip] = name.includes('.') ? name.split('.') : [s.kind, name],
+      c = ACTS[who][clip];
+    if (!c) return [bakery.get('frames', who)[0], 1];
     let i = p !== undefined ? Math.floor(p * c.n) : Math.floor((at * 1000) / (c.ms || 70));
     if (p === undefined) i = c.once && i >= c.n ? c.n - (c.hold || 1) + ((i - c.n) % (c.hold || 1)) : i % c.n;
-    const img = acting.pic(s.kind, name, clamp(i, 0, c.n - 1));
-    return img ? [img, SHOT[s.kind][2]] : [bakery.get('frames', s.kind)[0], 1];
+    const img = acting.pic(who, clip, clamp(i, 0, c.n - 1));
+    return img ? [img, SHOT[who][2]] : [bakery.get('frames', who)[0], 1];
   }
   function actor(name, at, x, y, size, o = {}) {
     const [img, room] = shot(name, at, o.p),
@@ -457,6 +458,7 @@ const cutscene = (() => {
     s.shake *= Math.exp(-dt * 7);
     g.save();
     if (s.shake > 0.3 && M.shake) g.translate(rnd(s.shake, -s.shake), rnd(s.shake, -s.shake));
+    if (t >= pre && s.show.end) return g.restore(), end(true);
     if (t < pre) {
       g.drawImage(s.back, 0, 0, W, H);
       s.show.play(s, t);
@@ -492,16 +494,17 @@ const cutscene = (() => {
     s.B = B;
     s.back = stage(s.show.set);
   }
-  function play(kind, done) {
+  // short leaves out everything but the card
+  function play(kind, done, short) {
     const show = INTROS[kind],
-      seen = (M.shows[kind] = (M.shows[kind] || 0) + 1),
-      brief = seen > OFTEN || still.matches,
+      seen = short ? 0 : (M.shows[kind] = (M.shows[kind] || 0) + 1),
+      brief = !show.end && (short || seen > OFTEN || still.matches),
       el = document.createElement('div');
     save();
     document.getElementById('scene')?.remove();
     el.id = 'scene';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', `${show.name}. ${show.title}. ${BOSSES[kind].hint}`);
+    el.setAttribute('aria-label', `${show.name}. ${show.title}. ${BOSSES[kind]?.hint || ''}`);
     el.innerHTML = '<canvas aria-hidden="true"></canvas><button id="b_past">Skip</button>';
     document.body.append(el);
     turn++;

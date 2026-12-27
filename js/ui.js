@@ -201,7 +201,7 @@ function home() {
   panel(`<div class="hero"><h1 class="logo">${logo}${ic('bee')}</h1><p>${M.runs ? `Best run: ${M.best} of ${DAYS} days. Wins: ${M.wins}.${M.far ? ` Furthest flight: ${M.far} days.` : ''}` : ''}${M.winter ? ` Next up: Winter ${M.winter}.` : ''}</p>
  <p id="tapm" style="font-size:14px" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
  ${greeting()}
- <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button>${friends.ready() ? `<button id="b_pals">${palsLabel()}</button>` : ''}<button id="b_ch">Challenges</button><button id="b_set">Settings</button>${friends.invite ? '<button class="gift" id="b_invite"><span>Add your friend</span></button>' : ''}${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
+ <div class="row">${run ? `<button class="go" id="b_c">Continue day ${run.day}</button><button id="b_n">New run</button>` : '<button class="go" id="b_n">Start a run</button>'}<button id="b_shop">${ic('comb')}Shop${readyCount() ? `<i class="dot">${readyCount()}<span class="sr"> crates to open</span></i>` : ''}</button><button id="b_ach">${ic('stars')}Achievements${waiting().length ? `<i class="dot">${waiting().length}<span class="sr"> to collect</span></i>` : ''}</button>${friends.ready() ? `<button id="b_pals">${palsLabel()}</button>` : ''}<button id="b_rush">${ic('queen')}Boss Rush</button><button id="b_ch">Challenges</button><button id="b_set">Settings</button>${friends.invite ? '<button class="gift" id="b_invite"><span>Add your friend</span></button>' : ''}${giftWaiting() ? `<button class="gift" id="b_gift"><img src="${giftPic()}" alt="" width="44" height="44"><span>Open your present</span></button>` : ''}</div></div>
  <div class="deck"><div><p class="wide">Steer with the mouse, the arrow keys, a controller or the joystick on touch screens. Hover over flowers to gather pollen, and hit the target before sunset. Click, press Space or tap Dash to charge through wasps. Once you hit the target, press H or tap Fly home to end the day early.</p>
  <section><h2>Your queen</h2>${Object.entries(QUEENS)
    .map(([k, q]) => {
@@ -238,6 +238,7 @@ function home() {
   if ($('b_invite')) $('b_invite').onclick = () => pages.turn(openFriends);
   if ($('b_gift')) $('b_gift').onclick = openGift;
   $('b_set').onclick = () => pages.turn(openSettings);
+  $('b_rush').onclick = () => pages.turn(openRush);
   $('b_fb').onclick = () => pages.turn(feedback);
   daresOn();
   bugBookOn();
@@ -305,7 +306,7 @@ function pause() {
   mode = 'pause';
   holdClock();
   panel(
-    `<h2>Paused</h2>${dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
+    `<h2>Paused</h2>${R.rush ? '' : dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>${R.rush ? `${R.bees} bees. If you quit, this rush is over.` : `Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.`}</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
     1,
   );
   levels();
@@ -359,6 +360,10 @@ function hud() {
     change('stage', b.ward ? 'ward' : 's' + (b.rage || 0), (v) => ($('boss').className = v));
   }
   clockHud(change);
+  hide('sky', !!R.rush);
+  hide('jar', !!R.rush);
+  hide('nine', !R.rush);
+  if (R.rush) rush.bars(change);
   hide('home', !(mode === 'day' && !b && G.got >= G.quota));
   change('dash', (1 - Math.max(0, G.cd) / G.s.cd).toFixed(2), (v) => $('dash').style.setProperty('--p', v));
   change('ready', G.cd <= 0, (v) => $('dash').classList.toggle('ready', v));
