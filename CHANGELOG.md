@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.29
+
+**New lighting**
+
+- The sun now stands on one side, and everything throws a shadow: trees, flowers, bugs and your bees. There are hills behind the trees, and slow cloud shadows on the grass.
+- It gets darker when a boss turns up, and eyes, flames and beams glow.
+- When a boss arrives, the camera drops down into the grass for a moment, so you see how big it really is.
+- Don't like it? Turn off "New lighting" in Settings, at the top of Play, and everything looks exactly like before. Slower devices skip the heaviest parts by themselves.
+
+**Honeycombs are harder to get**
+
+- They turn up half as often, further away from you, and don't stay for long. Bosses, champions, Boss Rush and the daily challenge give fewer too.
+- Everything you already have is still yours.
+
 ## 2.28
 
 **Boss Rush**

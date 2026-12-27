@@ -1,8 +1,9 @@
 // The shop, and the honeycombs that pay for things in it. The items are listed in outfits.js and crate-items.js.
 
 // ==== Honeycombs ====
-// They turn up on the map, stay a few seconds, and are kept at the end of the day, win or lose
-const COMB = { every: 8, stay: 9, boss: 10, daily: 10 };
+// They turn up on the map, far away from the swarm, and don't stay for long. The ones that are caught are kept at the
+// end of the day, win or lose
+const COMB = { every: 17, stay: 5.5, far: 260, boss: 5, daily: 5 };
 let combS = null;
 
 function combs(dt) {
@@ -33,7 +34,10 @@ function dropComb() {
   do {
     x = rnd(WW - 50, 50);
     y = rnd(WH - 50, 112);
-  } while (n++ < 20 && (blocked(x, y) || Math.hypot(x - G.x, y - G.y) < 150 || underDash(x, y)));
+  } while (
+    n++ < 20 &&
+    (blocked(x, y) || Math.hypot(x - G.x, y - G.y) < COMB.far * (n < 14 ? 1 : 0.6) || underDash(x, y))
+  );
   G.combs.push({ x, y, age: 0 });
 }
 function drawCombs(now) {

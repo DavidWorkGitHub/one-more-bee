@@ -214,8 +214,8 @@ function pondAt(c, x, y, r, n, frozen) {
       c.ellipse(x - r * 0.3, y - r * 0.05, r * 0.36 + q, r * 0.2 + q * 0.8, 0.3, 0.4, 5.4);
       c.stroke();
     }
-    SCENERY.put(c, 'ice', x - r * 0.86, y - r * 0.42, 24);
-    SCENERY.put(c, 'snow:rock', x - r * 1.02, y + r * 0.34, 20);
+    daylight.tools.put(c, 'ice', x - r * 0.86, y - r * 0.42, 24);
+    daylight.tools.put(c, 'snow:rock', x - r * 1.02, y + r * 0.34, 20);
     return;
   }
   for (const [a, d, s] of [
@@ -237,16 +237,16 @@ function pondAt(c, x, y, r, n, frozen) {
         rgb(i % 2 ? '#3f9a4a' : '#57b454'),
       ),
     );
-    if (s > 20) c.drawImage(FS.mallow, X - 15, Y - 17, 30, 30);
+    if (s > 20) c.drawImage(daylight.of(FS.mallow), X - 15, Y - 17, 30, 30);
   }
-  SCENERY.put(c, 'reeds', x - r * 0.78, y - r * 0.55, 26);
-  SCENERY.put(c, 'rock' + (n ? '.night' : ''), x - r * 1.02, y + r * 0.32, 20);
+  daylight.tools.put(c, 'reeds', x - r * 0.78, y - r * 0.55, 26);
+  daylight.tools.put(c, 'rock' + (n ? '.night' : ''), x - r * 1.02, y + r * 0.32, 20);
 }
 function field(c, b = biome()) {
   const k = b.from,
     n = k === 9,
     L = LOOK[k],
-    { put, mesh, mix, rgb, frond, tri } = SCENERY,
+    { put, mesh, mix, rgb, frond, tri } = daylight.tools,
     q = seeded(k * 977 + 3),
     [g0, g1, g2] = b.g.map(rgb),
     hi = rgb(b.hi),
@@ -297,6 +297,7 @@ function field(c, b = biome()) {
       tri(c, [b, e, d], shade(q()));
     }
   }
+  if (daylight.on) daylight.ground(c);
   solid = [];
   const place = (name, x, y, unit, r = 1, opt) => {
     put(c, name, x, y, unit, opt);
@@ -394,7 +395,7 @@ function field(c, b = biome()) {
     if (i < T) put(c, L.bush, x + WW / T / 2, 80 - (i % 2) * 8, 21);
   }
   // shafts of light
-  if (!n) {
+  if (!n && !daylight.on) {
     c.fillStyle = 'rgba(255,250,200,.09)';
     for (const [a, w] of [
       [-0.1, 0.16],

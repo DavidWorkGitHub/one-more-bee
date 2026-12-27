@@ -5,18 +5,22 @@
 const acting = (() => {
   const ready = new Set(); // clips with every picture finished, such as 'bear.roar'
   let cast = '';
+  const lamp = () => (daylight.on ? [1] : []); // lit pictures have a name of their own
   return {
     // Gets the clips of these bosses drawn, and lets go of the others. Called the evening before a fight
     prepare(kinds) {
       if (cast === kinds.join()) return;
       cast = kinds.join();
-      bakery.drop((what) => what[0] === 'act' && !kinds.includes(what[1]));
+      bakery.drop((what) => ['act', 'low'].includes(what[0]) && !kinds.includes(what[1]));
       for (const name of ready) if (!kinds.includes(name.split('.')[0])) ready.delete(name);
       for (const kind of kinds)
         for (const name in ACTS[kind])
           Promise.all(
-            Array.from({ length: ACTS[kind][name].n }, (_, i) => bakery.want(false, 'act', kind, name, i)),
+            Array.from({ length: ACTS[kind][name].n }, (_, i) =>
+              bakery.want(false, 'act', kind, name, i, ...lamp()),
+            ),
           ).then(() => cast.split(',').includes(kind) && ready.add(kind + '.' + name));
+      if (daylight.on) for (const kind of kinds) if (LOW_POSE[kind]) bakery.want(false, 'low', kind);
       bakery.finish();
     },
     // Who could be waiting tomorrow, or today
@@ -30,7 +34,15 @@ const acting = (() => {
       }
     },
     has: (kind, name) => ready.has(kind + '.' + name),
-    pic: (kind, name, i) => bakery.peek('act', kind, name, i)?.[0],
+    pic: (kind, name, i) => bakery.peek('act', kind, name, i, ...lamp())?.[0],
+    // The same boss with or without the light
+    again() {
+      const kinds = cast ? cast.split(',') : [];
+      cast = '';
+      ready.clear();
+      bakery.drop((what) => what[0] === 'act');
+      if (kinds.length) this.prepare(kinds);
+    },
   };
 })();
 // A still picture to show until the clips are ready, going by what the boss is doing

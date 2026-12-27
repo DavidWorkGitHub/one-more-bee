@@ -77,6 +77,8 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 
 ![Boss Rush, with all nine bosses and the fastest friends](docs/rush.png)
 
+![Grumble the honey bear from down in the grass, as tall as the sky, with a few bees in front of him](docs/low.png)
+
 ![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
 
 ![The Weaver in purple flames, with threads crossing the whole map and the words Web of Doom](docs/finale.png)
@@ -188,6 +190,8 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/scenery.js`](js/scenery.js) | Trees, rocks, the hive, the flowers and faceted ground |
 | [`js/art.js`](js/art.js) | Puts the four maps and the title scene together, and lists what the loading screen has to draw |
 | [`js/render.js`](js/render.js) | Draws each frame |
+| [`js/light.js`](js/light.js) | The lighting: sun, shadows, hills, glow, and the switch for it |
+| [`js/lowcam.js`](js/lowcam.js) | The moment the camera drops into the grass in front of a boss |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
 | [`js/achievements.js`](js/achievements.js) | The list of achievements, who has earned them, and hints for new players |
 | [`js/medals.js`](js/medals.js) | The achievements page, and collecting honeycombs from it |

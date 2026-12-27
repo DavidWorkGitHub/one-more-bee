@@ -18,8 +18,12 @@ self.onmessage = async ({ data: { name, what } }) => {
     if (['icon', 'thumb', 'crate', 'gift', 'mug', 'pal'].includes(kind))
       postMessage({ name, blob: await list[0].convertToBlob() });
     else {
-      const pictures = list.map((c) => c.transferToImageBitmap());
-      postMessage({ name, list: pictures }, pictures);
+      // some recipes add a few numbers to the pictures
+      const all = list.map((c) => (typeof c === 'number' ? c : c.transferToImageBitmap()));
+      postMessage(
+        { name, list: all },
+        all.filter((c) => typeof c !== 'number'),
+      );
     }
   } catch {
     postMessage({ name, failed: true });

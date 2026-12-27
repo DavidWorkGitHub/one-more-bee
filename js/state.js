@@ -32,6 +32,7 @@ let M = {
     shows: {}, // how often each of them has been shown
     pages: true, // the honeycomb wave between menus
     fps: false,
+    glow: true, // the lighting. See light.js
     gfx: 'auto', // or 'high' or 'fast'
     codes: [], // the codes already used
     tutorial: '',

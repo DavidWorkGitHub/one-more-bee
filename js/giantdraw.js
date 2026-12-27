@@ -1,7 +1,8 @@
 // How the last boss looks: the pieces of the Beekeeper, and everything he, Keith and the machine throw about.
 // The pictures come from giantacts.js. What it all does is in giants.js.
 
-const bit = (kind, name, i = 0) => acting.pic(kind, name, i) || bakery.get('act', kind, name, i)[0];
+const bit = (kind, name, i = 0) =>
+  acting.pic(kind, name, i) || daylight.of(bakery.get('act', kind, name, i)[0]);
 const INK = '#23120a',
   SLEEVE = ['#8e8a80', '#b9b4a8', '#cbc3b0'];
 // A leg or an arm that goes up out of the picture: three flat strips, with an edge

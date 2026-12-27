@@ -55,24 +55,100 @@ const FRAMES = {
 for (const k in CHAMP_MODELS)
   FRAMES['c_' + k] = () => [260, { zoom: 0.262, up: 0.37 }, flaps(CHAMP_MODELS[k])];
 
+// Puts light on a finished picture: bright from above, shade below, and a thin bright edge along the top. It is the same
+// from both sides, because creatures turn round by being mirrored. See light.js
+function relight(img, thick = 1) {
+  const n = img.width,
+    c = document.createElement('canvas'),
+    edge = document.createElement('canvas'),
+    d = (n * 0.011 + 0.6) * thick;
+  c.width = c.height = edge.width = edge.height = n;
+  const x = c.getContext('2d'),
+    y = edge.getContext('2d');
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'source-atop';
+  const q = x.createLinearGradient(0, n * 0.12, 0, n * 0.88);
+  q.addColorStop(0, 'rgba(255,246,206,.34)');
+  q.addColorStop(0.42, 'rgba(255,240,200,.02)');
+  q.addColorStop(0.5, 'rgba(24,18,70,.02)');
+  q.addColorStop(1, 'rgba(24,18,70,.42)');
+  x.fillStyle = q;
+  x.fillRect(0, 0, n, n);
+  y.drawImage(img, 0, 0);
+  y.globalCompositeOperation = 'destination-out';
+  y.drawImage(img, 0, d);
+  y.globalCompositeOperation = 'source-in';
+  y.fillStyle = thick < 1 ? '#ffe2a0' : '#fff2c4';
+  y.fillRect(0, 0, n, n);
+  x.globalAlpha = thick < 1 ? 0.5 : 0.62;
+  x.drawImage(edge, 0, 0);
+  return c;
+}
+// How each boss stands there: a clip, which picture of it, and changes to the camera
+const LOW_POSE = {
+  hornet: ['hero', 12],
+  weaver: ['hero', 12],
+  mantis: ['hero', 12],
+  sarge: ['hero', 12],
+  queen: ['hero', 12],
+  rime: ['hero', 12],
+  toad: ['hero', 12],
+  king: ['hero', 12],
+  bear: ['rest', 2],
+  keeper: ['hero', 12],
+  keith: ['hero', 12],
+  machine: ['hero', 12],
+};
 const RECIPES = {
   flower: (k) => [SCENERY.flower(KIND[k])],
   scene: (name, view, night) => [SCENERY.draw(name, view, night)],
   frames: (name) => frames(...FRAMES[name]()),
-  // one picture out of a clip in bossacts.js
-  act: (kind, name, i) => {
+  // one picture out of a clip in bossacts.js. lit puts the light on it
+  act: (kind, name, i, lit) => {
     const { n, make, once, fit, yaw, cam, size = SHOT[kind][0] } = ACTS[kind][name],
       [, view, room] = SHOT[kind],
       p = i / (once || fit ? n - 1 : n);
-    return [
-      lowpoly.bake(size, make(p, i), {
-        yaw: 0.85 + (yaw ? p * 2 * Math.PI : 0),
-        pitch: 0.22,
-        up: 0.05,
+    const c = lowpoly.bake(size, make(p, i), {
+      yaw: 0.85 + (yaw ? p * 2 * Math.PI : 0),
+      pitch: 0.22,
+      up: 0.05,
+      ...view,
+      zoom: view.zoom / room,
+      ...cam?.(i),
+    });
+    return [lit ? relight(c) : c];
+  },
+  // a boss from down in the grass, with the sun behind it, and then, as parts of the picture:
+  // how far down its feet are, how wide and how tall it is, and how far from the middle. See lowcam.js
+  low: (kind) => {
+    const [name, i, more] = LOW_POSE[kind],
+      { n, make } = ACTS[kind][name],
+      [, view, room] = SHOT[kind],
+      size = 760,
+      c = lowpoly.bake(size, make(i / Math.max(1, n - 1), i), {
+        outline: size / 110,
         ...view,
         zoom: view.zoom / room,
-        ...cam?.(i),
+        yaw: 0.6,
+        pitch: 0.02,
+        ...more,
       }),
+      d = c.getContext('2d').getImageData(0, 0, size, size).data;
+    let [left, top, right, low] = [size, size, 0, 0];
+    for (let y = 0; y < size; y += 2)
+      for (let x = 0; x < size; x += 2)
+        if (d[(y * size + x) * 4 + 3] > 200) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          low = y;
+        }
+    return [
+      relight(c, 0.45),
+      low / size - 0.016,
+      (right - left) / size,
+      (low - top) / size,
+      (left + right) / 2 / size - 0.5,
     ];
   },
   // the swarm, wearing what the player has on. wear is text, so it can be part of a name

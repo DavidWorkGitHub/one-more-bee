@@ -58,7 +58,7 @@ const CHAMPS = {
 const champPic = (k) => bakery.get('frames', 'c_' + k);
 // What they can leave behind: picture, how often, and what happens
 const CHAMP_LOOT = {
-  combs: ['comb', 26, () => ((G.combed = (G.combed || 0) + 8), '8 honeycombs!')],
+  combs: ['comb', 26, () => ((G.combed = (G.combed || 0) + 4), '4 honeycombs!')],
   jelly: ['hive', 18, () => ((M.jelly += 2), '2 royal jelly!')],
   bees: [
     'bee',

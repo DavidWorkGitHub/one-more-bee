@@ -123,6 +123,7 @@ function swapSave(o) {
 // ==== How the game looks and feels ====
 // [name in the save, what it is called, what it does]
 const SWITCHES = [
+  ['glow', 'New lighting', 'Shadows, glow and depth. Turn it off for the classic look'],
   ['shake', 'Screen shake'],
   ['vib', 'Vibration', 'On phones and controllers'],
   ['nums', 'Floating numbers', 'Pollen and damage, as they happen'],
@@ -144,6 +145,11 @@ const picture = {
   get sharp() {
     return M.gfx === 'high' ? 1 : this.STEPS[M.gfx === 'fast' ? 2 : this.step];
   },
+  // 2 is everything, and 1 leaves out the glow in fights. That goes first on a device that can't keep up
+  shine: 2,
+  get glow() {
+    return M.gfx === 'high' ? 2 : M.gfx === 'fast' ? 1 : this.shine;
+  },
   // Slower devices also get fewer drifting specks
   get light() {
     return this.sharp < 1;
@@ -159,6 +165,8 @@ const picture = {
       this.step--;
       this.settled = true;
       paint();
+    } else if (mid > 22 && M.glow && this.shine > 1) {
+      this.shine = 1;
     } else if (mid > 22 && this.step < 2) {
       this.before = mid;
       this.step++;
@@ -239,11 +247,12 @@ function settingsOn() {
       save();
       applySettings();
       if (k === 'vib' && M.vib) rumble(0.7, 160);
+      if (k === 'glow') daylight.renew();
     };
   for (const k in LOOKS)
     $('s_g_' + k).onclick = () => {
       M.gfx = k;
-      Object.assign(picture, { step: 0, before: 0, settled: false, gaps: [] });
+      Object.assign(picture, { step: 0, before: 0, settled: false, gaps: [], shine: 2 });
       for (const n in LOOKS) $('s_g_' + n).setAttribute('aria-pressed', n === k);
       save();
       paint();

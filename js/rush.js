@@ -27,7 +27,7 @@ const rush = (() => {
     FIRST = 3, // cards before the first boss
     HELP = 15, // bees, for whoever would rather have those than a card
     LAST_CARDS = 7, // and for going straight to the Beekeeper
-    COMBS = [5, 40, 60]; // for one boss, for all nine, and for the end
+    COMBS = [2, 20, 40]; // for one boss, for all nine, and for the end
   // How many good hits each of them takes, how hard they bite, and how much stronger the swarm should be each time.
   // As everywhere, a stronger swarm meets a stronger boss, but only part of the way
   const HITS = [8, 8.5, 8.5, 9, 9, 10, 10, 10.5, 11.5, 16, 16, 16],

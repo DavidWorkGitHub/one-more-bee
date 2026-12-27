@@ -470,16 +470,32 @@ const cutscene = (() => {
         rumble(1, 320);
         pump(); // its music starts right here
       }
-      card(t - pre);
+      if (t < pre + CARD || !s.low) card(t - pre);
+      else {
+        s.lowFrom ??= pre + CARD;
+        if (t > s.lowFrom + lowcam.HOLD) {
+          // the game is already there, below
+          g.save();
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.clearRect(0, 0, s.cv.width, s.cv.height);
+          g.restore();
+          s.el.style.background = 'none';
+          draw(now);
+        }
+        lowcam.draw(g, t - s.lowFrom, s);
+      }
     }
     g.restore();
     // black bars, like in a film
-    const bar = H * 0.075 * ease(t / 0.35) * (1 - ease((t - pre - CARD + 0.3) / 0.3));
+    const last = pre + CARD + (s.low ? lowcam.LONG : 0),
+      bar = H * 0.075 * ease(t / 0.35) * (1 - ease((t - last + (s.low ? 0.6 : 0.3)) / 0.3));
     g.fillStyle = '#07040c';
     g.fillRect(0, 0, W, bar);
     g.fillRect(0, H - bar, W, bar + 1);
-    flash((t - pre - CARD + 0.22) / 0.22);
-    if (t > pre + CARD) end(true);
+    if (s.low) flash(1 - Math.abs(t - pre - CARD) / 0.16);
+    else flash((t - last + 0.22) / 0.22);
+    if (s.low && t > pre + 0.6) lowcam.ready(s);
+    if (t > last) end(true);
   }
   function fit() {
     W = s.el.clientWidth || innerWidth;
@@ -519,6 +535,7 @@ const cutscene = (() => {
       cv: el.firstChild,
       t: 0,
       pre: brief ? 0 : show.pre,
+      low: daylight.on && !short && !show.end && !still.matches, // then down into the grass. See lowcam.js
       shake: 0,
       last: performance.now(),
       born: performance.now(),
@@ -556,8 +573,11 @@ const cutscene = (() => {
   // watched is true if nobody skipped it
   function end(watched = false) {
     if (!on) return;
-    const { el, done } = s;
+    const { el, done, low, lowFrom } = s;
     on = false;
+    // it has landed already, so it doesn't have to do that again
+    if (low && lowFrom && G?.boss?.look) G.boss.look.age = 1;
+    lowcam.end();
     el.remove();
     s = null;
     done?.(watched);

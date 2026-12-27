@@ -59,7 +59,7 @@ const sheet = () => Object.assign(document.createElement('canvas'), { width: cv.
 const maps = new Map();
 function map() {
   const b = biome(),
-    name = [b.from, cv.width, cv.height, W].join();
+    name = [b.from, cv.width, cv.height, W, daylight.on].join();
   if (!maps.has(name)) {
     const img = sheet(),
       c = img.getContext('2d'),
@@ -124,6 +124,7 @@ function draw(now) {
   }
   if (fused('hot')) for (const h of G.hz) honeyFlames(h, t);
   g.globalAlpha = 1;
+  daylight.under(G.boss);
   cardsUnder(t);
   champGround(t);
   for (const f of G.fl) {
@@ -136,7 +137,7 @@ function draw(now) {
     g.save();
     g.translate(f.x, f.y);
     g.rotate(Math.sin(t * 1.4 + f.x) * 0.07 + f.c);
-    g.drawImage(FS[f.k === 'std' ? biome().fl[f.c] : f.k], -z / 2, -z / 2, z, z);
+    g.drawImage(daylight.of(FS[f.k === 'std' ? biome().fl[f.c] : f.k]), -z / 2, -z / 2, z, z);
     g.restore();
     if (p < 0.99) {
       g.lineCap = 'round';
@@ -292,6 +293,7 @@ function draw(now) {
     g.fillStyle = biome().from === 9 ? `rgba(255,150,130,${dusk * 0.45})` : `rgba(240,95,40,${dusk * 0.75})`;
     g.fillRect(-5, -5, WW + 10, WH + 10);
   }
+  daylight.over();
   for (const p of G.pa) {
     g.globalAlpha = Math.min(1, p.l * 2);
     const half = Math.min(WW / 2, p.t.length * 5); // long lines stay on the map
@@ -495,7 +497,7 @@ function spr(s, x, y, z, f) {
   g.save();
   g.translate(x, y);
   if (f) g.scale(-1, 1);
-  g.drawImage(s, -z / 2, -z / 2, z, z);
+  g.drawImage(G ? daylight.of(s) : s, -z / 2, -z / 2, z, z);
   g.restore();
 }
 function txt(t, x, y, z, c) {
