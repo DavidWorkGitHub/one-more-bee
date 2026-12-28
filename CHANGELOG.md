@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.34.1
+
+- The house made of books is called **Collection** now. Your cards and your bugs are both still in there.
+
 ## 2.34
 
 - **Nigel, Pip and Gary have gone into the vault.** The snail, the duckling and the frog no longer turn up on the maps or walk past on the main menu, and their pages, achievements and hats are gone too.

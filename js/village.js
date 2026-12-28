@@ -25,8 +25,8 @@ const village = (() => {
         keith: [0.09, 0.535, 128],
         boss: [0.91, 0.535, 116],
         hive: [0.5, 0.66, 242],
-        shop: [0.265, 0.68, 172],
-        books: [0.735, 0.68, 164],
+        shop: [0.248, 0.68, 172],
+        books: [0.752, 0.68, 164],
         dares: [0.895, 0.78, 118],
         tree: [0.1, 0.77, 146],
       },
@@ -108,7 +108,7 @@ const village = (() => {
  ${friends.invite ? '<button class="plank fresh invite" id="b_invite">Add your friend</button>' : ''}
  ${neighbour.here() ? place('b_keith', 'Keith', dot(neighbour.wants() ? 1 : 0, 'favour')) : place('b_empty', 'Empty house')}
  ${place('b_rush', `Boss Rush${rush.open() ? '' : won}`, rush.open() && newRush ? dot('!', 'new') : '')}
- ${place('b_shop', 'Shop', dot(readyCount(), 'crates to open'))}${place('b_books', 'Books')}${place('b_ch', 'Challenges')}
+ ${place('b_shop', 'Shop', dot(readyCount(), 'crates to open'))}${place('b_books', 'Collection')}${place('b_ch', 'Challenges')}
  ${giftWaiting() ? place('b_gift', 'Open me!') : ''}
  <div class="hive" aria-hidden="true"></div>
  ${run ? round('b_c', badge('play'), 'Continue', `<b class="day">Day ${run.day}</b>`, 'play') : round('b_n', badge('play'), 'Play', '', 'play')}

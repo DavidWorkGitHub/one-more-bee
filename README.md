@@ -173,7 +173,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/ui.js`](js/ui.js) | What the main menu's buttons do, upgrade cards and the in-game display |
 | [`js/village.js`](js/village.js) | The main menu: the village, its buttons and everything that moves in it |
 | [`js/places.js`](js/places.js) | The buildings of the village as 3D models |
-| [`js/rooms.js`](js/rooms.js) | The pages with the queens, the royal upgrades and the books |
+| [`js/rooms.js`](js/rooms.js) | The pages with the queens, the royal upgrades and the collection |
 | [`js/settings.js`](js/settings.js) | The settings page, codes and moving a save |
 | [`js/pages.js`](js/pages.js) | The honeycomb wave between menu pages |
 | [`js/letters.js`](js/letters.js) | Builds the chunky low-poly lettering for the title and the studio logo |

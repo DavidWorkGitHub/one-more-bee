@@ -8,7 +8,7 @@ function checkCards() {
   M.cards = {};
   for (const k in UPS) if (Number.isFinite(old[k]) && old[k] >= 1) M.cards[k] = Math.floor(old[k]);
 }
-// The strip on the page with the books
+// The strip on the collection page
 function cardShelf() {
   const n = cardsFound().length,
     all = Object.keys(UPS);
@@ -34,7 +34,7 @@ function openCards() {
     run = R;
   R = null; // the texts are about any run, not about the one that is waiting
   panel(
-    `<div class="row sp wallhead"><h2>Card book</h2><div class="row"><button id="b_shut">Back<small> to the books</small></button></div></div>
+    `<div class="row sp wallhead"><h2>Card book</h2><div class="row"><button id="b_shut">Back<small> to the collection</small></button></div></div>
  <div class="wallsum"><span class="meter" role="img" aria-label="${n} of ${all.length} found"><i style="width:${(n / all.length) * 100}%"></i></span><b>${n} of ${all.length}</b>${Object.values(
    TIER,
  )

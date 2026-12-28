@@ -1,4 +1,4 @@
-// The pages behind the main menu that have no file of their own: the queens, the royal upgrades and the books.
+// The pages behind the main menu that have no file of their own: the queens, the royal upgrades and the collection.
 
 const pageHead = (title, more = '', back = 'hive') =>
   `<div class="row sp wallhead"><h2>${title}</h2><div class="row">${more}<button id="b_shut">Back<small> to the ${back}</small></button></div></div>`;
@@ -73,10 +73,10 @@ function openUpgrades() {
   };
 }
 
-// ==== Books ====
+// ==== Collection: the cards and the bugs ====
 function openBooks() {
   mode = 'form';
-  panel(`${pageHead('Books')}${cardShelf()}${bugBook()}`, 1, 'books');
+  panel(`${pageHead('Collection')}${cardShelf()}${bugBook()}`, 1, 'books');
   $('b_shut').onclick = () => pages.turn(home);
   $('b_cards').onclick = () => pages.turn(openCards);
   bugBookOn();
