@@ -191,6 +191,7 @@ const sharepic = (() => {
       blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
     from.disabled = false;
     if (!blob || mode !== 'over') return;
+    earn('share');
     const url = URL.createObjectURL(blob),
       file = new File([blob], run.file, { type: 'image/png' }),
       canShare = !!navigator.canShare?.({ files: [file] }),

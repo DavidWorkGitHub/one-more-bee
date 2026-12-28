@@ -399,5 +399,6 @@ function takeCard(k) {
   R.up[k] = u(k) + 1;
   if (!now) R.last = k;
   if (built(UPS[k][1])) earn('builder');
+  cardFeats();
   M.cards[k] = (M.cards[k] || 0) + 1;
 }

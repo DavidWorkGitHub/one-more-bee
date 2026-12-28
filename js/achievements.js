@@ -1,5 +1,5 @@
 // Achievements: what they are and who has earned them. The page that shows them is in medals.js.
-// Below that are the messages at the top of the screen, and the hints for a first run.
+// Many more of them are in feats.js. Below that are the messages at the top of the screen, and the hints for a first run.
 
 // ==== The list ====
 // Medals say how hard one is, and how many honeycombs it pays
@@ -287,7 +287,7 @@ const ACH = {
   gang: {
     group: 'boss',
     icon: 'queen',
-    name: 'The whole gang',
+    name: 'Who else wants some?',
     text: 'Beat every boss at least once',
     medal: 'royal',
     goal: () => bossKinds().length,
@@ -544,7 +544,7 @@ for (const k of VAULT) delete ACH[k];
 const achieved = (k) => !!M.ach?.[k],
   payOf = (k) => MEDALS[ACH[k].medal].pay,
   goalOf = (k) => (typeof ACH[k].goal === 'function' ? ACH[k].goal() : ACH[k].goal),
-  gotOf = (k) => Math.min(goalOf(k), ACH[k].have() || 0),
+  gotOf = (k) => Math.max(0, Math.min(goalOf(k), ACH[k].have() || 0)),
   waiting = () => Object.keys(ACH).filter((k) => M.ach?.[k] === 1);
 function earn(k, quiet) {
   M.ach ??= {};
@@ -590,6 +590,7 @@ function nextToast() {
     a = toasts[0];
   t.hidden = !a;
   if (!a) return;
+  if (a.icon) ICONS.need(a.icon);
   t.innerHTML = `${a.img ? `<img src="${a.img}" alt="" width="46" height="46">` : ic(a.icon)}<span><b>${a.title}</b>${a.text}</span>`;
   setTimeout(() => {
     toasts.shift();

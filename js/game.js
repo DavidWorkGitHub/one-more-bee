@@ -448,6 +448,7 @@ function dash() {
     G.dy = dy / d;
   }
   tallyAdd('dashes');
+  G.dashed = 1;
   cardsAtDash();
   if (R.queen === 'lazy') return whistle();
   G.dash = 0.24 * 1.35 ** u('long');
@@ -708,6 +709,7 @@ function step(dt) {
             burst(o.x, o.y, 0.8, '#8be04e');
           }
       if ((G.kills = (G.kills || 0) + 1) >= 10) earn('storm');
+      if (G.kills >= 20) earn('busy');
       cardsAtKill(w, hurt);
       G.stop = 0.04;
       sfx.kill();
@@ -734,6 +736,7 @@ function step(dt) {
     sideDamage(b, hurt, rad, dt, true);
     if (b.ward) b.hp = h0 - (h0 - b.hp) * WARD;
     const bt = dt * (G.slowT > 0 ? 0.5 : 1); // its own time, which can be slower
+    b.time = (b.time || 0) + dt;
     b.t -= bt;
     b.cd -= bt;
     const dx = G.x - b.x,
@@ -781,6 +784,7 @@ function step(dt) {
     if (b.hp <= 0) {
       R.bosses++;
       meet(b.kind, 1);
+      bossFeats(b);
       b.gone = 0;
       b.st = 'beaten';
       b.up = 0;
@@ -827,7 +831,7 @@ function step(dt) {
   });
   G.pa = G.pa.filter((p) => (p.l -= dt * 1.1) > 0);
   if (!b && !G.rung && G.got >= G.quota) {
-    G.rung = 1;
+    G.rung = Math.max(0.01, G.t); // how much of the day was left
     sfx.goal();
   }
   const sec = Math.ceil(G.t);
@@ -836,6 +840,7 @@ function step(dt) {
     if (sec > 0) sfx.tick();
   }
   if (R.bees >= 100) earn('hundred');
+  if (R.bees > (M.tally.swarm || 0)) M.tally.swarm = R.bees;
   if (fallen()) return endDay(false, 'The wasps got every bee');
   if (R.rush) G.t = G.T;
   else if (G.t <= 0 && sunset())
@@ -861,6 +866,7 @@ function endDay(ok, why) {
   const loot = crateDrop();
   dayAchievements();
   dayTally();
+  dayFeats();
   checkQuests();
   R.total += got;
   R.stash += got;

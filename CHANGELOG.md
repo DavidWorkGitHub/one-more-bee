@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.35
+
+**96 more achievements**
+
+- There are 151 now, and 27 of them are secret. They cover everything: flights, fights, bosses, your collection, challenges, and a few odd things to try in the village.
+- The achievements page opens with what is ready to collect and what you are nearly done with. The rest is sorted into groups, so there is no endless list any more.
+- Whatever you have already done counts, so there may be some honeycombs waiting for you.
+
 ## 2.34.1
 
 - The house made of books is called **Collection** now. Your cards and your bugs are both still in there.

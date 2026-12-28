@@ -59,7 +59,11 @@ function dareResult(win, days) {
     pts = score(days),
     old = M.daily?.date === R.daily ? M.daily : null,
     best = !old || pts > old.best;
-  if (!old) bank(COMB.daily);
+  if (!old) {
+    bank(COMB.daily);
+    tallyAdd('dailies');
+  }
+  if (days >= DAYS) earn('dailywin');
   M.daily = {
     date: R.daily,
     best: Math.max(pts, old?.best || 0),

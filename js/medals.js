@@ -1,14 +1,17 @@
 // The achievements page: every medal, how far along it is, and the honeycombs that are waiting to be collected.
 
 const WALL = [
-  ['fly', 'On a flight'],
+  ['fly', 'Flights'],
   ['fight', 'Fights'],
   ['boss', 'Bosses'],
-  ['hive', 'Hive and collection'],
+  ['hive', 'Collection'],
   ['dare', 'Challenges'],
   ['secret', 'Secrets'],
 ];
-const medalPic = (icon) => (achPic(icon) ? `<img src="${bakery.get(...achPic(icon))}" alt="">` : ic(icon));
+const medalPic = (icon) => {
+  ICONS.need(icon);
+  return achPic(icon) ? `<img src="${bakery.get(...achPic(icon))}" alt="">` : ic(icon);
+};
 const combPay = (n) =>
   `${n}<svg aria-hidden="true"><use href="#comb"/></svg><span class="sr"> honeycombs</span>`;
 
@@ -24,7 +27,7 @@ function medal(k) {
  <span class="hexa">${hidden ? '<b aria-hidden="true">?</b>' : medalPic(icon)}</span>
  <div><b>${hidden ? '???' : name}</b><p>${hidden ? secret : text + '.'}</p>${
    all > 1 && !got && !secret
-     ? `<span class="meter"><i style="width:${(n / all) * 100}%"></i></span><small>${fmt(n)} of ${fmt(all)}</small>`
+     ? `<span class="meter"><i style="width:${(n / all) * 100}%"></i></span><small>${n.toLocaleString('en-US')} of ${all.toLocaleString('en-US')}</small>`
      : jelly && !got
        ? `<small>Also gives ${ACH_PAY} royal jelly</small>`
        : ''
@@ -34,11 +37,37 @@ function medal(k) {
      : `<span class="pay">${got ? 'Done' : `<span class="sr">${metal}, </span>${combPay(payOf(k))}`}</span>`
  }</li>`;
 }
+// The page shows one group at a time, because there are far too many for one long list. It opens with what is waiting
+// and with whatever is nearly done
+let shelf = 'next';
+const almost = (k) => (ACH[k].goal ? gotOf(k) / goalOf(k) : 0);
+function nearly() {
+  const left = Object.keys(ACH).filter((k) => !achieved(k) && !ACH[k].hint);
+  return left.sort((a, b) => almost(b) - almost(a)).slice(0, 8);
+}
+function onShelf() {
+  const list = (name, mine) =>
+    mine.length ? `<section><h3>${name}</h3><ul class="wall">${mine.map(medal).join('')}</ul></section>` : '';
+  if (shelf === 'next') return list('Ready to collect', waiting()) + list('Nearly there', nearly());
+  // waiting ones first, and finished ones last
+  const mine = Object.keys(ACH).filter((k) => ACH[k].group === shelf),
+    turn = (k) => (M.ach[k] === 1 ? 0 : M.ach[k] ? 2 : 1);
+  return list(
+    WALL.find(([g]) => g === shelf)[1],
+    mine.sort((a, b) => turn(a) - turn(b)),
+  );
+}
 function openMedals() {
+  shelf = 'next';
+  medalPage();
+}
+function medalPage() {
   mode = 'form';
   checkEarned();
   const all = Object.keys(ACH),
-    got = all.filter(achieved);
+    got = all.filter(achieved),
+    chip = (k, name, note) =>
+      `<button id="g_${k}" aria-pressed="${shelf === k}">${name}${note ? ` <small>${note}</small>` : ''}</button>`;
   panel(
     `<div class="row sp wallhead"><h2>Achievements</h2><div class="row"><button id="b_all" class="go" hidden></button><button id="b_shut">Back<small> to the hive</small></button></div><span class="jel" id="a_bank">${ic('comb')}<span></span></span></div>
  <div class="wallsum"><span class="meter" role="img" aria-label="${got.length} of ${all.length} earned"><i style="width:${(got.length / all.length) * 100}%"></i></span><b>${got.length} of ${all.length}</b>${Object.values(
@@ -49,14 +78,24 @@ function openMedals() {
      return `<span class="tally" style="--m:${m.col}"><i></i>${m.name} ${mine.filter(achieved).length}/${mine.length}</span>`;
    })
    .join('')}</div>
- ${WALL.map(([g, name]) => {
+ <div class="chips shelves">${chip('next', 'Up next')}${WALL.map(([g, name]) => {
    const mine = all.filter((k) => ACH[k].group === g);
-   return `<section><h3>${name}</h3><ul class="wall">${mine.map(medal).join('')}</ul></section>`;
- }).join('')}`,
+   return chip(g, name, `${mine.filter(achieved).length}/${mine.length}`);
+ }).join('')}</div>
+ ${onShelf()}`,
     1,
+    'medals ' + shelf,
   );
+  for (const k of ['next', ...WALL.map(([g]) => g)])
+    $('g_' + k).onclick = () => {
+      if (shelf === k) return;
+      shelf = k;
+      medalPage();
+    };
   purse = M.combs;
   count();
+  const on = $('g_' + shelf);
+  on.parentNode.scrollLeft = on.offsetLeft - 90;
   $('b_shut').onclick = () => pages.turn(home);
   $('b_all').onclick = async () => {
     const list = waiting();
@@ -68,7 +107,7 @@ function openMedals() {
       if (!still.matches) await new Promise((r) => setTimeout(r, 160));
     }
   };
-  for (const k of waiting()) $('c_' + k).onclick = () => collect(k, true);
+  for (const k of waiting()) if ($('c_' + k)) $('c_' + k).onclick = () => collect(k, true);
 }
 
 // ==== Collecting ====
@@ -96,11 +135,14 @@ function collect(k, focus) {
   if (!n) return;
   sfx.buy();
   rumble(0.4, 60);
-  $('a_' + k).outerHTML = medal(k);
-  $('a_' + k).classList.add('pop');
+  // it may be on another shelf
+  if ($('a_' + k)) {
+    $('a_' + k).outerHTML = medal(k);
+    $('a_' + k).classList.add('pop');
+  }
   if (focus) {
     // on to the next one, for keyboards and controllers
-    const next = waiting()[0];
+    const next = waiting().find((n) => $('c_' + n));
     (next ? $('c_' + next) : $('b_shut')).focus({ preventScroll: true });
   }
   if (still.matches || !from) {

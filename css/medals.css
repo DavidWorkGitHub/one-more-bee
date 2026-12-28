@@ -41,6 +41,20 @@
   height: 14px;
   --f: var(--honey);
 }
+.shelves {
+  margin: 14px 0 0;
+}
+.shelves small {
+  margin-left: 3px;
+  font:
+    700 13px/1 Figtree,
+    system-ui,
+    sans-serif;
+  opacity: 0.8;
+}
+.shelves + section {
+  margin-top: 14px;
+}
 /* messages move out of the way of the counter */
 body:has(.wallhead) #toast {
   top: auto;
@@ -263,5 +277,26 @@ body:has(.wallhead) #toast {
   .medal.got .hexa::before {
     width: 44px;
     height: 50px;
+  }
+}
+/* one row that slides sideways, so the list itself isn't pushed off a phone */
+@media (max-width: 680px), (max-height: 480px) {
+  .shelves {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shelves button {
+    flex: none;
+  }
+  .wallsum {
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .wallsum .tally i {
+    width: 13px;
+    height: 15px;
   }
 }

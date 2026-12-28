@@ -13,6 +13,7 @@ function farOver(why) {
   M.jelly += j;
   M.far = Math.max(M.far || 0, done);
   if (done >= 15) earn('far');
+  runFeats(false);
   M.run = null;
   save();
   mode = 'over';
@@ -49,6 +50,7 @@ function over(win, why) {
     else if (!rush.open()) ex += ` That is ${M.wins} of the ${rush.WINS} wins that open Boss Rush.`;
   }
   if (!win && R.day === 1) earn('oops');
+  runFeats(win);
   const extra = (win ? winTime() : '') + dareResult(win, done);
   logRun(win, why);
   M.run = null;

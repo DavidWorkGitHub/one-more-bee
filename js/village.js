@@ -45,6 +45,10 @@ const village = (() => {
     bits = [],
     grown = [], // flowers the player has planted
     walker = null,
+    pokes = 0,
+    planted = 0,
+    splashes = 0,
+    quiet = 0, // for how many seconds nobody has touched anything
     last = 0,
     hush = 0;
   const tall = () => H > W * 1.05,
@@ -123,6 +127,15 @@ const village = (() => {
     if (!b) return;
     b.querySelector('.dot')?.remove();
     b.insertAdjacentHTML('beforeend', dot(friends.news(), 'new'));
+  }
+  // Achievements that are won right here
+  function won(k) {
+    if (achieved(k)) return;
+    earn(k);
+    checkEarned();
+    const b = $('b_ach');
+    b?.querySelector('.dot')?.remove();
+    b?.insertAdjacentHTML('beforeend', dot(waiting().length, 'to collect'));
   }
   const put = (el, x, y, w, h) =>
     el &&
@@ -511,7 +524,9 @@ const village = (() => {
     return k < 1 && !still.matches ? k : 0;
   };
   function draw(t, now) {
-    if (!still.matches) move(Math.max(0, Math.min(0.05, (now - last) / 1000)), now);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    if (!still.matches) move(dt, now);
+    if (mode === 'home' && !tutorial.active && (quiet += dt) > 60) won('rest');
     last = now;
     // two clouds
     const cloud = pic('cloud');
@@ -689,6 +704,7 @@ const village = (() => {
       const [qx, qy, qh] = seat();
       hits.queen = now;
       sfx.boing();
+      if (++pokes === 10) won('poke');
       return say(anyOf(CAST[M.queen].hi), qx, qy - qh * 1.4);
     }
     if (it === 'walker') {
@@ -700,11 +716,13 @@ const village = (() => {
     }
     if (y >= shore() - H * 0.01) {
       sfx.splat();
+      if (++splashes === 15) won('splash');
       return puffs(x, y, 18, ['#ffb52a', '#ffe08a', '#e8890c'], { fall: 700, up: 190, r: 8 });
     }
     if (y > H * (tall() ? 0.36 : 0.47)) {
       if (grown.length > 40) grown.shift();
       grown.push({ x, y, t: now, k: anyOf(PLANTS), h: small() * rnd(0.115, 0.085) });
+      if (++planted === 30) won('garden');
       if (snowy) puffs(x, y, 8, ['#ffffff', '#dcecf6']);
       call(x, y - 24, 26);
       return sfx.gather('std');
@@ -727,12 +745,17 @@ const village = (() => {
   }
   function wake() {
     const nav = $('ov').querySelector('.village');
+    quiet = 0;
     nav.onclick = (e) => {
+      quiet = 0;
       const b = e.target.closest('button');
       if (b) bump(b);
       else tap(e.clientX, e.clientY);
     };
-    nav.onpointermove = (e) => (nav.style.cursor = what(e.clientX, e.clientY) ? 'pointer' : '');
+    nav.onpointermove = (e) => {
+      quiet = 0;
+      nav.style.cursor = what(e.clientX, e.clientY) ? 'pointer' : '';
+    };
     if ($('b_empty'))
       $('b_empty').onclick = () => {
         const s = at('keith');
