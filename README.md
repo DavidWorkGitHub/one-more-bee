@@ -43,6 +43,7 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **9 bosses,** each with attacks of its own: the giant hornet, the web-spinning Weaver, Snip the mantis, Sarge the wasp captain, Vespera, Rime the frost moth, Gulp the toad, Barnaby the Snowball King and Grumble the honey bear. They size up your swarm, and every fight has three stages with an enormous finale between them
 - **Boss intros:** each one makes an entrance with a scene and a theme song of its own. Some take it more seriously than others
 - **Boss Rush:** opens once you have won 10 runs. All nine in a row, with one card in between and one clock for the lot. Race your friends' times. And whoever beats all nine finds out who has been taking the honey: a last boss in three parts, starting with a pair of boots as tall as the trees
+- **Nightmare mode:** win a run, and a red moon comes up over the village. Tap it for one life in the dark, wasps that hunt in packs, beetles that charge, and bosses that get back up for a third wind with an attack nobody has seen. Whoever gets through it wins the nightmare bee
 - **Boss lairs:** every fifth day you can choose to take on a boss for a Boss crate and its key
 - **Challenge mode:** switch on up to 8 extra rules for more jelly, or play the daily challenge, where everyone gets the same queen and rules, and a clock shows how you are doing against your fastest friend
 - **Seven queens with their own voices and rules.** Foxglove never has more than 24 bees, but trains them hard. Dandelion is too lazy to dash and whistles for her drones. Bramble lives off hunting, Primrose buys everything at half price, and Marigold, Thistle and Clover are there too. All against Vespera, the Hornet Queen
@@ -50,13 +51,13 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 - **Save codes:** save online and carry on with another device by typing in four words and a number. No account, name or email address
 - **A picture of every run:** your bee in its outfit with your score, ready to share, copy or save
 - **The Frozen north:** win, keep flying, and days 11 to 15 take you into the snow. Dodge frost moths and beetles with giant snowballs, then face Rime, the Frost Moth. After that, new bosses wait on days 20, 25 and 30
-- **151 achievements,** from bronze to royal, that pay honeycombs for the shop. 27 are secret
+- **161 achievements,** from bronze to royal, that pay honeycombs for the shop. 28 are secret
 - **A neighbour:** if you get to the very end of Boss Rush, somebody very big moves in next door
 - **A card book:** every card you've picked, and shadows of the ones you haven't
 - **A bug book:** turn every creature you've met around in 3D, and read how to beat it
 - **A shop:** collect honeycombs on the maps and spend them on hats, glasses, wings, colours and dash trails for your bees. It's all just for looks
 - **9 crates with 154 skins inside,** from common to mythic. Turn the key, watch the reel slow down and see what bursts out. Find crates by clearing days and beating bosses, or buy them and their keys with honeycombs. The chances are shown, and you never get the same thing twice
-- **13 challenge skins,** and 10 of them are secret, with only a riddle to go on
+- **17 challenge skins,** and 10 of them are secret, with only a riddle to go on
 - **Winter levels** that raise the difficulty after each win
 - **Christmas,** every December: snow, lights, sleigh bells and one free present
 
@@ -83,6 +84,10 @@ Reaching the target gives you a choice: fly home safely, or stay out for more po
 ![Snip the mantis in green flames, with his name in huge letters](docs/intro.png)
 
 ![The Weaver in purple flames, with threads crossing the whole map and the words Web of Doom](docs/finale.png)
+
+| Nightmare mode | Third wind |
+| --- | --- |
+| ![The village in the dark, under a big red moon, with eyes in the trees](docs/nightmare.png) | ![The Hornet Queen in her third wind, in pink flames, with stingers flying everywhere](docs/thirdwind.png) |
 
 | Open a crate | Win a skin |
 | --- | --- |
@@ -165,6 +170,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/bossmodels.js`](js/bossmodels.js) | The newer bosses as 3D models |
 | [`js/bossacts.js`](js/bossacts.js) | Every clip of every boss: walking, striking, resting and more |
 | [`js/rush.js`](js/rush.js) | Boss Rush: the order, the cards in between, and its page |
+| [`js/nightmare.js`](js/nightmare.js) | Nightmare mode: the dark, the moon, packs, the third wind, and its page |
 | [`js/giants.js`](js/giants.js) | The last boss: everything the Beekeeper, Keith and the machine can do |
 | [`js/giantdraw.js`](js/giantdraw.js) | How that looks, from boots to breakfast |
 | [`js/giantmodels.js`](js/giantmodels.js), [`js/giantacts.js`](js/giantacts.js) | The three of them as 3D models, and how they move |
@@ -201,7 +207,7 @@ Players can press **Give feedback** in the game to copy a message with their ans
 | [`js/lowcam.js`](js/lowcam.js) | The moment the camera drops into the grass in front of a boss |
 | [`js/audio.js`](js/audio.js) | Instruments, songs and sound effects |
 | [`js/achievements.js`](js/achievements.js) | The list of achievements, who has earned them, and hints for new players |
-| [`js/feats.js`](js/feats.js) | Another 96 achievements, and counting what they need |
+| [`js/feats.js`](js/feats.js) | Another 106 achievements, and counting what they need |
 | [`js/medals.js`](js/medals.js) | The achievements page, and collecting honeycombs from it |
 | [`js/challenge.js`](js/challenge.js) | Challenge rules and the daily challenge |
 | [`js/feedback.js`](js/feedback.js) | Run log and feedback form |

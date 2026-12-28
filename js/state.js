@@ -49,6 +49,7 @@ let M = {
     supers: {}, // how often each card combo has been made
     fastest: 0, // the fastest win, in tenths of a second
     rush: { laps: [], met: 0, ends: 0, crate: '' }, // the best Boss Rush. See rush.js
+    night: { on: 0, best: 0, wins: 0, seen: 0 }, // nightmare mode. See nightmare.js
     keith: { n: 0, day: '', i: -1, from: 0, seen: 0, hi: 0 }, // the favours for Keith. See neighbour.js
     asked: false, // whether the game has mentioned saving online
     run: null,

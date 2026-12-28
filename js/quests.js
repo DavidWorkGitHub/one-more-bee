@@ -77,6 +77,15 @@ const QUESTS = {
     text: 'Buy 5 rocks from Nigel',
     riddle: 'It does nothing. It costs far too much. You will want five.',
   },
+  // all four come together
+  'coat.nightmare': {
+    goal: 1,
+    have: () => M.night.wins,
+    text: 'Get through a whole nightmare',
+  },
+  'hat.nightmare': { goal: 1, have: () => M.night.wins, text: 'Get through a whole nightmare', quiet: 1 },
+  'face.nightmare': { goal: 1, have: () => M.night.wins, text: 'Get through a whole nightmare', quiet: 1 },
+  'wings.nightmare': { goal: 1, have: () => M.night.wins, text: 'Get through a whole nightmare', quiet: 1 },
   'coat.prism': {
     goal: 0, // all the others, counted below
     have: () => Object.keys(QUESTS).filter((id) => id !== 'coat.prism' && M.own.includes(id)).length,
@@ -104,12 +113,15 @@ function checkQuests(opening) {
   for (const id in QUESTS)
     if (!M.own.includes(id) && progress(id) >= QUESTS[id].goal) {
       M.own.push(id);
+      if (QUESTS[id].quiet) continue; // the one before it has said it all
       const [slot, k] = id.split('.'),
         [name, , tier] = OUTFITS.SHOP[slot].items[k];
       toast({
         img: thumb(slot, k),
-        title: `${OUTFITS.TIERS[tier].name} skin: ${name}`,
-        text: QUESTS[id].text + '. Put it on in the shop.',
+        title: k === 'nightmare' ? 'The nightmare bee' : `${OUTFITS.TIERS[tier].name} skin: ${name}`,
+        text:
+          QUESTS[id].text +
+          (k === 'nightmare' ? '. Horns, eyes, wings and coat are in the shop.' : '. Put it on in the shop.'),
       });
       sfx.prize(tier);
       save();

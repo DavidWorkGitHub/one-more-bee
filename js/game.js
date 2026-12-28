@@ -4,6 +4,7 @@ function newRun(opt = {}) {
   R = {
     daily: opt.daily || null,
     dares: opt.dares || [],
+    night: opt.night ? 1 : 0,
   };
   R = {
     ...R,
@@ -12,11 +13,11 @@ function newRun(opt = {}) {
     stash: 25 * mu('purse'),
     up: {},
     queen: opt.queen || M.queen,
-    winter: opt.daily ? 0 : M.winter,
+    winter: opt.daily || opt.night ? 0 : M.winter,
     buys: 0,
     kills: 0,
     total: 0,
-    life: mu('life'),
+    life: opt.night ? 0 : mu('life'),
     bosses: 0,
     mid: opt.mid || MID[Math.floor(rnd(MID.length))],
     cards: null,
@@ -63,7 +64,10 @@ const FOE = { wasp: 1, beetle: 1.6, fly: 0.7, moth: 0.8, roller: 1.1, spider: 0.
 const foeHp = (k, s) =>
   R.rush
     ? sting(s) * 0.9 * FOE[k]
-    : tough(BAL.foe, sting(s) * punch() ** 0.3 * gamble(), BAL.foeFit, 1.25) * FOE[k] * 1.1 ** R.winter;
+    : tough(BAL.foe, sting(s) * punch() ** 0.3 * gamble(), BAL.foeFit, 1.25) *
+      FOE[k] *
+      1.1 ** R.winter *
+      dread('foe');
 // For a boss everything counts that keeps hurting it: a dash that is ready sooner, poison, guard bees and honey
 const might = () =>
   sting() *
@@ -80,9 +84,10 @@ const bossHp = () =>
       (BOSSES[bossKind()].tough || 1) *
       (inLair() ? BAL.lair : 1) *
       1.2 ** R.winter *
+      (R.night ? 1 + BAL.night.boss * R.day : 1) *
       (dare('boss') ? 1.5 : 1);
 // How many bees an ordinary bite takes
-const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k));
+const nip = (k) => Math.max(k, Math.round(R.bees * BAL.nip * k * dread('nip')));
 // What the swarm can do today, with the place and the weather
 function dayStats() {
   const s = stats();
@@ -245,8 +250,9 @@ const burst = (x, y, s = 1, c = '#fff3cf') => {
 function enemyKind() {
   const r = Math.random();
   if (inNorth()) return r < 0.38 ? 'moth' : r < 0.68 ? 'roller' : 'wasp';
-  if (R.day >= 3 && r < 0.26) return 'beetle';
-  if (R.day >= 6 && r > 0.74) return 'fly';
+  const early = R.night ? 2 : 0; // everybody turns up sooner in a nightmare
+  if (R.day >= 3 - early && r < 0.26) return 'beetle';
+  if (R.day >= 6 - early && r > 0.74) return 'fly';
   return 'wasp';
 }
 function wasp(x, y, k = 'wasp') {
@@ -313,6 +319,7 @@ function gatherFrom(f, dt, part = 1) {
 // Moves one enemy. dx, dy and d point from the enemy to the swarm.
 function moveEnemy(w, dx, dy, d, dt) {
   if (w.champ && champMove(w, dx, dy, d, dt)) return;
+  if (R.night && !w.champ && night.move(w, dx, dy, d, dt)) return;
   w.kx *= 0.92;
   w.ky *= 0.92;
   if (w.k === 'fly') {
@@ -448,7 +455,7 @@ function dash() {
     G.dy = dy / d;
   }
   tallyAdd('dashes');
-  G.dashed = 1;
+  G.dashes = (G.dashes || 0) + 1;
   cardsAtDash();
   if (R.queen === 'lazy') return whistle();
   G.dash = 0.24 * 1.35 ** u('long');
@@ -618,8 +625,14 @@ function step(dt) {
       (dare('foes') ? 0.5 : 1) *
       (R.queen === 'hunter' ? 0.55 : 1) *
       ({ quiet: 2, nest: 0.5 }[R.route] || 1);
-    if (G.ws.length < (2 + R.day) * (dare('foes') || R.route === 'nest' || R.queen === 'hunter' ? 1.6 : 1))
-      wasp(null, null, enemyKind());
+    if (
+      G.ws.length <
+      (2 + R.day) * (dare('foes') || R.route === 'nest' || R.queen === 'hunter' || R.night ? 1.6 : 1)
+    ) {
+      // a whole pack at once, but then it takes longer until the next
+      if (R.night) G.sp *= night.spawn() > 1 ? 1.7 : 0.9;
+      else wasp(null, null, enemyKind());
+    }
   }
   for (const w of G.ws) {
     if (w.born > 0) {
@@ -647,8 +660,10 @@ function step(dt) {
     w.f = (w.st === 'roll' ? w.vx : dx) < 0;
     const ball = w.k === 'roller' && w.arm;
     if (G.dash > 0) {
-      if (d < (rad + (ball ? 34 : 24)) * s.wide + (w.big || 0) && !w.gone && !G.hit.has(w)) {
+      if (d < (rad + (ball ? 34 : 24)) * s.wide + (w.big || 0) && !w.gone && !G.hit.has(w) && !(w.slip > 0)) {
         G.hit.add(w);
+        const spent = w.st === 'spent'; // out of breath, with its belly showing
+        w.tired = spent;
         w.st = 'hover';
         w.t = 1.7;
         w.kx = (-dx / d) * 420;
@@ -658,7 +673,7 @@ function step(dt) {
         G.didHit = 1;
         if (u('venom')) poison(w, hurt);
         const hard = hurt * cardsAtHit(w, hurt),
-          armour = w.arm;
+          armour = w.arm && !spent;
         if (armour) {
           crack(w);
           ball ? sfx.smash() : sfx.clank();
@@ -691,7 +706,11 @@ function step(dt) {
     ) {
       w.cd = 1.3;
       if (!champBite(w))
-        lose(nip(champNip(w) || (w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1)), w.x, w.y);
+        lose(
+          nip(champNip(w) || (w.st === 'charge' ? 3 : w.k === 'beetle' || (ball && w.st === 'roll') ? 2 : 1)),
+          w.x,
+          w.y,
+        );
       w.kx = (-dx / d) * 300;
       w.ky = (-dy / d) * 300;
       if (u('thorn')) w.hp -= w.max * 0.8 * u('thorn');
@@ -701,6 +720,7 @@ function step(dt) {
       if (!w.champ) meet(w.k, 1);
       else champBeaten(w);
       if (G.dash > 0) tallyBest('combo', (G.combo = (G.combo || 0) + 1));
+      if (R.night) night.beaten(w);
       if (u('chain')) G.cd = 0;
       if (u('plague') && w.pz > 0)
         for (const o of G.ws)
@@ -781,7 +801,7 @@ function step(dt) {
       lose(bossBite(b.st === 'rush' || b.st === 'roll' ? 2 : 1), b.x, b.y);
     }
     stages(b);
-    if (b.hp <= 0) {
+    if (b.hp <= 0 && !(R.night && night.rise(b))) {
       R.bosses++;
       meet(b.kind, 1);
       bossFeats(b);
@@ -876,7 +896,8 @@ function endDay(ok, why) {
   if (won) sfx.win();
   else sfx.day();
   // the bees that were only knocked away find their way back
-  const back = G.boss ? Math.floor((G.lost - G.home) * (1 - (1 - BAL.home) * (2 / 3) ** u('search'))) : 0;
+  const back =
+    G.boss && !R.night ? Math.floor((G.lost - G.home) * (1 - (1 - BAL.home) * (2 / 3) ** u('search'))) : 0;
   const extra = cardsAtDusk(),
     lap = lapDone();
   R.bees += back;

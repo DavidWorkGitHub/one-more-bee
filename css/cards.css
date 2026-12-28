@@ -87,7 +87,7 @@
 }
 .leafcard.unseen {
   color: var(--cream);
-  background: var(--slab) #164a3f;
+  background: var(--slab) var(--leafm);
 }
 .leafcard.unseen .art {
   background: color-mix(in srgb, var(--f) 26%, #0d352d);

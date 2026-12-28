@@ -75,10 +75,10 @@ function champsAtDawn() {
   G.fuses = [];
   G.loot = [];
   G.banner = null;
-  if (G.boss || R.day < 3 || tutorial.active) return;
+  if (G.boss || R.day < (R.night ? 2 : 3) || tutorial.active) return;
   const likely = (R.day < 5 ? 0.65 : R.day < 8 ? 0.85 : 1) * (R.route === 'quiet' ? 0.5 : 1),
     kinds = Object.keys(CHAMPS).filter((k) => k !== R.champ && (R.day > 5 || k !== 'giant'));
-  for (const at of R.day > 11 ? [0.8, 0.45] : [0.74]) {
+  for (const at of R.day > (R.night ? 4 : 11) ? [0.8, 0.45] : [0.74]) {
     if (Math.random() > likely) continue;
     const k = kinds.splice(Math.floor(rnd(kinds.length)), 1)[0];
     G.champs.push({ k, at });

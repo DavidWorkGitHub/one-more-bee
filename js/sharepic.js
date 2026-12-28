@@ -153,7 +153,15 @@ const sharepic = (() => {
       queen = CAST[R.queen].name,
       rules = R.dares.length;
     return {
-      title: win ? 'The hive survives!' : far ? `${days} days survived` : `Made it to day ${R.day}`,
+      title: R.night
+        ? win
+          ? 'I woke up!'
+          : `${days} ${days === 1 ? 'night' : 'nights'} in the dark`
+        : win
+          ? 'The hive survives!'
+          : far
+            ? `${days} days survived`
+            : `Made it to day ${R.day}`,
       line: [
         R.daily
           ? `Daily challenge, ${niceDate(R.daily)}`
@@ -162,6 +170,7 @@ const sharepic = (() => {
             : `Flying with ${queen}`,
         !R.daily && rules && `${rules} extra rule${rules > 1 ? 's' : ''}`,
         !R.daily && R.winter && `Winter ${R.winter}`,
+        R.night && 'Nightmare mode',
       ]
         .filter(Boolean)
         .join('. '),
@@ -177,7 +186,7 @@ const sharepic = (() => {
             .map((k) => UPS[k][0]),
         ),
       ],
-      words: `${win ? 'I saved the hive' : `I made it to day ${R.day}`} in One More Bee! Can you beat it? https://${LINK}/`,
+      words: `${R.night ? (win ? 'I got through a whole nightmare' : `I lasted ${days} ${days === 1 ? 'night' : 'nights'} of nightmare mode`) : win ? 'I saved the hive' : `I made it to day ${R.day}`} in One More Bee! Can you beat it? https://${LINK}/`,
       file: `one-more-bee-day-${days + (win ? 0 : 1)}.png`,
     };
   }

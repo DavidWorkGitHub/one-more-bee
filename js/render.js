@@ -54,7 +54,9 @@ function paint() {
     // the village is the main menu, and stays there behind its pages. The meadow at sunset is for days and results
     village.on = mode !== 'draft' && mode !== 'over';
     (village.on ? village.paint : scene)(c);
+    if (!village.on && night.is()) night.dusk(c, cv.width, cv.height);
   }
+  night.dress();
 }
 const sheet = () => Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height });
 // The ground, trees and rocks of an area. The last two are kept, so a day in the same place starts at once.
@@ -62,13 +64,14 @@ const sheet = () => Object.assign(document.createElement('canvas'), { width: cv.
 const maps = new Map();
 function map() {
   const b = biome(),
-    name = [b.from, cv.width, cv.height, W, daylight.on].join();
+    name = [b.from, cv.width, cv.height, W, daylight.on, R.night].join();
   if (!maps.has(name)) {
     const img = sheet(),
       c = img.getContext('2d'),
       was = solid;
     c.scale(D * Z, D * Z);
     field(c, b);
+    if (R.night) night.dusk(c, cv.width, cv.height);
     if (maps.size > 1) maps.delete(maps.keys().next().value);
     maps.set(name, { img, solid });
     solid = was;
@@ -77,6 +80,7 @@ function map() {
 }
 const wrap = (v, m) => ((v % m) + m) % m;
 function ambient(now) {
+  if (R.night) return night.embers(g, still.matches ? 0 : now / 1000, WW, WH, picture.light ? 12 : 26);
   const b = biome().from,
     t = still.matches ? 0 : now / 1000,
     w = R.winter > 0 || b === 11,
@@ -288,17 +292,18 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   ambient(now);
-  if (!still.matches && !picture.light && biome().from !== 9 && wx() !== 'mist')
+  if (!still.matches && !picture.light && !R.night && biome().from !== 9 && wx() !== 'mist')
     for (let i = 0; i < 3; i++)
       g.drawImage(cloud, wrap(i * 430 + t * 16, WW + 500) - 450, i * WH * 0.3 - 90, 460, 330);
   weather(t);
   cardsVeil();
   const dusk = Math.max(0, 0.55 - G.t / G.T) * 0.62;
-  if (dusk > 0) {
+  if (dusk > 0 && !R.night) {
     g.fillStyle = biome().from === 9 ? `rgba(255,150,130,${dusk * 0.45})` : `rgba(240,95,40,${dusk * 0.75})`;
     g.fillRect(-5, -5, WW + 10, WH + 10);
   }
   daylight.over();
+  if (R.night) night.veil(t);
   for (const p of G.pa) {
     g.globalAlpha = Math.min(1, p.l * 2);
     const half = Math.min(WW / 2, p.t.length * 5); // long lines stay on the map
@@ -313,14 +318,16 @@ function draw(now) {
     g.fillStyle = 'rgba(15,58,51,.93)';
     g.fillRect(0, y - 62, WW, 116);
     txt(
-      `${R.rush ? rush.label() : `Day ${R.day}`}: ${b ? bossName(b) : R.route ? ROUTES[R.route][1] : biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
+      `${R.rush ? rush.label() : `${R.night ? 'Night' : 'Day'} ${R.day}`}: ${b ? bossName(b) : R.route ? ROUTES[R.route][1] : biome().name}${wx() === 'clear' ? '' : ', ' + WX[wx()][0].toLowerCase()}`,
       WW / 2,
       y - 8,
       Math.min(40, WW / 15),
       '#fff3cf',
     );
     txt(
-      b ? BOSSES[b.kind].hint : `Gather ${fmt(G.quota)} pollen before sunset`,
+      b
+        ? BOSSES[b.kind].hint
+        : `Gather ${fmt(G.quota)} pollen before ${R.night ? 'the moon is down' : 'sunset'}`,
       WW / 2,
       y + 30,
       Math.min(21, WW / 24),
@@ -511,7 +518,7 @@ function txt(t, x, y, z, c) {
   g.textAlign = 'center';
   g.lineJoin = 'round';
   g.lineWidth = z / 4.5;
-  g.strokeStyle = '#0b2b26';
+  g.strokeStyle = R?.night ? '#1c0828' : '#0b2b26';
   g.strokeText(t, x, y);
   g.fillStyle = c;
   g.fillText(t, x, y);

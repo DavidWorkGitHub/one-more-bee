@@ -9,7 +9,7 @@
 
 const village = (() => {
   const T = Math.PI * 2,
-    snowy = CHRISTMAS > 0,
+    winter = CHRISTMAS > 0,
     // left to right and top to bottom as parts of the screen, and how tall. Things stand on that spot
     PLAN = {
       tall: {
@@ -44,6 +44,9 @@ const village = (() => {
     bees = [],
     bits = [],
     grown = [], // flowers the player has planted
+    snowy = winter, // there is no snow in a nightmare
+    dark = false,
+    stares = [], // where something looks out of the trees
     walker = null,
     pokes = 0,
     planted = 0,
@@ -53,9 +56,20 @@ const village = (() => {
     hush = 0;
   const tall = () => H > W * 1.05,
     small = () => Math.min(W, H),
-    pic = (name) => bakery.get('place', titled(name))[0],
+    pic = (name) => (dark ? night.dim(bakery.get('place', name)[0]) : bakery.get('place', titled(name))[0]),
     // everything is measured in this, so it fits any screen
-    unit = () => Math.min(W * (tall() ? 1.7 : 1), H * 1.5);
+    unit = () => Math.min(W * (tall() ? 1.7 : 1), H * 1.5),
+    // the red moon: where it is, and how big
+    moon = () => {
+      const r = unit() * (tall() ? 0.066 : 0.077);
+      return tall() ? [Math.min(W * 0.815, W - r * 0.9), H * 0.172, r] : [W * 0.735, H * 0.2, r];
+    };
+  // Is it day or night? Asked again every time the village is painted or its buttons are made
+  function clock() {
+    dark = night.is();
+    snowy = winter && !dark;
+    LAND = dark ? LANDS.dark : winter ? LANDS.snow : LANDS.green;
+  }
 
   // ==== Where things are ====
   const picOf = (id) =>
@@ -101,22 +115,25 @@ const village = (() => {
   const place = (id, name, more = '') =>
     `<button class="spot" id="${id}"><span class="plank">${name}</span>${more}</button>`;
   function menu() {
+    clock();
     const run = M.run,
+      red = run ? run.night : dark,
       medals = dot(waiting().length, 'to collect'),
       won = `<small class="sofar">${M.wins}/${rush.WINS}<span class="sr"> runs won</span></small>`,
       newRush = !M.rush.laps.length && !M.rush.ends;
     return `<nav class="village" aria-label="Main menu"><h1 class="logo">${logo}${ic('bee')}</h1>
  <p id="tapm" ${ac && ac.state === 'running' ? 'hidden' : ''}>Tap anywhere for music</p>
- <button class="chip" id="b_me">${ic('face_' + M.queen)}<span><b>${CAST[M.queen].name}</b><small>Wins: ${M.wins}</small></span></button>
+ <button class="chip" id="b_me">${ic('face_' + M.queen)}<span><b>${CAST[M.queen].name}</b><small>${dark ? `Longest night: ${M.night.best || '-'}` : `Wins: ${M.wins}`}</small></span></button>
  <div class="chip purse"><span>${ic('comb')}${fmt(M.combs)}<span class="sr"> honeycombs</span></span><span>${badge('jelly')}${fmt(M.jelly)}<span class="sr"> royal jelly</span></span></div>
  ${friends.invite ? '<button class="plank fresh invite" id="b_invite">Add your friend</button>' : ''}
  ${neighbour.here() ? place('b_keith', 'Keith', dot(neighbour.wants() ? 1 : 0, 'favour')) : place('b_empty', 'Empty house')}
  ${place('b_rush', `Boss Rush${rush.open() ? '' : won}`, rush.open() && newRush ? dot('!', 'new') : '')}
  ${place('b_shop', 'Shop', dot(readyCount(), 'crates to open'))}${place('b_books', 'Collection')}${place('b_ch', 'Challenges')}
- ${giftWaiting() ? place('b_gift', 'Open me!') : ''}
+ ${giftWaiting() && !dark ? place('b_gift', 'Open me!') : ''}
+ ${night.open() ? place('b_moon', dark ? 'Wake up' : 'Nightmare', M.night.seen ? '' : dot('!', 'new')) : ''}
  <div class="hive" aria-hidden="true"></div>
- ${run ? round('b_c', badge('play'), 'Continue', `<b class="day">Day ${run.day}</b>`, 'play') : round('b_n', badge('play'), 'Play', '', 'play')}
- ${run ? '<button class="plank fresh" id="b_n">New run</button>' : ''}
+ ${run ? round('b_c', badge('play'), 'Continue', `<b class="day">${red ? 'Night' : 'Day'} ${run.day}</b>`, red ? 'play red' : 'play') : round('b_n', badge('play'), dark ? 'Nightmare' : 'Play', '', dark ? 'play red' : 'play')}
+ ${run ? `<button class="plank fresh" id="b_n">New run</button>` : ''}
  ${round('b_queens', ic('face_' + M.queen), 'Queens')}${round('b_up', badge('jelly'), 'Upgrades')}${round('b_ach', badge('trophies'), 'Trophies', medals)}
  ${friends.ready() ? round('b_pals', ic('pals'), 'Friends', dot(friends.news(), 'new')) + round('b_set', badge('cog'), 'Settings', '', 'little') : round('b_set', badge('cog'), 'Settings')}
  <p class="bubble" role="status" hidden></p></nav>`;
@@ -175,6 +192,10 @@ const village = (() => {
       x += s + gap;
     });
     if ($('b_pals')) put($('b_set'), 12, P ? 62 : 64, 46, 50);
+    if ($('b_moon')) {
+      const [x, y, r] = moon();
+      put($('b_moon'), x - r, y - r, r * 2, r * 2);
+    }
     // the sign for a new run stands above Play, or beside it where there is no room for that
     if (M.run) {
       const b = $('b_n'),
@@ -201,27 +222,39 @@ const village = (() => {
   }
 
   // ==== What never moves ====
-  const LAND = snowy
-    ? {
-        sky: ['#4f9fcb', '#93cbe2', '#d6ebf2', '#ffe6cf'],
-        far: ['#d3e8f3', '#a9cde2'],
-        mid: ['#e2f0f8', '#b4d3e6'],
-        ground: ['#fbfdff', '#e3eff7', '#c9dfed'],
-        path: ['#c3ab8c', '#eadcc0'],
-        stone: '#f1e6cd',
-        beds: ['poppy', 'daisy', 'mallow', 'poppy', 'mallow', 'daisy'],
-        stem: '#3d7d4a',
-      }
-    : {
-        sky: ['#3fb4cc', '#7fd6d2', '#c9efd0', '#fff0b4'],
-        far: ['#b6e6cf', '#8fd2b4'],
-        mid: ['#8fd6a0', '#66bd84'],
-        ground: ['#a4e06a', '#6cc050', '#4ba648'],
-        path: ['#c9b06c', '#e8d59a'],
-        stone: '#eedca6',
-        beds: ['poppy', 'daisy', 'cosmos', 'aster', 'cosmos', 'daisy'],
-        stem: '#3f8f3a',
-      };
+  const LANDS = {
+    dark: {
+      sky: ['#12061f', '#3a0d33', '#7a1a35', '#c23a2c'],
+      far: ['#3a1238', '#22092a'],
+      mid: ['#2a1238', '#180a28'],
+      ground: ['#312659', '#241a48', '#150e33'],
+      path: ['#120c26', '#3d3258'],
+      stone: '#463a63',
+      beds: ['poppy', 'poppy', 'poppy', 'poppy', 'poppy', 'poppy'],
+      stem: '#1f3a2c',
+    },
+    snow: {
+      sky: ['#4f9fcb', '#93cbe2', '#d6ebf2', '#ffe6cf'],
+      far: ['#d3e8f3', '#a9cde2'],
+      mid: ['#e2f0f8', '#b4d3e6'],
+      ground: ['#fbfdff', '#e3eff7', '#c9dfed'],
+      path: ['#c3ab8c', '#eadcc0'],
+      stone: '#f1e6cd',
+      beds: ['poppy', 'daisy', 'mallow', 'poppy', 'mallow', 'daisy'],
+      stem: '#3d7d4a',
+    },
+    green: {
+      sky: ['#3fb4cc', '#7fd6d2', '#c9efd0', '#fff0b4'],
+      far: ['#b6e6cf', '#8fd2b4'],
+      mid: ['#8fd6a0', '#66bd84'],
+      ground: ['#a4e06a', '#6cc050', '#4ba648'],
+      path: ['#c9b06c', '#e8d59a'],
+      stone: '#eedca6',
+      beds: ['poppy', 'daisy', 'cosmos', 'aster', 'cosmos', 'daisy'],
+      stem: '#3f8f3a',
+    },
+  };
+  let LAND = LANDS.green;
   // Whatever is drawn again and again gets a copy in exactly the right size, which is a lot quicker to draw
   let copies = {};
   const copy = (name, w, h) =>
@@ -261,11 +294,12 @@ const village = (() => {
     c.moveTo(x, y);
     c.quadraticCurveTo(x + h * 0.08, y - h * 0.4, x, y - h * 0.66);
     c.stroke();
-    c.drawImage(FS[k], x - s / 2, y - h * 0.7 - s / 2, s, s);
+    c.drawImage(dark ? night.dim(FS[k]) : FS[k], x - s / 2, y - h * 0.7 - s / 2, s, s);
   }
   // How high the honey stands at the bottom of the screen
   const shore = () => H * (tall() ? 0.865 : 0.835);
   function paint(c) {
+    clock();
     look();
     const P = tall(),
       { mesh, ramp, hill, sun, rgb } = SCENERY,
@@ -274,13 +308,25 @@ const village = (() => {
       land = (y, a, p, cols, step, deep = 0.2) =>
         hill(c, W, H, { y, a, p, cols, step, deep: H * deep, cell: Math.max(34, small() / 12), bump: 0.05 });
     mesh(c, -10, -10, W + 20, gy * 1.25, u / 13, (_, y) => ramp(LAND.sky, y / gy), 0.03, 3);
-    const sx = W * (P ? 0.72 : 0.33),
-      sy = gy * (P ? 0.66 : 0.5);
-    c.drawImage(glow, sx - u * 0.2, sy - u * 0.2, u * 0.4, u * 0.4);
-    sun(c, sx, sy, u * 0.062, [
-      [1, '#ffe27a', '#ffd65a'],
-      [0.74, '#fff2b0', '#ffeb94'],
-    ]);
+    if (!dark) {
+      // on a tall screen the sun moves over when there is a moon as well
+      const sx = W * (P ? (night.open() ? 0.17 : 0.72) : 0.33),
+        sy = gy * (P ? (night.open() ? 0.76 : 0.66) : 0.5);
+      c.drawImage(glow, sx - u * 0.2, sy - u * 0.2, u * 0.4, u * 0.4);
+      sun(c, sx, sy, u * 0.062, [
+        [1, '#ffe27a', '#ffd65a'],
+        [0.74, '#fff2b0', '#ffeb94'],
+      ]);
+    }
+    if (night.open()) {
+      const [x, y, r] = moon();
+      if (dark) {
+        night.shine(c, x, y, r * 5, night.BLOOD, 0.45);
+        night.shine(c, x, y, r * 2.3, night.BLOOD, 0.6);
+      } else c.globalAlpha = 0.82; // in daylight it is only a pale one
+      night.moon(c, x, y, r * (dark ? 1 : 0.8));
+      c.globalAlpha = 1;
+    }
     land(gy * 0.84, gy * 0.13, 3.7, LAND.far, 9);
     let f = land(gy * 0.94, gy * 0.05, 0.6, LAND.mid, 11);
     // two even rows of pines, and the bigger trees in front of them
@@ -307,9 +353,16 @@ const village = (() => {
       [0.78, 0.14, 'tree.pink'],
       [0.9, 0.16, 'tree.green'],
       [1, 0.21, 'tree.deep'],
-    ].forEach(([x, h, name], i) =>
-      stand(c, name, x * W, f(x * W) + u * 0.02, u * h * (P ? 0.72 : 1), { flip: i % 2 }),
-    );
+    ].forEach(([x, h, name], i) => {
+      const size = u * h * (P ? 0.72 : 1),
+        y = f(x * W) + u * 0.02;
+      stand(c, dark ? 'tree.deep' : name, x * W, y, size, { flip: i % 2 });
+      stares[i] = [
+        Math.max(16, Math.min(W - 16, x * W + size * 0.16 * (i % 2 ? 1 : -1))),
+        y - size * 0.6,
+        size * 0.055,
+      ];
+    });
 
     // the paths all meet in front of the hive
     const px = W / 2,
@@ -362,8 +415,8 @@ const village = (() => {
         c.lineTo(-4, H + 4);
       };
     for (const [off, col] of [
-      [-H * 0.014, '#fff0bd'],
-      [0, '#ffd66b'],
+      [-H * 0.014, dark ? '#a8412f' : '#fff0bd'],
+      [0, dark ? '#8f2720' : '#ffd66b'],
     ]) {
       lake(off);
       c.fillStyle = col;
@@ -372,7 +425,8 @@ const village = (() => {
     c.save();
     lake(H * 0.01);
     c.clip();
-    const honey = (_, y) => ramp(['#ffc94a', '#f9ad1e', '#e58d0c'], (y - ly) / (H * 0.18));
+    const cols = dark ? ['#8a2320', '#69151c', '#400a18'] : ['#ffc94a', '#f9ad1e', '#e58d0c'],
+      honey = (_, y) => ramp(cols, (y - ly) / (H * 0.18));
     mesh(c, -10, ly - H * 0.08, W + 20, H * 0.32, u / 17, honey, 0.05, 9);
     c.restore();
 
@@ -500,7 +554,7 @@ const village = (() => {
           life: 1,
           fade: 0.5,
           r: s.h * 0.055,
-          col: 'rgba(255,255,255,.75)',
+          col: dark ? 'rgba(150,120,190,.45)' : 'rgba(255,255,255,.75)',
           fall: -6,
           smoke: 1,
         });
@@ -528,12 +582,15 @@ const village = (() => {
     if (!still.matches) move(dt, now);
     if (mode === 'home' && !tutorial.active && (quiet += dt) > 60) won('rest');
     last = now;
-    // two clouds
-    const cloud = pic('cloud');
-    for (const [i, y, s] of [
-      [0, 0.11, 1],
-      [1, 0.2, 0.62],
-    ]) {
+    // two clouds, or a few dark ones that pass in front of the moon
+    if (dark) wisps(t);
+    const cloud = !dark && pic('cloud');
+    for (const [i, y, s] of dark
+      ? []
+      : [
+          [0, 0.11, 1],
+          [1, 0.2, 0.62],
+        ]) {
       const w = small() * 0.24 * s,
         h = (w * cloud.height) / cloud.width,
         x = ((t * (6 + i * 4) + i * W * 0.6 + W * 0.1) % (W + w * 2)) - w;
@@ -547,7 +604,9 @@ const village = (() => {
       qy,
       () => {
         const s = qh * 1.7,
-          flap = bakery.get('frames', 'q_' + M.queen)[[0, 1, 2, 1][Math.floor(t * 14) % 4]];
+          own = bakery.get('frames', 'q_' + M.queen)[[0, 1, 2, 1][Math.floor(t * 14) % 4]],
+          flap = dark ? night.dim(own) : own;
+        if (dark) night.shine(g, qx, qy - qh * 0.4, qh * 1.5, night.GLOW, 0.3);
         shadow(g, qx, qy, qh * 0.42, qh * 0.1, 0.24);
         g.drawImage(flap, qx - s / 2, qy - hop - s * 0.86, s, s);
       },
@@ -565,6 +624,7 @@ const village = (() => {
           g.restore();
         },
       ]);
+    if (dark) peek(t);
     list.sort((a, b) => a[0] - b[0]).forEach(([, go]) => go());
     for (const q of bits) {
       g.globalAlpha = Math.min(1, q.life * 1.6);
@@ -577,13 +637,57 @@ const village = (() => {
     const size = Math.max(26, small() * 0.056);
     for (const b of bees)
       spr(
-        beeS[Math.floor(t * 26 + b.k) % 3],
+        dark ? night.dim(beeS[Math.floor(t * 26 + b.k) % 3]) : beeS[Math.floor(t * 26 + b.k) % 3],
         b.x,
         b.y + Math.sin(t * 5 + b.k) * 2,
         size * (0.95 + (b.k % 4) * 0.12),
         b.left,
       );
     if (snowy) festive.snow(g, t);
+    if (dark) night.embers(g, t, W, H, picture.light ? 10 : 22);
+  }
+  // Thin dark clouds that drift past the moon
+  function wisps(t) {
+    const [x, y, r] = moon();
+    [
+      [-0.42, 2.2, 1.6],
+      [0.3, 1.7, 2.3],
+      [0.62, 1.3, 1.1],
+    ].forEach(([up, wide, speed], i) => {
+      const w = wide * r,
+        span = r * 9,
+        X = x + ((((t * speed * 5 + i * span * 0.37) % span) + span) % span) - span / 2,
+        Y = y + up * r;
+      g.globalAlpha = 0.85 * Math.min(1, (1 - Math.abs(X - x) / (span / 2)) * 3);
+      for (const [col, h, low] of [
+        ['#2a0d33', 0.24, 0.13],
+        ['#451741', 0.15, 0],
+      ]) {
+        g.fillStyle = col;
+        g.beginPath();
+        for (const [a, b] of [
+          [-0.5, 0],
+          [-0.24, -h],
+          [0.1, -h * 0.6],
+          [0.28, -h * 0.9],
+          [0.55, 0],
+          [0.2, low],
+          [-0.25, low * 0.6],
+        ])
+          g.lineTo(X + a * w, Y + b * r);
+        g.fill();
+      }
+    });
+    g.globalAlpha = 1;
+  }
+  // Eyes in the trees. They blink, and now and then they are gone for a while
+  function peek(t) {
+    stares.forEach(([x, y, s], i) => {
+      const k = (t * 0.13 + i * 0.37) % 1,
+        blink = Math.sin(t * 1.7 + i * 5) > 0.985 || k > 0.8;
+      if (blink && !still.matches) return;
+      night.eyes(g, x, y, Math.max(5, s));
+    });
   }
   function building(s, t, now) {
     const k = since(s.id, now, 620),
@@ -594,18 +698,35 @@ const village = (() => {
       shade: 0,
       after: (w, h) => snowy && lights(s.id, w, h, t),
     });
+    if (dark) lanterns(s, t);
     if (s.id === 'tree') presents(s);
     if (s.name === 'cottage.home') {
       const size = s.h * 0.98;
       shadow(g, s.x + s.w * 0.6, s.y + s.h * 0.04, size * 0.24, size * 0.05, 0.2);
       g.drawImage(
-        neighbour.picture(t),
+        dark ? night.dim(neighbour.picture(t)) : neighbour.picture(t),
         s.x + s.w * 0.6 - size / 2,
         s.y + s.h * 0.05 - size * 0.9,
         size,
         size,
       );
     }
+  }
+  // Light from inside: where it is as parts of the building, how far it reaches, and its colour
+  const LAMPS = {
+    boss: [0, 0.3, 0.95, 'FIRE', 0.85],
+    shop: [0.08, 0.36, 0.6, 'GLOW', 0.5],
+    books: [-0.1, 0.24, 0.5, 'GLOW', 0.5],
+    hive: [0, 0.34, 0.36, 'GLOW', 0.6],
+    keith: [0.02, 0.4, 0.55, 'GLOW', 0.4],
+  };
+  function lanterns(s, t) {
+    const l = LAMPS[s.id];
+    if (!l || s.name === 'cottage.empty') return;
+    const [x, y, r, col, a] = l,
+      flicker = still.matches ? 1 : 0.88 + 0.12 * Math.sin(t * 9 + s.x) * Math.sin(t * 5.3);
+    night.shine(g, s.x + x * s.w, s.y - y * s.h, r * s.h, night[col], a * flicker);
+    if (s.id === 'boss') night.eyes(g, s.x, s.y - s.h * 0.34, s.h * 0.12);
   }
   // The strings of lights at Christmas, as parts of the picture they hang on
   const WIRES = {
@@ -717,7 +838,11 @@ const village = (() => {
     if (y >= shore() - H * 0.01) {
       sfx.splat();
       if (++splashes === 15) won('splash');
-      return puffs(x, y, 18, ['#ffb52a', '#ffe08a', '#e8890c'], { fall: 700, up: 190, r: 8 });
+      return puffs(x, y, 18, dark ? ['#8f2720', '#c2392c', '#5c0f1a'] : ['#ffb52a', '#ffe08a', '#e8890c'], {
+        fall: 700,
+        up: 190,
+        r: 8,
+      });
     }
     if (y > H * (tall() ? 0.36 : 0.47)) {
       if (grown.length > 40) grown.shift();
@@ -767,9 +892,15 @@ const village = (() => {
 
   // What the menu can't open without
   for (const name of 'hive cloud fence pine.deep pine.green tree.green tree.deep tree.lime tree.pink stall books cave.shut cave.open cottage.empty cottage.home target'
-    .concat(snowy ? ' tuft.snow xmas gift.red gift.blue gift.green' : ' tuft.1')
+    .concat(winter ? ' tuft.snow xmas gift.red gift.blue gift.green' : ' tuft.1')
     .split(' '))
     bakery.want(true, 'place', titled(name));
+  // and the village without snow, for whoever can switch the lights off
+  if (winter && SAVED?.wins > 0)
+    for (const name of 'hive cloud fence pine.deep pine.green tree.deep stall books cave.shut cave.open cottage.empty cottage.home target tuft.1'.split(
+      ' ',
+    ))
+      bakery.want(!!SAVED.night?.on, 'place', name);
   for (const name of ['play', 'jelly', 'trophies', 'cog']) bakery.want(true, 'badge', name);
   for (const k in QUEENS) bakery.want(k === (SAVED?.queen || 'honey'), 'frames', 'q_' + k);
   if (SAVED?.rush?.ends > 0) bakery.want(true, 'frames', 'n_keith');

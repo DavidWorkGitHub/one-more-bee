@@ -1,0 +1,99 @@
+/* Nightmare mode: every page turns from green to purple, and what was wood or honey on the main menu turns dark. */
+body.nm {
+  --leaf: #2a1036;
+  --leaf2: #43194f;
+  --leaf3: #6a2a63;
+  --leafm: #391645;
+  --leafr: #5c2257;
+  --facets: var(--dark-facets);
+}
+body.nm .village {
+  --wood: #2a1838;
+}
+body.nm .plank {
+  box-shadow: inset 0 0.12em 0 #4d3066;
+}
+body.nm .chip {
+  background: rgba(24, 10, 34, 0.94);
+}
+body.nm .round {
+  --a: #7a5a9c;
+  --b: #4b3470;
+}
+body.nm .round .hex {
+  background: #1c1030;
+}
+body.nm .round .name {
+  background: #2a1838;
+}
+/* Play, once it means a nightmare. A nightmare that is waiting looks like this in daylight too */
+.village .round.red,
+body.nm .round.red {
+  --a: #ff5a3c;
+  --b: #a8141f;
+}
+.village .round.red .hex,
+.village .round.red .name,
+body.nm .round.red .hex,
+body.nm .round.red .name {
+  background: #4a0a14;
+}
+#b_moon .plank {
+  top: 104%;
+  background: #4a0a14;
+  box-shadow: inset 0 0.12em 0 #8f2430;
+}
+#b_moon {
+  border-radius: 50%;
+}
+
+/* the third wind */
+#boss.third {
+  background: #4a0a14;
+}
+#boss.third #bbar {
+  background: repeating-linear-gradient(100deg, #ff5a3c 0 12px, #c8202a 12px 24px);
+}
+
+/* its page */
+.nightpage .prize {
+  justify-items: center;
+  text-align: center;
+}
+.nightpage .fitting {
+  position: static;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+}
+.nightpage .fitting canvas {
+  width: 300px;
+  height: auto;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  /* the prize comes first, but smaller */
+  .nightpage > div:last-child {
+    order: -1;
+  }
+  .nightpage h3 + .fitting canvas {
+    width: 190px;
+  }
+  .nightpage {
+    gap: 18px;
+  }
+}
+
+/* a moon instead of a sun at the top of the screen */
+body.nm #sunpos svg {
+  visibility: hidden;
+}
+body.nm #sunpos::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  background: var(--moon) center/contain no-repeat;
+}

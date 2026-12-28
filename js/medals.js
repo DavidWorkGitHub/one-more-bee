@@ -6,6 +6,7 @@ const WALL = [
   ['boss', 'Bosses'],
   ['hive', 'Collection'],
   ['dare', 'Challenges'],
+  ['night', 'Nightmares'],
   ['secret', 'Secrets'],
 ];
 const medalPic = (icon) => {

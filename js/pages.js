@@ -8,7 +8,7 @@ const pages = (() => {
   let busy = false;
 
   // The honeycomb, as cells that arrive a little later the further they are from the top left
-  function comb() {
+  function comb(red) {
     const w = innerWidth,
       h = innerHeight,
       r = Math.max(46, Math.min(84, w / 11)), // from the middle of a cell to a corner
@@ -20,7 +20,9 @@ const pages = (() => {
         const x = i * dx + (j % 2 ? dx / 2 : 0) - dx / 2,
           y = j * dy - r / 2,
           late = Math.round(((x + y * 0.5) / (w + h * 0.5)) * 260),
-          col = ['#ffc021', '#ffd257', '#f5a81c'][(i + j * 2) % 3];
+          col = (red ? ['#8a1420', '#a5242c', '#6c0f1c'] : ['#ffc021', '#ffd257', '#f5a81c'])[
+            (i + j * 2) % 3
+          ];
         cells.push(
           `<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${(dx + 2).toFixed(0)}px;height:${(r * 2 + 2).toFixed(0)}px;--w:${late}ms;--c:${col}"></i>`,
         );
@@ -28,8 +30,8 @@ const pages = (() => {
     return cells.join('');
   }
 
-  // Runs swap, which shows the next page, once the screen is covered
-  async function turn(swap) {
+  // Runs swap, which shows the next page, once the screen is covered. In a nightmare the honey is red
+  async function turn(swap, red = night.is()) {
     if (busy) return;
     // new players are being shown around, so nothing gets in the way of that
     if (still.matches || !M.pages || document.querySelector('#tut:not([hidden])')) return swap();
@@ -39,7 +41,7 @@ const pages = (() => {
       box = document.createElement('div');
     box.className = 'wipe';
     box.setAttribute('aria-hidden', 'true');
-    box.innerHTML = comb();
+    box.innerHTML = comb(red);
     document.body.append(box);
     // the old page can't be pressed any more
     menu.inert = true;

@@ -7,11 +7,13 @@ function farOver(why) {
     j = Math.max(
       1,
       Math.round(
-        ((done - DAYS) * 3 + (R.bosses - R.before) * 5) * (1 + 0.25 * R.winter + DARE_PAY * R.dares.length),
+        ((done - DAYS) * 3 + (R.bosses - R.before) * 5) *
+          (1 + 0.25 * R.winter + DARE_PAY * R.dares.length + (R.night ? night.PAY : 0)),
       ),
     );
   M.jelly += j;
   M.far = Math.max(M.far || 0, done);
+  const line = R.night ? night.end(done) : '';
   if (done >= 15) earn('far');
   runFeats(false);
   M.run = null;
@@ -20,7 +22,7 @@ function farOver(why) {
   checkQuests();
   sfx.over();
   panel(
-    `<h1>${best ? 'Your furthest flight!' : 'What a flight!'}</h1><p>${why}. You cleared ${done} days.${best ? '' : ` Your best is ${M.far}.`}</p>${speech(R.queen, CAST[R.queen].lose)}
+    `<h1>${R.night ? 'The nightmare wins' : best ? 'Your furthest flight!' : 'What a flight!'}</h1><p>${why}. You cleared ${done} days.${best ? '' : ` Your best is ${M.far}.`}</p>${line}${speech(R.queen, CAST[R.queen].lose)}
  <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${lootLine()}${tags()}
  <div class="row"><button class="go" id="b_hive">Back to the hive</button><button id="b_pic">Share picture</button></div>`,
     1,
@@ -34,7 +36,8 @@ function over(win, why) {
     j = Math.max(
       1,
       Math.round(
-        (done * 2 + R.bosses * 5 + (win ? 10 : 0)) * (1 + 0.25 * R.winter + DARE_PAY * R.dares.length),
+        (done * 2 + R.bosses * 5 + (win ? 10 : 0)) *
+          (1 + 0.25 * R.winter + DARE_PAY * R.dares.length + (R.night ? night.PAY : 0)),
       ),
     );
   M.jelly += j;
@@ -42,16 +45,17 @@ function over(win, why) {
   let ex = '';
   if (win) {
     M.wins++;
-    if (!R.daily && R.winter === M.winter) {
+    if (!R.daily && !R.night && R.winter === M.winter) {
       M.winter++;
       ex = `Winter ${M.winter} unlocked: higher targets, tougher wasps and 25% more jelly.`;
     }
+    if (M.wins === 1) ex += ' And there is something strange about the moon tonight.';
     if (M.wins === rush.WINS) ex += ' Boss Rush is open! Nine bosses, one after another.';
     else if (!rush.open()) ex += ` That is ${M.wins} of the ${rush.WINS} wins that open Boss Rush.`;
   }
   if (!win && R.day === 1) earn('oops');
   runFeats(win);
-  const extra = (win ? winTime() : '') + dareResult(win, done);
+  const extra = (win ? winTime() : '') + dareResult(win, done) + (R.night ? night.end(done, win) : '');
   logRun(win, why);
   M.run = null;
   save();
@@ -59,17 +63,17 @@ function over(win, why) {
   checkQuests();
   if (!win) sfx.over();
   panel(
-    `<h1>${win ? 'The hive survives!' : 'Run over'}</h1><p>${win ? 'You beat Vespera, the Hornet Queen.' : why + ' on day ' + R.day + '.'} ${ex}</p>${speech(R.queen, CAST[R.queen][win ? 'win' : 'lose'])}${extra}${dots(done, win)}
+    `<h1>${R.night ? (win ? 'You woke up!' : 'The nightmare wins') : win ? 'The hive survives!' : 'Run over'}</h1><p>${win ? 'You beat Vespera, the Hornet Queen.' : why + (R.night ? ' on night ' : ' on day ') + R.day + '.'} ${ex}</p>${speech(R.queen, CAST[R.queen][win ? 'win' : 'lose'])}${extra}${dots(done, win)}
  <div class="nums"><div><div class="big">+${j}</div>royal jelly</div><div><div class="big">${fmt(R.total + (!win && G ? G.got : 0))}</div>pollen</div><div><div class="big">${R.kills}</div>enemies beaten</div>${R.combs ? `<div><div class="big">+${fmt(R.combs)}</div>${R.combs === 1 ? 'honeycomb' : 'honeycombs'}</div>` : ''}</div>${lootLine()}${tags()}
-${win && !R.daily ? '<p>A cold wind is blowing from the north. Keep flying, and see where it comes from.</p>' : ''}
+${win && !R.daily ? `<p>${R.night ? 'Or did you? You can go back to sleep, and see how long you last.' : 'A cold wind is blowing from the north. Keep flying, and see where it comes from.'}</p>` : ''}
  <div class="row">${win && !R.daily ? '<button class="go" id="b_far">Keep flying</button><button id="b_hive">Back to the hive</button>' : '<button class="go" id="b_hive">Back to the hive</button>'}<button id="b_pic">Share picture</button><button id="b_again">Run again</button>${R.daily ? '<button id="b_dc">Copy my score</button>' : ''}<button id="b_fb">Give feedback</button></div>`,
     1,
   );
   $('b_hive').onclick = () => pages.turn(home);
   if ($('b_far')) $('b_far').onclick = keepFlying;
   $('b_pic').onclick = (e) => sharepic.show(win, e.currentTarget);
-  const { daily, dares: rules } = R;
-  $('b_again').onclick = () => (daily ? startDaily() : newRun({ dares: rules }));
+  const { daily, dares: rules, night: dark } = R;
+  $('b_again').onclick = () => (daily ? startDaily() : newRun({ dares: rules, night: dark }));
   if ($('b_dc')) $('b_dc').onclick = (e) => copyDaily(e.currentTarget);
   $('b_fb').onclick = () => pages.turn(feedback);
 }
@@ -197,11 +201,13 @@ function home() {
   if (!village.on) paint();
   if (onlineFirst()) return;
   neighbour.wake();
+  night.dress();
   panel(village.menu());
   village.arrange();
   village.wake();
   if (fresh) village.greet();
-  $('b_n').onclick = (e) => begin(e.currentTarget, newRun);
+  $('b_n').onclick = (e) => (night.is() ? pages.turn(openNight) : begin(e.currentTarget, newRun));
+  if ($('b_moon')) $('b_moon').onclick = () => pages.turn(night.toggle, !night.is());
   if (M.run) $('b_c').onclick = resume;
   for (const [id, page] of Object.entries({
     b_me: openQueens,
@@ -231,7 +237,7 @@ function resume() {
     draft();
   } else {
     // starting a day over is not free, or quitting would undo every mistake
-    R.bees = Math.max(3, R.bees - 2);
+    R.bees = Math.max(3, R.night ? Math.floor(R.bees * 0.75) : R.bees - 2);
     startDay();
   }
 }
@@ -273,7 +279,7 @@ function pause() {
   mode = 'pause';
   holdClock();
   panel(
-    `<h2>Paused</h2>${R.rush ? '' : dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>${R.rush ? `${R.bees} bees. If you quit, this rush is over.` : `Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with 2 fewer bees.`}</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
+    `<h2>Paused</h2>${R.rush ? '' : dots(R.day - 1)}${R.dares.length ? `<div class="tags dare">${R.dares.map(dareTag).join('')}</div>` : ''}<p>${R.rush ? `${R.bees} bees. If you quit, this rush is over.` : `Day ${R.day}, ${R.bees} bees. If you quit, this day starts again with ${R.night ? 'a quarter of your bees gone' : '2 fewer bees'}.`}</p>${tags()}<div class="row"><button class="go" id="b_p">Keep flying</button><button id="b_q">Quit to hive</button></div>${settings()}`,
     1,
   );
   levels();
@@ -318,13 +324,17 @@ function hud() {
   );
   hide('boss', !b);
   if (b) {
-    change('name', bossName(b), text('bname'));
+    change('name', b.third ? bossName(b).split(',')[0] + ': third wind' : bossName(b), text('bname'));
     change(
       'health',
       Math.max(0, b.hp / b.max).toFixed(3),
       (v) => ($('bbar').style.transform = $('blag').style.transform = `scaleX(${v})`),
     );
-    change('stage', b.ward ? 'ward' : 's' + (b.rage || 0), (v) => ($('boss').className = v));
+    change(
+      'stage',
+      (b.ward ? 'ward' : 's' + (b.rage || 0)) + (b.third ? ' third' : ''),
+      (v) => ($('boss').className = v),
+    );
   }
   clockHud(change);
   hide('sky', !!R.rush);

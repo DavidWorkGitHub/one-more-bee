@@ -142,7 +142,8 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
   wings.gold=Golden wings=legendary hat.vespera=Vespera's crown=legendary trail.aurora=Northern lights=legendary
   face.keith=Breakfast moustache=epic trail.crumbs=Toast crumbs=epic hat.veil=Beekeeper's hat=legendary
   hat.pip=Mum's bobble hat=rare hat.sweat=Dare headband=rare hat.rock=A rock=epic
-  coat.prism=Prism=mythic`;
+  coat.prism=Prism=mythic coat.nightmare=Nightmare coat=mythic hat.nightmare=Nightmare horns=mythic
+  face.nightmare=Nightmare eyes=mythic wings.nightmare=Nightmare wings=mythic`;
 
 (() => {
   const { SHOP, HATS, FACES, WINGS, COATS, TRAILS, OPEN, tools } = OUTFITS,
@@ -2307,6 +2308,32 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
         '#ffe2a8',
       );
     },
+    // two horns that bend forwards, and a row of spikes
+    nightmare(m) {
+      both((s) =>
+        m.tube(
+          [
+            [0.1, -0.16, s * 0.5],
+            [-0.12, 0.42, s * 0.98],
+            [0.02, 0.92, s * 1.06],
+            [0.42, 1.2, s * 0.82],
+          ],
+          [0.25, 0.2, 0.12, 0.005],
+          6,
+          (i) => ['#f1e6cf', '#d8c6a6', '#a88f74'][i],
+        ),
+      );
+      for (let i = 0; i < 3; i++)
+        m.tube(
+          [
+            [0.1 - i * 0.4, 0.04 - i * 0.08, 0],
+            [-0.12 - i * 0.44, 0.5 - i * 0.12, 0],
+          ],
+          [0.16, 0.005],
+          4,
+          '#e8302a',
+        );
+    },
     // his hat, in a size that fits
     veil(m) {
       m.lathe(
@@ -2410,6 +2437,33 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
     bridge(m, frame);
   };
   Object.assign(FACES, {
+    // eyes like hot coals, under a frown, and far too many teeth
+    nightmare(m) {
+      both((s) => {
+        m.at({ x: 0.76, y: 0.22, z: s * 0.48 }, () => m.ball(0.42, 0.4, 0.42, 8, 6, '#ff3218'));
+        m.at({ x: 1.1, y: 0.2, z: s * 0.53 }, () => m.ball(0.12, 0.25, 0.1, 6, 5, '#ffe58a'));
+        m.tube(
+          [
+            [1.14, 0.4, s * 0.08],
+            [1.1, 0.62, s * 0.52],
+            [0.76, 0.84, s * 0.98],
+          ],
+          [0.13, 0.15, 0.03],
+          5,
+          '#12081c',
+        );
+      });
+      for (const z of [-0.27, -0.09, 0.09, 0.27])
+        m.tube(
+          [
+            [0.93, -0.2, z],
+            [1.04, -0.56, z * 1.05],
+          ],
+          [0.09, 0.005],
+          4,
+          '#fff4dc',
+        );
+    },
     hearts: (m) => shades(m, heart(0.5), '#ff4f9a', '#ffe06a'),
     chrome(m) {
       const arc = Array.from({ length: 13 }, (_, i) => {
@@ -2721,6 +2775,12 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
       back: cycle('#8a3fc4ee', '#ff4f8fee'),
       size: 1.2,
     },
+    nightmare: {
+      shape: 'bat',
+      front: cycle('#d8262ae8', '#a8161fe8', '#c21d25e8'),
+      back: '#7a0f1ae8',
+      size: 1.3,
+    },
     mantis: { shape: 'thin', front: cycle('#c9f07a', '#a5e06a', '#8fd65c'), back: '#6fc24add', size: 1.35 },
     rime: {
       shape: 'round',
@@ -2943,6 +3003,13 @@ const QUEST_ITEMS = `hat.flowers=Flower crown=rare hat.horn=Beetle horn=rare tra
       },
     },
     vespera: { a: '#ffb400', b: '#4a1040', head: '#c22a6e', fur: '#fff0dc' },
+    nightmare: {
+      a: '#3a1650',
+      b: '#12081c',
+      head: '#331248',
+      fur: '#55206c',
+      rings: ['#12081c', '#ff3a22', '#12081c', '#3a1650', '#12081c', '#ff3a22', '#12081c'],
+    },
     glacier: gems('#d4f1ff', '#9fd8f5', '#74bce8', '#2a5a8a', '#f2fbff'),
     tux: {
       a: '#2f3550',

@@ -145,7 +145,8 @@ const BOSSES = {
 const bossName = (b) => (BOSSES[b.kind] || BOSSES.hornet).name;
 const haste = () => (dare('boss') ? 0.65 : 1);
 const TEMPO = [0.9, 0.72, 0.6]; // how long the pauses are in each stage
-const bossBite = (k) => Math.max(1, Math.ceil(R.bees * (R.rush ? rush.bite() : onDay(BAL.bite, R.day)) * k));
+const bossBite = (k) =>
+  Math.max(1, Math.ceil(R.bees * (R.rush ? rush.bite() : onDay(BAL.bite, R.day)) * k * dread('bite')));
 
 // ==== How a fight runs ====
 // Where the swarm is from here: dx and dy are one step towards it, d is how far, and a is the angle
@@ -195,7 +196,12 @@ function moveBoss(b, dt) {
 }
 // Goes through the whole list before anything comes round again, so every attack gets used
 function nextAttack(b, kind) {
-  const list = b.rage > 1 ? [...(kind.wild || kind.angry), 'finale'] : b.rage ? kind.angry : kind.calm;
+  const list =
+    b.rage > 1
+      ? [...(kind.wild || kind.angry), 'finale', ...(b.third ? ['third'] : [])]
+      : b.rage
+        ? kind.angry
+        : kind.calm;
   if (!b.deck?.length) {
     const fresh = !b.first || (b.rage && b.first < 2);
     b.deck = [...list];

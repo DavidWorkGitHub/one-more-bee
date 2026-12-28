@@ -622,6 +622,40 @@ const SONG = {
       w: '. x . . . x . .',
     },
   },
+  // the village when it is dark: the title song, gone wrong
+  dread: {
+    bpm: 76,
+    key: 57,
+    sc: HAR,
+    tune: T_WEAVER,
+    ch: C_WEAVER,
+    lead: 'box',
+    lv: 0.15,
+    arp: 'reed',
+    av: 0.022,
+    ap: '. . 2 . . 1',
+    bp: '0 . . . . .',
+    pad: 0.055,
+    up: 12,
+    dr: { t: 'x . . . . .' },
+  },
+  // and a day out in it. The drum is a heartbeat
+  dark: {
+    bpm: 118,
+    key: 45,
+    sc: PHR,
+    tune: T_LOW,
+    ch: C_LOW,
+    lead: 'reed',
+    lv: 0.2,
+    arp: 'pluck',
+    av: 0.05,
+    ap: '0 . 2 . 1 . 2 .',
+    bp: '0 0 . . 0 0 . .',
+    pad: 0.05,
+    up: 12,
+    dr: { k: 'x x . . . . . .', t: '. . . . x . . .', w: '. . . . . . x .' },
+  },
   // nearly nothing, while a boss is on its way
   hush: {
     bpm: 66,
@@ -654,15 +688,19 @@ const wantSong = () =>
   cutscene.now?.show.song ||
   (mode === 'day' || mode === 'pause'
     ? G && G.boss
-      ? cutscene.quiet
+      ? cutscene.quiet || G.boss.low
         ? 'hush'
         : G.boss.kind
-      : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night', 11: 'snow' }[biome().from]
-    : mode === 'home'
-      ? CHRISTMAS
-        ? 'xmas'
-        : 'title'
-      : 'rest');
+      : R.night
+        ? 'dark'
+        : { 1: 'spring', 4: 'summer', 6: 'autumn', 9: 'night', 11: 'snow' }[biome().from]
+    : night.is()
+      ? 'dread'
+      : mode === 'home'
+        ? CHRISTMAS
+          ? 'xmas'
+          : 'title'
+        : 'rest');
 function playStep(p, t, len) {
   const s = p.s,
     b = Math.floor(p.i / s.n) % s.m.length,

@@ -93,6 +93,8 @@ const friends = (() => {
         got: whole(f.got, 1e6),
         quick: whole(f.quick, 999999),
         rush: cleanLaps(f.rush).slice(0, rush.NINE),
+        night: whole(f.night, 9999),
+        nights: whole(f.nights, 99999),
         day:
           f.day && whole(f.day.best, 1e6) <= MOST
             ? {
@@ -238,6 +240,21 @@ const friends = (() => {
       ]
         .filter((r) => r.laps.length)
         .sort((a, b) => b.laps.length - a.laps.length || a.laps.at(-1) - b.laps.at(-1) || !!b.me - !!a.me);
+    },
+    // Everybody's longest nightmare
+    nights() {
+      const { best: days, wins } = M.night;
+      return [
+        ...(mine()?.friends || []).map((f) => ({
+          name: f.name,
+          wear: f.wear,
+          days: f.night,
+          wins: f.nights,
+        })),
+        { me: true, name: 'You', wear: M.wear, days, wins },
+      ]
+        .filter((r) => r.days)
+        .sort((a, b) => b.days - a.days || b.wins - a.wins || !!b.me - !!a.me);
     },
     // The same people by the clock: whoever got furthest, and then whoever was there first
     times() {

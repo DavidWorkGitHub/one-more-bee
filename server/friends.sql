@@ -58,6 +58,9 @@ language sql stable set search_path = '' as $$
     'rush', (select coalesce(jsonb_agg(hive.num(v, 99999) order by i), '[]') from jsonb_array_elements(
       case when jsonb_typeof(s->'rush'->'laps') = 'array' then s->'rush'->'laps' else '[]' end)
       with ordinality as l (v, i) where i <= 9),
+    -- the longest nightmare, in days, and how many were finished
+    'night', hive.num(s->'night'->'best', 9999),
+    'nights', hive.num(s->'night'->'wins', 99999),
     'wear', (select coalesce(jsonb_object_agg(k, s->'wear'->>k), '{}')
       from unnest(array['hat', 'face', 'wings', 'coat', 'trail']) k
       where s->'wear'->>k ~ '^[A-Za-z0-9]{1,24}$'),

@@ -25,7 +25,7 @@ const edges = () =>
 // Under everything else
 function drawWarnings(b, t) {
   if (b?.rage) {
-    const want = b.gone !== undefined ? 0 : b.ward ? 0.85 : b.rage > 1 ? 0.42 : 0;
+    const want = b.gone !== undefined || b.low ? 0 : b.ward ? 0.85 : b.rage > 1 ? 0.42 : 0;
     b.dim = (b.dim || 0) + (want - (b.dim || 0)) * 0.08;
     if (b.dim > 0.01) {
       g.globalAlpha = b.dim;

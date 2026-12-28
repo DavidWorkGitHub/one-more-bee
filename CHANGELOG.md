@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.36
+
+**Nightmare mode**
+
+- Win a run, and a red moon comes up over the village. Tap it and everything goes dark: something is looking out of the trees, something is awake in the cave, and Play starts a nightmare. Tap the moon again to wake up.
+- **One life.** Your spare queen stays at home, bees you lose to a boss don't come back, and targets are higher.
+- **They hunt.** Wasps circle you in packs and jump all at once. Beetles charge, and are out of breath for a moment afterwards. Dragonflies step out of the way of your dash, but not twice in a row. There are more champions, too.
+- **Third wind.** Beat a boss, and it gets back up with red eyes and an attack you have never seen. There is a new one for all nine of them.
+- **The nightmare bee.** Horns, burning eyes, wings and a coat, for whoever gets through all ten nights. There is no other way to get them.
+- **Who lasted longest?** A board with your friends, on the nightmare page. After a win you can keep going for as long as you like.
+- Ten more achievements, new music, and 50% more royal jelly than an ordinary run.
+
 ## 2.35
 
 **96 more achievements**

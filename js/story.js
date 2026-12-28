@@ -283,8 +283,24 @@ const PRESENT = {
   tiny: 'There is a present under the tree. I am behind it. No, down here.',
   lazy: 'Your present is under the tree. I nearly wrapped it.',
 };
+// When the village is dark
+const SPOOKED = {
+  honey: 'Stay close to me, little ones. Something is watching the hive.',
+  war: 'Good. I was getting bored of the daylight.',
+  nurse: 'Everybody hold wings. Nobody wanders off.',
+  hunter: 'Listen. They are out hunting too.',
+  trade: 'Nobody is buying anything out here. I do not like it.',
+  tiny: 'The trees have a LOT of eyes. You notice that, from down here.',
+  lazy: 'I was having such a lovely dream. This is not it.',
+};
 const greeting = () =>
-  M.runs ? (giftWaiting() ? PRESENT[M.queen] : oneOf(CAST[M.queen].hi, M.runs)) : PREMISE;
+  night.is()
+    ? SPOOKED[M.queen]
+    : M.runs
+      ? giftWaiting()
+        ? PRESENT[M.queen]
+        : oneOf(CAST[M.queen].hi, M.runs)
+      : PREMISE;
 function taunt(b) {
   // pa entries fade out over their life, so a longer one stays readable
   G.pa.push({ x: b.x, y: b.y + 96, t: oneOf(TAUNTS[b.kind], M.runs), c: '#ffd0bd', l: 2.6 });

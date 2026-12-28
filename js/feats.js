@@ -6,6 +6,7 @@ const sumOf = (list) => list.reduce((n, k) => n + beatenOf(k), 0),
   ownSkins = (slot) => M.own.filter((id) => id.startsWith(slot + '.')).length,
   // how many of some things have been done at least once. They are counted as q_honey, q_war and so on
   kindsOf = (letter, list) => Object.keys(list).filter((k) => M.tally[`${letter}_${k}`] > 0).length,
+  sumThird = () => Object.keys(BOSSES).reduce((n, k) => n + (M.tally['t_' + k] || 0), 0),
   wearsIt = (slot, k) => OUTFITS.wearing(slot) === k;
 
 // group: { name of the achievement: [icon, title, what to do, medal, how much, how far the player has got, hint] }
@@ -293,6 +294,47 @@ const MORE_ACH = {
     winter3: ['hat.snowman', 'Snowed in', 'Win a run in Winter 3', 'royal', 3, () => M.winter - 1],
     winter6: ['hat.penguin', 'Built for this', 'Win a run in Winter 6', 'royal', 6, () => M.winter - 1],
   },
+  night: {
+    dream1: [
+      'moon',
+      'Sweet dreams',
+      'Get through the first night of a nightmare',
+      'bronze',
+      1,
+      () => M.night.best,
+    ],
+    dream5: ['hat.nightcap', 'Halfway to morning', 'Get through 5 nights', 'gold', 5, () => M.night.best],
+    dream10: ['coat.nightmare', 'Wide awake', 'Finish a nightmare', 'royal', 1, () => M.night.wins],
+    dream3: ['hat.nightmare', 'Light sleeper', 'Finish 3 nightmares', 'royal', 3, () => M.night.wins],
+    dream15: ['coat.night', 'Heavy sleeper', 'Last 15 nights', 'royal', 15, () => M.night.best],
+    pack: ['@wasp', 'Pack it in', 'Beat a whole pack of wasps with one dash', 'gold'],
+    breath: [
+      '@beetle',
+      'Out of breath',
+      'Beat 10 beetles while they are catching their breath',
+      'silver',
+      10,
+      () => M.tally.spent,
+    ],
+    third: ['@hornet', 'Stay down!', 'Beat 5 bosses in their third wind', 'gold', 5, () => sumThird()],
+    thirds: [
+      '@queen',
+      'Nobody gets up twice',
+      'Beat 5 different bosses in their third wind',
+      'royal',
+      5,
+      () => kindsOf('t', BOSSES),
+    ],
+    mirror: [
+      'face.nightmare',
+      'Takes one to know one',
+      'Beat a third wind while dressed as a nightmare',
+      'gold',
+      0,
+      0,
+      'They only fear one thing: something that looks worse than they do.',
+    ],
+  },
   secret: {
     poke: [
       'face_honey',
@@ -469,6 +511,10 @@ function bossFeats(b) {
   if (b.time <= 20) earn('blink');
   if (R.bees <= 5) earn('whisker');
   if (inLair()) tallyAdd('lairs');
+  if (b.third) {
+    tallyAdd('t_' + b.kind);
+    if (Object.keys(NIGHT_SET).every((slot) => wearsIt(slot, 'nightmare'))) earn('mirror');
+  }
   const worn = {
     keith: ['brunch', 'waffles'],
     queen: ['awkward', 'vespera'],
@@ -482,7 +528,7 @@ function dayFeats() {
   if (!G.boss) {
     if (G.got >= G.quota * 3) earn('triple');
     if (R.day >= 3 && G.t >= 12) earn('lunch');
-    if (R.day >= 3 && !G.dashed) earn('peace');
+    if (R.day >= 3 && !G.dashes) earn('peace');
     if (G.rung <= 1) earn('fine');
   }
   if (R.bees === 1) earn('alone');

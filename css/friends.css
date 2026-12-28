@@ -102,7 +102,7 @@
   align-items: center;
   padding: 6px 16px 9px 10px;
   clip-path: var(--chop);
-  background: var(--slab) #164a3f;
+  background: var(--slab) var(--leafm);
 }
 .board .hexa {
   width: 46px;
@@ -148,7 +148,7 @@
   align-items: center;
   padding: 9px 13px 12px 10px;
   clip-path: var(--chop);
-  background: var(--slab) #164a3f;
+  background: var(--slab) var(--leafm);
 }
 .pal .hexa {
   width: 78px;
@@ -177,12 +177,12 @@
   font-size: 18px !important;
 }
 .pal.asks {
-  background: var(--slab) #236754;
+  background: var(--slab) var(--leafr);
 }
 .pal.asked {
   grid-template-columns: minmax(0, 1fr) auto;
   padding-left: 18px;
-  background: var(--slab) #164a3f;
+  background: var(--slab) var(--leafm);
 }
 .quiet {
   background: transparent;

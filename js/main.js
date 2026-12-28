@@ -103,6 +103,7 @@ function load(o) {
   checkAch();
   rush.check();
   neighbour.check();
+  night.check();
   const r = o.run;
   if (
     r &&

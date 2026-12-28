@@ -1,7 +1,7 @@
 // Game data: balance numbers, builds, queens, flowers and areas. The upgrade cards are in cards.js.
 
 const $ = (i) => document.getElementById(i),
-  VERSION = '2.35',
+  VERSION = '2.36',
   KEY = 'one-more-bee',
   // Where saves are kept online: the address and the publishable key of a Supabase project that server/saves.sql has
   // been run in. The key is meant to be public. Without them the game works as before, and never mentions saving online
@@ -70,6 +70,9 @@ const BAL = {
   foeFit: [0.62, 0.45],
   bossFit: [0.95, 0.72],
   nip: 0.04, // share of the swarm an ordinary bite takes, once that is more than one bee
+  // A nightmare next to a normal run: the target, the health of enemies, how much they bite, and how much bosses do.
+  // boss is how much more health those have for every day that has gone by
+  night: { quota: 1.25, foe: 1.3, nip: 1.6, bite: 1.4, boss: 0.035 },
   bossEnd: 8, // how much tougher they get every 5 days after day 30
   lair: 0.85, // how a boss in its lair compares with a full boss on the same day
   north: 2.5, // how the day 11 target compares with day 9, two days before it
@@ -95,8 +98,16 @@ const target = (day) =>
       BAL.lateGrow ** Math.max(0, Math.min(LAST, day) - 15) *
       BAL.farGrow ** Math.max(0, day - LAST)
     : BAL.quota * BAL.quotaGrow ** (day - 1 - (day > 5 ? 0.55 : 0));
+// One of the numbers above in a nightmare, and 1 in any other run
+const dread = (k) => (R.night ? BAL.night[k] : 1);
 const quota = (route = R.route) =>
-  Math.round(target(R.day) * 1.15 ** R.winter * (ROUTE_TARGET[route] || 1) * (dare('greed') ? 1.25 : 1));
+  Math.round(
+    target(R.day) *
+      1.15 ** R.winter *
+      (ROUTE_TARGET[route] || 1) *
+      (dare('greed') ? 1.25 : 1) *
+      dread('quota'),
+  );
 const price = (k) =>
   Math.round(
     k *
